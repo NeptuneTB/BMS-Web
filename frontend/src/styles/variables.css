@@ -1,7 +1,7 @@
 /* ตัวแปรสีและขนาด (จาก :root ใน mockup css/style.css) */
 :root {
-  --blue: #0088ff;               /* สี Topbar และปุ่มหลัก */
-  --blue-dark: #0a5cb0;
+  --blue: #a71489;               /* สี Topbar และปุ่มหลัก */
+  --blue-dark: #730e5f;
   --bg: #d9d9d9;                 /* พื้นหลังส่วนเนื้อหา */
   --nav-active: #ebebeb;
   --label: #e8e8e8;              /* พื้นช่องชื่อหัวข้อในตาราง */
