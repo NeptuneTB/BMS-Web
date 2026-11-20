@@ -18,5 +18,9 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // ช่วงโครง (function เปล่า) ให้เตือนแทน error — เขียน code ครบแล้วค่อยเปลี่ยนกลับเป็น 'error'
+      '@typescript-eslint/no-unused-vars': ['warn', { args: 'none' }],
+    },
   },
 ])

@@ -1,0 +1,4 @@
+# TODO: กำหนดเจ้าของแต่ละ module
+# /backend/src/modules/work-orders/  @team-backend
+# /frontend/                         @team-frontend
+# /infrastructure/                   @team-devops

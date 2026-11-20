@@ -1,122 +1,76 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { AuthProvider } from './context/AuthContext'
+import { ROUTES } from './config/routes'
+import Home from './pages/home'
+import Ups from './pages/ups'
+import Battery from './pages/battery'
+import Chiller from './pages/chiller'
+import ElectricalSystem from './pages/electrical-system'
+import MyRequest from './pages/my-request'
+import MyAccount from './pages/my-account'
+import ManageTech from './pages/manage-tech'
+import ManageUser from './pages/manage-user'
+import ManageAdmin from './pages/manage-admin'
+import LoginPage from './pages/login'
+import AuthCallback from './pages/auth-callback'
+import Dashboard from './pages/dashboard'
+import Buildings from './pages/buildings'
+import Locations from './pages/locations'
+import EquipmentList from './pages/equipment'
+import MaintenancePlans from './pages/maintenance-plans'
+import InspectionTemplates from './pages/inspection-templates'
+import Inspections from './pages/inspections'
+import WorkOrders from './pages/work-orders'
+import Reports from './pages/reports'
+import Notifications from './pages/notifications'
+import AuditLogs from './pages/audit-logs'
+import Settings from './pages/settings'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+/** ตาราง route -> หน้า */
+export const PAGES = {
+  [ROUTES.login]: LoginPage,
+  [ROUTES.home]: Home,
+  [ROUTES.ups]: Ups,
+  [ROUTES.battery]: Battery,
+  [ROUTES.chiller]: Chiller,
+  [ROUTES.electrical]: ElectricalSystem,
+  [ROUTES.myRequest]: MyRequest,
+  [ROUTES.myAccount]: MyAccount,
+  [ROUTES.manageTech]: ManageTech,
+  [ROUTES.manageUser]: ManageUser,
+  [ROUTES.manageAdmin]: ManageAdmin,
+  [ROUTES.authCallback]: AuthCallback,
+  [ROUTES.dashboard]: Dashboard,
+  [ROUTES.buildings]: Buildings,
+  [ROUTES.locations]: Locations,
+  [ROUTES.equipment]: EquipmentList,
+  [ROUTES.maintenancePlans]: MaintenancePlans,
+  [ROUTES.inspectionTemplates]: InspectionTemplates,
+  [ROUTES.inspections]: Inspections,
+  [ROUTES.workOrders]: WorkOrders,
+  [ROUTES.reports]: Reports,
+  [ROUTES.notifications]: Notifications,
+  [ROUTES.auditLogs]: AuditLogs,
+  [ROUTES.settings]: Settings,
 }
 
-export default App
+/** ตรวจสิทธิ์เข้าหน้า (ตามบทบาท) */
+function isAllowed(route: string) {
+  // TODO
+  void route
+}
+
+/** Router: ยังไม่ล็อกอิน -> Login, ไม่มีสิทธิ์ -> Home */
+function Router() {
+  // TODO
+  void isAllowed
+  return null
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Router />
+    </AuthProvider>
+  )
+}

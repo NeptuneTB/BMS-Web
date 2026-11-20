@@ -1,0 +1,16 @@
+# Env
+.env
+.env.*
+!.env.example
+
+# Dependencies / build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

@@ -1,0 +1,5 @@
+# TODO: route alert ไปช่องทางที่องค์กรอนุมัติ
+route:
+  receiver: default
+receivers:
+  - name: default

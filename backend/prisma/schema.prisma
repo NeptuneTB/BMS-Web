@@ -1,0 +1,57 @@
+// Prisma schema — PostgreSQL (ติดตั้ง prisma + @prisma/client ก่อนใช้งาน)
+// กฎ: ใช้ TIMESTAMPTZ (@db.Timestamptz) เก็บ UTC, แสดงผล Asia/Bangkok
+// ไม่เก็บไฟล์ใน DB เก็บแค่ storage_key + metadata
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Organization / Location ----------
+// TODO: model Organization  (organizations)
+// TODO: model Site          (sites)
+// TODO: model Building      (buildings)
+// TODO: model Floor         (floors)
+// TODO: model Room          (rooms)
+// TODO: model Location      (locations)
+
+// ---------- Equipment ----------
+// TODO: model Equipment          (equipment)            unique: code ภายใน scope
+// TODO: model EquipmentCategory  (equipment_categories)
+// TODO: model EquipmentType      (equipment_types)
+// TODO: model EquipmentModel     (equipment_models)
+// TODO: model EquipmentDocument  (equipment_documents)
+
+// ---------- Maintenance / Inspection ----------
+// TODO: model MaintenancePlan          (maintenance_plans)
+// TODO: model InspectionTemplate       (inspection_templates)
+// TODO: model InspectionTemplateItem   (inspection_template_items)
+// TODO: model InspectionOccurrence     (inspection_occurrences)  @@unique([maintenancePlanId, scheduledAt])
+// TODO: model InspectionAssignment     (inspection_assignments)
+// TODO: model InspectionResult         (inspection_results)
+// TODO: model InspectionResultItem     (inspection_result_items)
+
+// ---------- Work Orders ----------
+// TODO: model WorkOrder       (work_orders)
+// TODO: model WorkOrderTask   (work_order_tasks)
+// TODO: model RepairHistory   (repair_history)
+// (เมื่ออยู่ใน scope) SparePart / WorkOrderPart / Vendor
+
+// ---------- Identity / Audit ----------
+// TODO: model User            (users)            keycloakSubject (ไม่เก็บ password ถ้าใช้ Keycloak)
+// TODO: model Role            (roles)
+// TODO: model Permission      (permissions)
+// TODO: model UserRole        (user_roles)       + data scope
+// TODO: model RolePermission  (role_permissions)
+// TODO: model AuditLog        (audit_logs)
+
+// ---------- Supporting ----------
+// TODO: model Attachment       (attachments)
+// TODO: model Notification     (notifications)
+// TODO: model NotificationLog  (notification_logs)
+// TODO: model OutboxEvent      (outbox_events)
+// TODO: model SystemSetting    (system_settings)

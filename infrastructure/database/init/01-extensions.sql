@@ -1,0 +1,2 @@
+-- extension ที่ต้องใช้ (รันครั้งแรกตอนสร้าง container)
+-- TODO: CREATE EXTENSION IF NOT EXISTS pgcrypto;

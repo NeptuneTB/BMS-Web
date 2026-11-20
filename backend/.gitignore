@@ -1,3 +1,12 @@
 
 # NestJS Observe key pair
 .env
+
+# Uploaded files
+uploads/*
+!uploads/.gitkeep
+
+# Build output
+dist/
+*.tsbuildinfo
+node_modules/

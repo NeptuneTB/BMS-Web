@@ -1,0 +1,48 @@
+# Development stack: PostgreSQL + Redis + Keycloak (+ app เมื่อพร้อม)
+# ใช้: docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env up -d
+name: bms
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-building_maintenance}
+      POSTGRES_USER: ${POSTGRES_USER:-bms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../database/init:/docker-entrypoint-initdb.d:ro
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../keycloak/realm:/opt/keycloak/data/import:ro
+
+  # TODO: api / worker / web เมื่อ Dockerfile พร้อม
+  # api:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/api.Dockerfile }
+  # worker:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/worker.Dockerfile }
+  # web:
+  #   build: { context: ../.., dockerfile: infrastructure/docker/web.Dockerfile }
+
+volumes:
+  pgdata:
+  redisdata:
