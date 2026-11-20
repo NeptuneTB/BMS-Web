@@ -1,24 +1,41 @@
+import type { Attachment } from '../../../types/attachment'
+import { extOf, fmtSize } from '../../../utils/file'
+import Button from '../../ui/Button'
+import Icon from '../../ui/Icon'
+
 type DocCardProps = {
-  file: import('../../../types/attachment').Attachment
+  file: Attachment
+  canDelete: boolean
+  onOpen: () => void
+  onDownload: () => void
+  onDelete: () => void
 }
 
-/** การ์ดเอกสาร: Open / Download / ลบ */
-export default function DocCard(_props: DocCardProps) {
-  /** เปิดเอกสาร */
-  function openFile() {
-    // TODO
-  }
-
-  /** ดาวน์โหลด */
-  function downloadOne() {
-    // TODO
-  }
-
-  /** ลบ */
-  function remove() {
-    // TODO
-  }
-
-  void [openFile, downloadOne, remove]
-  return null
+/** แถวเอกสาร: Open / Download / ลบ */
+export default function DocCard({ file: a, canDelete, onOpen, onDownload, onDelete }: DocCardProps) {
+  const ext = extOf(a.name)
+  return (
+    <div className="doc-row">
+      <span className={`ftype ft-${ext.toLowerCase()}`}>{ext.length > 4 ? 'FILE' : ext}</span>
+      <div className="doc-name">
+        <div>{a.name}</div>
+        <small>
+          {ext} · {fmtSize(a.size)}
+        </small>
+      </div>
+      <div className="doc-btns">
+        <Button variant="small" onClick={onOpen}>
+          Open
+        </Button>
+        <button className="lnk-btn" type="button" onClick={onDownload}>
+          Download
+        </button>
+        {canDelete && (
+          <button className="att-del" type="button" title="ลบไฟล์นี้" aria-label="Delete" onClick={onDelete}>
+            <Icon name="trash" size={15} />
+          </button>
+        )}
+      </div>
+    </div>
+  )
 }

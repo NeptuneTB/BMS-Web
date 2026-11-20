@@ -1,4 +1,5 @@
 import type { Attachment } from './attachment'
+import type { Device, InspectionValue } from './device'
 
 export type RecordStatus = 'Pending' | 'In Progress' | 'Completed' | 'Cancelled'
 
@@ -6,7 +7,9 @@ export type RecordStatus = 'Pending' | 'In Progress' | 'Completed' | 'Cancelled'
 export interface SignatureBlock {
   company: string
   name: string
+  /** data URL ของรูปลายเซ็น ('' = ยังไม่เซ็น) */
   signature: string
+  /** YYYY-MM-DD */
   date: string
 }
 
@@ -14,6 +17,7 @@ export interface SignatureBlock {
 export interface MaintenanceRecord {
   id: string
   deviceId: string
+  /** YYYY-MM-DD */
   date: string
   status: RecordStatus
   service: string
@@ -21,9 +25,22 @@ export interface MaintenanceRecord {
   location: string
   servicePerson: SignatureBlock
   customer: SignatureBlock
-  inspection: Record<string, unknown>
+  inspection: Record<string, InspectionValue>
   images: Attachment[]
   files: Attachment[]
   createdBy: string
   createdAt: number
 }
+
+/** รายการแบบย่อ + อุปกรณ์ (ใช้ใน Home / My Request / ปฏิทิน) */
+export interface RecordSummary {
+  id: string
+  date: string
+  status: RecordStatus
+  service: string
+  location: string
+  device: Device
+}
+
+/** ส่วนที่แก้ไขได้ในแผงรายละเอียด */
+export type RecordSection = 'request' | 'inspection' | 'service' | 'customer'

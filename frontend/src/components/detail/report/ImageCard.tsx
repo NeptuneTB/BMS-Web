@@ -1,24 +1,35 @@
+import type { Attachment } from '../../../types/attachment'
+import { extOf, fmtSize } from '../../../utils/file'
+import Icon from '../../ui/Icon'
+
 type ImageCardProps = {
-  image: import('../../../types/attachment').Attachment
+  image: Attachment
+  canDelete: boolean
+  onView: () => void
+  onDelete: () => void
 }
 
-/** การ์ดรูป: View / Download / ลบ */
-export default function ImageCard(_props: ImageCardProps) {
-  /** ดูรูปขนาดใหญ่ */
-  function viewImage() {
-    // TODO
-  }
-
-  /** ดาวน์โหลด */
-  function downloadOne() {
-    // TODO
-  }
-
-  /** ลบ */
-  function remove() {
-    // TODO
-  }
-
-  void [viewImage, downloadOne, remove]
-  return null
+/** การ์ดรูป: คลิกดู / View / ลบ */
+export default function ImageCard({ image: a, canDelete, onView, onDelete }: ImageCardProps) {
+  return (
+    <figure className="img-item">
+      <div className="thumb-wrap">
+        <img className="thumb" src={a.url} alt={a.name} onClick={onView} />
+        {canDelete && (
+          <button className="att-del" type="button" title="ลบไฟล์นี้" aria-label="Delete" onClick={onDelete}>
+            <Icon name="trash" size={15} />
+          </button>
+        )}
+      </div>
+      <figcaption>{a.name}</figcaption>
+      <div className="img-meta">
+        <span>
+          {extOf(a.name)} · {fmtSize(a.size)}
+        </span>
+        <button type="button" className="lnk-btn" onClick={onView}>
+          View
+        </button>
+      </div>
+    </figure>
+  )
 }

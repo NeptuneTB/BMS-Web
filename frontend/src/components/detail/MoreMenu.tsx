@@ -1,29 +1,86 @@
+import { useState } from 'react'
+import { deleteRecord, markCompleted } from '../../api/records.api'
+import { usePermission } from '../../hooks/usePermission'
+import { toast } from '../../hooks/useToast'
+import type { Device } from '../../types/device'
+import type { MaintenanceRecord } from '../../types/record'
+import { fmtDate } from '../../utils/date'
+import { downloadBlob } from '../../utils/file'
+import { devLabel } from '../../utils/labels'
+import ConfirmDialog from '../ui/ConfirmDialog'
+import Icon from '../ui/Icon'
+import MenuItem from '../ui/MenuItem'
+import PopupMenu from '../ui/PopupMenu'
+
 type MoreMenuProps = {
-  recordId: string
+  record: MaintenanceRecord
+  device: Device
+  /** หลังเปลี่ยนสถานะ (ให้แผงโหลดใหม่) */
+  onChanged: () => void
+  /** หลังลบรายการ */
+  onDeleted: () => void
 }
 
-/** More: Print / Export / Mark as Completed / Delete */
-export default function MoreMenu(_props: MoreMenuProps) {
-  /** Print */
+/** ปุ่ม More: Print / Export / Mark as Completed / Delete */
+export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreMenuProps) {
+  const perm = usePermission()
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  /** Print (พิมพ์เฉพาะแผงรายละเอียด) */
   function handlePrint() {
-    // TODO
+    document.body.classList.add('print-panel')
+    window.print()
+    setTimeout(() => document.body.classList.remove('print-panel'), 500)
   }
 
-  /** Export */
+  /** Export (.json) */
   function handleExport() {
-    // TODO
+    downloadBlob(new Blob([JSON.stringify({ device, record }, null, 2)], { type: 'application/json' }), `${record.id}.json`)
   }
 
   /** Mark as Completed */
-  function handleMarkCompleted() {
-    // TODO
+  async function handleMarkCompleted() {
+    await markCompleted(record.id)
+    toast('เปลี่ยนสถานะเป็น Completed')
+    onChanged()
   }
 
   /** Delete (Admin) */
-  function handleDelete() {
-    // TODO
+  async function handleDelete() {
+    setConfirmDelete(false)
+    await deleteRecord(record.id)
+    toast('ลบรายการแล้ว')
+    onDeleted()
   }
 
-  void [handlePrint, handleExport, handleMarkCompleted, handleDelete]
-  return null
+  return (
+    <>
+      <div className="split">
+        <span className="split-l">More</span>
+        <button
+          className="split-r"
+          type="button"
+          aria-label="More actions"
+          onClick={(e) => setAnchor(anchor ? null : e.currentTarget.parentElement)}
+        >
+          <Icon name="chevron" size={16} />
+        </button>
+      </div>
+      <PopupMenu anchor={anchor} onClose={() => setAnchor(null)}>
+        <MenuItem label="Print" onClick={handlePrint} />
+        <MenuItem label="Export (.json)" onClick={handleExport} />
+        {perm.canEdit() && record.status !== 'Completed' && <MenuItem label="Mark as Completed" onClick={handleMarkCompleted} />}
+        {perm.canDelete() && <MenuItem label="Delete this record" danger onClick={() => setConfirmDelete(true)} />}
+      </PopupMenu>
+      <ConfirmDialog
+        open={confirmDelete}
+        message={`ลบรายการวันที่ ${fmtDate(record.date)} ของ ${devLabel(device)} ?`}
+        okLabel="Delete"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDelete(false)}
+      />
+    </>
+  )
 }

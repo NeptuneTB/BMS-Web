@@ -1,30 +1,100 @@
+import { useEffect, useRef } from 'react'
+import Button from './Button'
+
 type SignaturePadProps = {
+  /** ลายเซ็นเดิม (data URL) */
   value?: string
   onChange: (dataUrl: string) => void
 }
 
-/** ช่องเซ็นชื่อด้วยเมาส์ / นิ้ว */
-export default function SignaturePad(_props: SignaturePadProps) {
+const W = 440
+const H = 130
+
+/** ช่องเซ็นชื่อด้วยเมาส์ / นิ้ว — ส่งค่าเป็น data URL ('' = ว่าง) */
+export default function SignaturePad({ value, onChange }: SignaturePadProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const drawing = useRef(false)
+
+  const ctx = () => {
+    const c = canvasRef.current!.getContext('2d')!
+    c.lineWidth = 2.4
+    c.lineCap = 'round'
+    c.lineJoin = 'round'
+    c.strokeStyle = '#14325c'
+    return c
+  }
+
+  // วาดลายเซ็นเดิมลงในช่อง (ครั้งแรกเท่านั้น) โดยรักษาสัดส่วน
+  useEffect(() => {
+    if (!value) return
+    const img = new Image()
+    img.onload = () => {
+      const k = Math.min(W / img.width, H / img.height) || 1
+      const w = img.width * k
+      const h = img.height * k
+      ctx().drawImage(img, (W - w) / 2, (H - h) / 2, w, h)
+    }
+    img.src = value
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const pos = (e: React.PointerEvent) => {
+    const r = canvasRef.current!.getBoundingClientRect()
+    return [((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height] as const
+  }
+
   /** เริ่มลากเส้น */
-  function startDraw(e: PointerEvent) {
-    // TODO
+  function startDraw(e: React.PointerEvent<HTMLCanvasElement>) {
+    drawing.current = true
+    e.currentTarget.setPointerCapture(e.pointerId)
+    const [x, y] = pos(e)
+    const c = ctx()
+    c.beginPath()
+    c.moveTo(x, y)
+    c.lineTo(x + 0.1, y + 0.1)
+    c.stroke()
   }
 
   /** ลากเส้น */
-  function draw(e: PointerEvent) {
-    // TODO
+  function draw(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drawing.current) return
+    const [x, y] = pos(e)
+    const c = ctx()
+    c.lineTo(x, y)
+    c.stroke()
   }
 
-  /** จบเส้น */
+  /** จบเส้น -> ส่งค่าออก */
   function endDraw() {
-    // TODO
+    if (!drawing.current) return
+    drawing.current = false
+    onChange(canvasRef.current!.toDataURL('image/png'))
   }
 
   /** ล้างลายเซ็น */
   function clear() {
-    // TODO
+    ctx().clearRect(0, 0, W, H)
+    onChange('')
   }
 
-  void [startDraw, draw, endDraw, clear]
-  return null
+  return (
+    <div className="sig-pad">
+      <canvas
+        ref={canvasRef}
+        className="sig-canvas"
+        width={W}
+        height={H}
+        onPointerDown={startDraw}
+        onPointerMove={draw}
+        onPointerUp={endDraw}
+        onPointerCancel={endDraw}
+      />
+      <div className="sig-tools">
+        <span className="muted">เซ็นชื่อในกรอบด้านบน</span>
+        <Button variant="small" onClick={clear}>
+          Clear
+        </Button>
+      </div>
+    </div>
+  )
 }

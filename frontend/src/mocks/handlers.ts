@@ -1,0 +1,577 @@
+/* =====================================================================
+   API จำลอง — ทำงานในเบราว์เซอร์ทั้งหมด (เปิดด้วย VITE_USE_MOCK=true)
+   - ข้อมูลเก็บใน localStorage ('bms.mock.db') แก้ไขแล้วยังอยู่หลังรีเฟรช
+   - ไฟล์ที่อัปโหลดเก็บใน IndexedDB ('bms-mock-blobs')
+   - ล้างข้อมูลกลับเป็นชุดเริ่มต้น: เรียก resetMockData() หรือลบ key ใน localStorage
+   ฟังก์ชันในไฟล์นี้มีชื่อ/รูปแบบตรงกับ src/api/*.api.ts
+   ===================================================================== */
+import { CATEGORIES } from '../constants/categories'
+import { env } from '../config/env'
+import type { Account, Role } from '../types/account'
+import type { Attachment, AttachmentKind } from '../types/attachment'
+import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
+import type { NotificationItem } from '../types/notification'
+import type { MaintenanceRecord, RecordSection, RecordSummary, SignatureBlock } from '../types/record'
+import { pad2, parseYmd, todayStr } from '../utils/date'
+import { blobToDataUrl, downscaleImage } from '../utils/file'
+import type { AccountInput } from '../api/accounts.api'
+import type { RecordInput } from '../api/records.api'
+import { buildSeed, DEVICES, FORMS, serviceOptions, type MockAccount, type MockAttachment, type MockDb, type MockRecord } from './seed'
+
+const DB_KEY = 'bms.mock.db'
+const SESSION_KEY = 'bms.mock.session'
+
+/** หน่วงเวลาเล็กน้อยให้เห็นสถานะ "กำลังโหลด" เหมือนเรียก server จริง */
+const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms))
+const clone = <T,>(v: T): T => structuredClone(v)
+
+/* ---------- localStorage (กันกรณีถูกบล็อก) ---------- */
+const memLs: Record<string, string> = {}
+const ls = {
+  get: (k: string) => {
+    try {
+      return localStorage.getItem(k)
+    } catch {
+      return memLs[k] ?? null
+    }
+  },
+  set: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v)
+    } catch {
+      memLs[k] = v
+    }
+  },
+  del: (k: string) => {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      delete memLs[k]
+    }
+  },
+}
+
+let db: MockDb = load()
+
+function load(): MockDb {
+  try {
+    const raw = ls.get(DB_KEY)
+    if (raw) {
+      const d = JSON.parse(raw) as MockDb
+      if (Array.isArray(d.accounts) && Array.isArray(d.records)) return d
+    }
+  } catch {
+    /* ข้อมูลเสีย -> สร้างใหม่ */
+  }
+  const d = buildSeed()
+  ls.set(DB_KEY, JSON.stringify(d))
+  return d
+}
+const save = () => ls.set(DB_KEY, JSON.stringify(db))
+
+/** ล้างข้อมูลจำลองกลับเป็นชุดเริ่มต้น */
+export async function resetMockData() {
+  await blobs.clear()
+  ls.del(DB_KEY)
+  ls.del(SESSION_KEY)
+  db = load()
+}
+
+/* ---------- ไฟล์ที่อัปโหลด (IndexedDB) ---------- */
+const blobs = (() => {
+  const mem = new Map<string, Blob>()
+  let dbp: Promise<IDBDatabase> | null = null
+  const open = () =>
+    (dbp ??= new Promise((res, rej) => {
+      const rq = indexedDB.open('bms-mock-blobs', 1)
+      rq.onupgradeneeded = () => rq.result.createObjectStore('b')
+      rq.onsuccess = () => res(rq.result)
+      rq.onerror = () => rej(rq.error)
+    }))
+  const tx = async <T,>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T> | void) => {
+    const idb = await open()
+    return new Promise<T | undefined>((res, rej) => {
+      const t = idb.transaction('b', mode)
+      const rq = fn(t.objectStore('b'))
+      t.oncomplete = () => res(rq ? rq.result : undefined)
+      t.onerror = () => rej(t.error)
+    })
+  }
+  return {
+    async put(id: string, b: Blob) {
+      mem.set(id, b)
+      await tx('readwrite', (s) => s.put(b, id)).catch(() => {})
+    },
+    async get(id: string) {
+      if (mem.has(id)) return mem.get(id)!
+      const b = await tx<Blob>('readonly', (s) => s.get(id)).catch(() => undefined)
+      if (b) mem.set(id, b)
+      return b ?? null
+    },
+    async del(id: string) {
+      mem.delete(id)
+      await tx('readwrite', (s) => s.delete(id)).catch(() => {})
+    },
+    async clear() {
+      mem.clear()
+      await tx('readwrite', (s) => s.clear()).catch(() => {})
+    },
+  }
+})()
+
+/* ---------- ไฟล์ตัวอย่าง: ชื่อไฟล์ใน mocks/assets -> URL ---------- */
+const assetFiles = import.meta.glob('./assets/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const SEED_URL: Record<string, string> = {}
+for (const [path, url] of Object.entries(assetFiles)) SEED_URL[path.replace(/^.*\/|\.[^.]+$/g, '')] = url
+
+const objectUrls = new Map<string, string>()
+
+/** แปลงไฟล์แนบในฐานข้อมูลจำลอง -> Attachment ที่หน้าเว็บใช้ (มี url) */
+async function toAttachment(a: MockAttachment): Promise<Attachment> {
+  let url: string | undefined
+  if (a.src === 'seed') url = SEED_URL[a.key ?? '']
+  else {
+    url = objectUrls.get(a.id)
+    if (!url) {
+      const b = await blobs.get(a.id)
+      if (b) {
+        url = URL.createObjectURL(b)
+        objectUrls.set(a.id, url)
+      }
+    }
+  }
+  return { id: a.id, name: a.name, mime: a.mime, size: a.size, url }
+}
+
+async function attachmentBlob(a: MockAttachment): Promise<Blob | null> {
+  if (a.src === 'blob') return blobs.get(a.id)
+  const url = SEED_URL[a.key ?? '']
+  if (!url) return null
+  const res = await fetch(url)
+  return res.ok ? new Blob([await res.arrayBuffer()], { type: a.mime }) : null
+}
+
+/* ---------- ตัวช่วย ---------- */
+const publicAccount = ({ password: _pw, ...a }: MockAccount): Account => clone(a)
+const findAccount = (id: string) => db.accounts.find((a) => a.id === id)
+const byUsername = (u: string) => db.accounts.find((a) => a.username.toLowerCase() === u.trim().toLowerCase())
+const USERNAME_RE = /^[A-Za-z0-9_.-]{3,}$/
+
+function currentAccount(): MockAccount | null {
+  const u = ls.get(SESSION_KEY)
+  const a = u ? db.accounts.find((x) => x.username === u && x.active) : undefined
+  if (a) return a
+  // ไม่บังคับล็อกอิน: ใช้ admin1 เป็นผู้ใช้ปัจจุบัน
+  return env.authEnabled ? null : (db.accounts.find((x) => x.role === 'admin' && x.level === 1 && x.active) ?? null)
+}
+
+function device(id: string): Device | null {
+  const d = DEVICES.find((x) => x.id === id)
+  return d ? { ...d, ...db.devices[id] } : null
+}
+
+const sortRecs = (arr: MockRecord[]) => arr.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+
+function findRecords(f: { deviceId?: string; cat?: string; createdBy?: string } = {}) {
+  return sortRecs(
+    db.records.filter(
+      (r) =>
+        (!f.deviceId || r.deviceId === f.deviceId) &&
+        (!f.cat || DEVICES.find((d) => d.id === r.deviceId)?.cat === f.cat) &&
+        (!f.createdBy || r.createdBy === f.createdBy),
+    ),
+  )
+}
+const findRecord = (id: string) => db.records.find((r) => r.id === id)
+
+async function toRecord(r: MockRecord): Promise<MaintenanceRecord> {
+  return { ...clone(r), images: await Promise.all(r.images.map(toAttachment)), files: await Promise.all(r.files.map(toAttachment)) }
+}
+
+function toSummary(r: MockRecord): RecordSummary {
+  return { id: r.id, date: r.date, status: r.status, service: r.service, location: r.location, device: device(r.deviceId)! }
+}
+
+/** ระงับ/ลด/ลบ Admin ระดับ 1 คนสุดท้ายไม่ได้ */
+function assertKeepsLevel1(id: string, next: Partial<MockAccount> | null) {
+  const a = findAccount(id)!
+  const wasL1 = a.role === 'admin' && a.level === 1 && a.active
+  const n = next ? { ...a, ...next } : null
+  const willL1 = !!n && n.role === 'admin' && n.level === 1 && n.active
+  const others = db.accounts.filter((x) => x.role === 'admin' && x.level === 1 && x.active && x.id !== id).length
+  if (wasL1 && !willL1 && others === 0) throw new Error('ต้องมี Admin ระดับ 1 (ใช้งานอยู่) อย่างน้อย 1 บัญชี')
+}
+
+/* =====================================================================
+   auth.api
+   ===================================================================== */
+export async function login(username: string, password: string): Promise<Account | null> {
+  await delay()
+  const a = byUsername(username)
+  if (!a || a.password !== password) return null
+  if (!a.active) throw new Error('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อ Admin')
+  ls.set(SESSION_KEY, a.username)
+  return publicAccount(a)
+}
+
+export async function logout(): Promise<void> {
+  ls.del(SESSION_KEY)
+}
+
+export async function me(): Promise<Account | null> {
+  await delay(40)
+  const a = currentAccount()
+  return a ? publicAccount(a) : null
+}
+
+/* =====================================================================
+   accounts.api
+   ===================================================================== */
+export async function listAccounts(role?: Role): Promise<Account[]> {
+  await delay()
+  return db.accounts.filter((a) => !role || a.role === role).map(publicAccount)
+}
+
+export async function getAccount(id: string): Promise<Account | null> {
+  await delay()
+  const a = findAccount(id)
+  return a ? publicAccount(a) : null
+}
+
+export async function createAccount(data: AccountInput): Promise<string | null> {
+  await delay()
+  if (!USERNAME_RE.test(data.username ?? '')) throw new Error('Username ต้องยาวอย่างน้อย 3 ตัวอักษร (a-z, 0-9, _ . -)')
+  if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
+  if (!data.password || data.password.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร')
+  const a: MockAccount = {
+    id: 'A' + String(db.seq.acc++).padStart(3, '0'),
+    username: data.username.trim(),
+    password: data.password,
+    role: data.role,
+    level: data.role === 'admin' ? (data.level ?? 2) : undefined,
+    firstName: data.firstName ?? '',
+    lastName: data.lastName ?? '',
+    empId: data.empId ?? '',
+    jobTitle: data.jobTitle ?? '',
+    company: data.company ?? '',
+    avatar: '',
+    active: true,
+  }
+  db.accounts.push(a)
+  save()
+  return a.id
+}
+
+export async function updateAccount(id: string, data: Partial<Account>): Promise<void> {
+  await delay()
+  const a = findAccount(id)
+  if (!a) throw new Error('ไม่พบบัญชี')
+  if (data.username && data.username.toLowerCase() !== a.username.toLowerCase()) {
+    if (!USERNAME_RE.test(data.username)) throw new Error('Username ไม่ถูกต้อง')
+    if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
+    if (ls.get(SESSION_KEY) === a.username) ls.set(SESSION_KEY, data.username)
+  }
+  assertKeepsLevel1(id, data)
+  Object.assign(a, data, { id: a.id })
+  save()
+}
+
+export async function suspendAccount(id: string): Promise<void> {
+  await updateAccount(id, { active: false })
+}
+
+export async function activateAccount(id: string): Promise<void> {
+  await updateAccount(id, { active: true })
+}
+
+export async function resetPassword(id: string, newPassword: string): Promise<void> {
+  await delay()
+  if (!newPassword || newPassword.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร')
+  const a = findAccount(id)
+  if (!a) throw new Error('ไม่พบบัญชี')
+  a.password = newPassword
+  save()
+}
+
+export async function deleteAccount(id: string): Promise<void> {
+  await delay()
+  if (!findAccount(id)) throw new Error('ไม่พบบัญชี')
+  assertKeepsLevel1(id, null)
+  db.accounts = db.accounts.filter((x) => x.id !== id)
+  save()
+}
+
+/* =====================================================================
+   devices.api
+   ===================================================================== */
+export async function listCategories(): Promise<{ key: DeviceCategory; label: string }[]> {
+  return clone(CATEGORIES)
+}
+
+export async function listDevices(cat?: DeviceCategory): Promise<Device[]> {
+  await delay()
+  return DEVICES.filter((d) => !cat || d.cat === cat).map((d) => device(d.id)!)
+}
+
+export async function getDevice(id: string): Promise<Device | null> {
+  await delay()
+  return device(id)
+}
+
+export async function updateDevice(id: string, data: Partial<Pick<Device, 'model' | 'sn' | 'location'>>): Promise<void> {
+  await delay()
+  db.devices[id] = { ...db.devices[id], ...data }
+  save()
+}
+
+export async function getServiceOptions(deviceId: string): Promise<string[]> {
+  return serviceOptions(deviceId)
+}
+
+export async function getInspectionForm(formType: FormType): Promise<InspectionField[]> {
+  await delay(40)
+  return clone(FORMS[formType] ?? [])
+}
+
+/* =====================================================================
+   records.api
+   ===================================================================== */
+export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]> {
+  await delay()
+  return Promise.all(findRecords(filter).map(toRecord))
+}
+
+export async function getRecord(id: string): Promise<MaintenanceRecord | null> {
+  await delay()
+  const r = findRecord(id)
+  return r ? toRecord(r) : null
+}
+
+/** รายการที่ใกล้วันนี้ที่สุด (เท่ากันเลือกอันที่ผ่านมาแล้ว) */
+export async function getNearestRecord(deviceId: string): Promise<MaintenanceRecord | null> {
+  await delay()
+  const list = findRecords({ deviceId })
+  if (!list.length) return null
+  const t = parseYmd(todayStr()).getTime()
+  const best = list.reduce((b, r) => {
+    const dr = Math.abs(parseYmd(r.date).getTime() - t)
+    const db_ = Math.abs(parseYmd(b.date).getTime() - t)
+    return dr < db_ || (dr === db_ && r.date < b.date) ? r : b
+  })
+  return toRecord(best)
+}
+
+/** แจ้งเตือน: งานที่ยังไม่เสร็จภายใน 30 วันข้างหน้า + งานที่เลยกำหนดแล้วยังไม่เสร็จ */
+function notifications(): NotificationItem[] {
+  const t = parseYmd(todayStr()).getTime()
+  const out: NotificationItem[] = []
+  for (const r of findRecords()) {
+    const diff = Math.round((parseYmd(r.date).getTime() - t) / 86400000)
+    const open = r.status === 'Pending' || r.status === 'In Progress'
+    if ((diff >= 0 && diff <= 30 && open) || (diff < 0 && open)) {
+      out.push({ recordId: r.id, date: r.date, diff, status: r.status, service: r.service, device: device(r.deviceId)! })
+    }
+  }
+  return out
+}
+
+export async function getUpcoming(): Promise<NotificationItem[]> {
+  await delay()
+  return notifications().filter((n) => n.diff >= 0)
+}
+
+export async function createRecord(data: RecordInput): Promise<string | null> {
+  await delay()
+  const dev = device(data.deviceId)
+  if (!dev) throw new Error('ไม่พบอุปกรณ์')
+  const empty = (): SignatureBlock => ({ company: '', name: '', signature: '', date: '' })
+  const r: MockRecord = {
+    id: 'R' + String(db.seq.rec++).padStart(4, '0'),
+    deviceId: data.deviceId,
+    date: data.date,
+    status: 'Pending',
+    service: data.service ?? '',
+    description: data.description ?? '',
+    location: data.location || dev.location,
+    servicePerson: empty(),
+    customer: empty(),
+    inspection: {},
+    images: [],
+    files: [],
+    createdBy: currentAccount()?.username ?? '',
+    createdAt: Date.now(),
+  }
+  db.records.push(r)
+  save()
+  return r.id
+}
+
+export async function updateRecordSection(id: string, section: RecordSection, data: unknown): Promise<void> {
+  await delay()
+  const r = findRecord(id)
+  if (!r) throw new Error('ไม่พบรายการ')
+  if (section === 'request') Object.assign(r, data as Partial<MaintenanceRecord>, { id: r.id })
+  else if (section === 'inspection') r.inspection = clone(data as MockRecord['inspection'])
+  else if (section === 'service') r.servicePerson = clone(data as SignatureBlock)
+  else r.customer = clone(data as SignatureBlock)
+  save()
+}
+
+export async function duplicateRecord(id: string, date: string): Promise<string | null> {
+  const r = findRecord(id)
+  if (!r) return null
+  return createRecord({ deviceId: r.deviceId, date, service: r.service, description: r.description, location: r.location })
+}
+
+export async function markCompleted(id: string): Promise<void> {
+  await updateRecordSection(id, 'request', { status: 'Completed' })
+}
+
+export async function exportRecord(id: string, _format: string): Promise<Blob | null> {
+  const r = findRecord(id)
+  if (!r) return null
+  return new Blob([JSON.stringify({ ...r, device: device(r.deviceId) }, null, 2)], { type: 'application/json' })
+}
+
+export async function deleteRecord(id: string): Promise<void> {
+  await delay()
+  const r = findRecord(id)
+  if (!r) return
+  for (const a of [...r.images, ...r.files]) if (a.src === 'blob') await blobs.del(a.id)
+  db.records = db.records.filter((x) => x.id !== id)
+  save()
+}
+
+/* =====================================================================
+   my-requests.api
+   ===================================================================== */
+export async function listMyRequests(): Promise<RecordSummary[]> {
+  await delay()
+  const u = currentAccount()
+  return u ? findRecords({ createdBy: u.username }).map(toSummary) : []
+}
+
+export async function createMyRequest(data: RecordInput): Promise<string | null> {
+  return createRecord(data)
+}
+
+/* =====================================================================
+   profile.api
+   ===================================================================== */
+export async function getProfile(): Promise<Account | null> {
+  return me()
+}
+
+export async function updateProfile(data: Partial<Pick<Account, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void> {
+  await delay()
+  const u = currentAccount()
+  if (!u) throw new Error('ยังไม่ได้เข้าสู่ระบบ')
+  Object.assign(u, data)
+  save()
+}
+
+export async function uploadAvatar(file: Blob): Promise<void> {
+  const u = currentAccount()
+  if (!u) throw new Error('ยังไม่ได้เข้าสู่ระบบ')
+  u.avatar = await blobToDataUrl(file)
+  save()
+}
+
+export async function changePassword(oldPassword: string, newPassword: string): Promise<void> {
+  await delay()
+  const u = currentAccount()
+  if (!u) throw new Error('ยังไม่ได้เข้าสู่ระบบ')
+  if (u.password !== oldPassword) throw new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง')
+  if (newPassword.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร')
+  u.password = newPassword
+  save()
+}
+
+/* =====================================================================
+   notifications.api
+   ===================================================================== */
+export async function listNotifications(): Promise<NotificationItem[]> {
+  await delay()
+  return notifications()
+}
+
+/* =====================================================================
+   calendar.api
+   ===================================================================== */
+export async function getCalendarMonth(year: number, month: number, deviceId?: string): Promise<RecordSummary[]> {
+  await delay()
+  const prefix = `${year}-${pad2(month)}-`
+  return findRecords({ deviceId })
+    .filter((r) => r.date.startsWith(prefix))
+    .map(toSummary)
+}
+
+export async function getCalendarDay(date: string, deviceId?: string): Promise<RecordSummary[]> {
+  await delay()
+  return findRecords({ deviceId })
+    .filter((r) => r.date === date)
+    .map(toSummary)
+}
+
+/* =====================================================================
+   attachments.api
+   ===================================================================== */
+const listOf = (r: MockRecord, kind: AttachmentKind) => (kind === 'image' ? r.images : r.files)
+
+export async function listAttachments(recordId: string, kind?: AttachmentKind): Promise<Attachment[]> {
+  const r = findRecord(recordId)
+  if (!r) return []
+  const list = kind ? listOf(r, kind) : [...r.images, ...r.files]
+  return Promise.all(list.map(toAttachment))
+}
+
+export async function uploadAttachment(recordId: string, kind: AttachmentKind, file: File): Promise<void> {
+  const r = findRecord(recordId)
+  if (!r) throw new Error('ไม่พบรายการ')
+  let blob: Blob = file
+  let name = file.name
+  let mime = file.type
+  if (kind === 'image') {
+    try {
+      blob = await downscaleImage(file)
+      name = name.replace(/\.[^.]+$/, '') + '.jpg'
+      mime = 'image/jpeg'
+    } catch {
+      /* ย่อไม่ได้ -> ใช้ไฟล์เดิม */
+    }
+  }
+  const id = 'U' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+  await blobs.put(id, blob)
+  listOf(r, kind).push({ id, name, mime: mime || blob.type || 'application/octet-stream', size: blob.size, src: 'blob' })
+  save()
+}
+
+export async function downloadAttachment(recordId: string, attachmentId: string): Promise<Blob | null> {
+  const r = findRecord(recordId)
+  const a = r && [...r.images, ...r.files].find((x) => x.id === attachmentId)
+  return a ? attachmentBlob(a) : null
+}
+
+export async function downloadAllZip(_recordId: string, _kind: AttachmentKind): Promise<Blob | null> {
+  // หน้าเว็บรวม zip เองจาก downloadAttachment
+  return null
+}
+
+export async function deleteAttachment(recordId: string, attachmentId: string): Promise<void> {
+  await delay()
+  const r = findRecord(recordId)
+  if (!r) return
+  for (const list of [r.images, r.files]) {
+    const i = list.findIndex((a) => a.id === attachmentId)
+    if (i >= 0) {
+      if (list[i].src === 'blob') {
+        await blobs.del(attachmentId)
+        const url = objectUrls.get(attachmentId)
+        if (url) URL.revokeObjectURL(url)
+        objectUrls.delete(attachmentId)
+      }
+      list.splice(i, 1)
+    }
+  }
+  save()
+}

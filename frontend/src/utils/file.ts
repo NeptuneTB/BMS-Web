@@ -1,24 +1,63 @@
 /** แสดงขนาดไฟล์ (KB / MB) */
 export function fmtSize(bytes: number) {
-  // TODO
+  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB'
+  if (bytes >= 1024) return Math.round(bytes / 1024) + ' KB'
+  return bytes + ' B'
 }
 
-/** นามสกุลไฟล์ */
+/** นามสกุลไฟล์ (ตัวพิมพ์ใหญ่) */
 export function extOf(name: string) {
-  // TODO
+  const m = /\.([a-z0-9]+)$/i.exec(name || '')
+  return m ? m[1].toUpperCase() : 'FILE'
 }
 
 /** ดาวน์โหลด blob เป็นไฟล์ */
 export function downloadBlob(blob: Blob, name: string) {
-  // TODO
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
 /** แปลง blob เป็น data URL */
 export function blobToDataUrl(blob: Blob) {
-  // TODO
+  return new Promise<string>((resolve, reject) => {
+    const fr = new FileReader()
+    fr.onload = () => resolve(fr.result as string)
+    fr.onerror = reject
+    fr.readAsDataURL(blob)
+  })
 }
 
-/** ย่อรูปก่อนอัปโหลด */
-export function downscaleImage(file: File, maxSize?: number) {
-  // TODO
+/** ย่อรูปให้ด้านยาวไม่เกิน maxSize พิกเซลก่อนอัปโหลด */
+export function downscaleImage(file: File, maxSize = 1400, quality = 0.82) {
+  return new Promise<Blob>((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const k = Math.min(1, maxSize / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * k)
+      c.height = Math.round(img.height * k)
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+      c.toBlob(
+        (b) => {
+          URL.revokeObjectURL(url)
+          if (b) resolve(b)
+          else reject(new Error('toBlob failed'))
+        },
+        'image/jpeg',
+        quality,
+      )
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('bad image'))
+    }
+    img.src = url
+  })
 }

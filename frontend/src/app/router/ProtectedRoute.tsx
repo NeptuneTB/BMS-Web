@@ -1,9 +1,29 @@
+import { useEffect } from 'react'
+import { Navigate } from 'react-router-dom'
+import { env } from '../../config/env'
+import { ROUTES } from '../../config/routes'
+import { useAuth } from '../../hooks/useAuth'
+import { usePermission, type PermissionKey } from '../../hooks/usePermission'
+import { toast } from '../../hooks/useToast'
+
 type ProtectedRouteProps = {
-  permission?: string
+  permission?: PermissionKey
   children?: React.ReactNode
 }
 
 /** กันหน้าที่ต้องล็อกอิน / ต้องมี permission (ซ่อนเพื่อ UX เท่านั้น backend ตรวจซ้ำ) */
-export default function ProtectedRoute(_props: ProtectedRouteProps) {
-  return null
+export default function ProtectedRoute({ permission, children }: ProtectedRouteProps) {
+  const { user, ready } = useAuth()
+  const perm = usePermission()
+  const loggedOut = env.authEnabled && ready && !user
+  const denied = !loggedOut && ready && !!permission && !perm[permission]()
+
+  useEffect(() => {
+    if (denied) toast('คุณไม่มีสิทธิ์เข้าหน้านี้', 'err')
+  }, [denied])
+
+  if (env.authEnabled && !ready) return null
+  if (loggedOut) return <Navigate to={ROUTES.login} replace />
+  if (denied) return <Navigate to={ROUTES.home} replace />
+  return children
 }

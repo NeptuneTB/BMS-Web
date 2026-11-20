@@ -1,24 +1,25 @@
 /** เติม 0 ให้ครบ 2 หลัก */
 export function pad2(n: number) {
-  // TODO
+  return String(n).padStart(2, '0')
 }
 
 /** Date -> 'YYYY-MM-DD' */
 export function ymd(d: Date) {
-  // TODO
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`
 }
 
 /** วันนี้ในรูป 'YYYY-MM-DD' */
 export function todayStr() {
-  // TODO
+  return ymd(new Date())
 }
 
 /** 'YYYY-MM-DD' -> 'DD-MM-YYYY' (ตามแบบ) */
-export function fmtDate(s: string) {
-  // TODO
+export function fmtDate(s?: string) {
+  return s ? s.split('-').reverse().join('-') : ''
 }
 
 /** 'YYYY-MM-DD' -> Date */
 export function parseYmd(s: string) {
-  // TODO
+  const [y, m, d] = s.split('-').map(Number)
+  return new Date(y, m - 1, d)
 }

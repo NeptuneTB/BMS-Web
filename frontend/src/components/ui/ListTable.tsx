@@ -1,10 +1,53 @@
+export type ListColumn = { label: string; cls?: string }
+export type ListRow = { key: string; cells: React.ReactNode[] }
+
 type ListTableProps = {
-  rows: import('../../types/record').MaintenanceRecord[]
-  currentId?: string
-  onRowClick: (id: string) => void
+  cols: ListColumn[]
+  rows: ListRow[]
+  /** แถวที่กำลังเปิดในแผงรายละเอียด (ไฮไลต์) */
+  selectedKey?: string | null
+  loading?: boolean
+  onRowClick?: (key: string) => void
 }
 
-/** ตาราง All Requests (ID | Device) คลิกแถวเพื่อเปิดรายละเอียด */
-export default function ListTable(_props: ListTableProps) {
-  return null
+/** ตารางรายการแบบที่ออกแบบไว้ (เช่น ID | Device) คลิกแถวเพื่อเปิดรายละเอียด */
+export default function ListTable({ cols, rows, selectedKey, loading, onRowClick }: ListTableProps) {
+  return (
+    <table className="list-table">
+      <thead>
+        <tr>
+          {cols.map((c) => (
+            <th key={c.label} className={c.cls}>
+              {c.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.length ? (
+          rows.map((r) => (
+            <tr
+              key={r.key}
+              className={`row${selectedKey === r.key ? ' sel' : ''}`}
+              tabIndex={0}
+              onClick={() => onRowClick?.(r.key)}
+              onKeyDown={(e) => e.key === 'Enter' && onRowClick?.(r.key)}
+            >
+              {r.cells.map((c, i) => (
+                <td key={i} className={cols[i]?.cls}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td colSpan={cols.length} className="empty-cell">
+              {loading ? 'กำลังโหลด...' : 'ไม่มีข้อมูล'}
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  )
 }

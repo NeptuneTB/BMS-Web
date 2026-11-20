@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_TIMEZONE?: string
   readonly VITE_OIDC_ISSUER_URL?: string
   readonly VITE_OIDC_CLIENT_ID?: string
+  readonly VITE_AUTH_ENABLED?: string
+  readonly VITE_USE_MOCK?: string
 }
 
 interface ImportMeta {

@@ -9,6 +9,6 @@
   --ink: #000;
   --muted: #5d5d5d;
   --sidebar-w: clamp(232px, 20.5vw, 295px);
-  --topbar-h: 83px;
+  --topbar-h: 65px;
   --font: "Inter", "Segoe UI", "Leelawadee UI", "Tahoma", "Noto Sans Thai", "Sarabun", "Loma", system-ui, -apple-system, sans-serif;
 }

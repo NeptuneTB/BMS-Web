@@ -1,11 +1,16 @@
 type KvRowProps = {
-  label: string
-  value?: string
-  editing?: boolean
-  onChange?: (v: string) => void
+  label: React.ReactNode
+  children?: React.ReactNode
+  /** tall = แถวสูง (Description), sigrow = แถวลายเซ็น */
+  className?: string
 }
 
-/** แถว label : value (แก้ไขได้เมื่ออยู่ในโหมด Edit) */
-export default function KvRow(_props: KvRowProps) {
-  return null
+/** แถว label (ช่องซ้ายเทา) : value (ช่องขวาขาว) ในตาราง .kv */
+export default function KvRow({ label, children, className }: KvRowProps) {
+  return (
+    <tr className={className}>
+      <th>{label}</th>
+      <td>{children}</td>
+    </tr>
+  )
 }

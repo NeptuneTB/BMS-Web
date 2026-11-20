@@ -1,14 +1,59 @@
+import { useState } from 'react'
+import { changePassword } from '../../api/profile.api'
+import Button from '../../components/ui/Button'
+import { toast } from '../../hooks/useToast'
+import AccountHead from './AccountHead'
+
 type ChangePasswordFormProps = {
   onDone: () => void
 }
 
 /** ฟอร์ม Change password */
-export default function ChangePasswordForm(_props: ChangePasswordFormProps) {
+export default function ChangePasswordForm({ onDone }: ChangePasswordFormProps) {
+  const [cur, setCur] = useState('')
+  const [n1, setN1] = useState('')
+  const [n2, setN2] = useState('')
+  const [err, setErr] = useState('')
+
   /** บันทึก */
-  function handleSubmit(e: React.FormEvent) {
-    // TODO
+  async function handleSubmit() {
+    setErr('')
+    if (!cur || !n1 || !n2) return setErr('กรุณากรอกข้อมูลให้ครบทุกช่อง')
+    if (n1 !== n2) return setErr('รหัสผ่านใหม่และช่องยืนยันไม่ตรงกัน')
+    if (n1 === cur) return setErr('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม')
+    try {
+      await changePassword(cur, n1)
+      toast('เปลี่ยนรหัสผ่านแล้ว')
+      onDone()
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'เปลี่ยนรหัสผ่านไม่สำเร็จ')
+    }
   }
 
-  void [handleSubmit]
-  return null
+  const pw = (label: string, value: string, set: (v: string) => void, auto: string) => (
+    <label className="fld">
+      {label}
+      <input className="in wide" type="password" autoComplete={auto} value={value} onChange={(e) => set(e.target.value)} />
+    </label>
+  )
+
+  return (
+    <div className="card acc">
+      <AccountHead title="Change password" sub="Update the password for your account." />
+      <p className="hint">Enter your current password, then choose and confirm a new password.</p>
+      {pw('Current password', cur, setCur, 'current-password')}
+      {pw('New password', n1, setN1, 'new-password')}
+      {pw('Confirm new password', n2, setN2, 'new-password')}
+      <div className="form-err" role="alert">
+        {err}
+      </div>
+      <hr className="thin" />
+      <div className="acc-actions">
+        <Button onClick={onDone}>Cancel</Button>
+        <Button variant="blue" onClick={handleSubmit}>
+          Update password
+        </Button>
+      </div>
+    </div>
+  )
 }
