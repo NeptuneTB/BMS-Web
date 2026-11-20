@@ -1,0 +1,42 @@
+# BMS Frontend
+
+หน้าเว็บ Building management system (BMS) — React 19 + TypeScript + Vite, react-router-dom 7, TanStack Query 5
+
+## คำสั่ง
+
+```bash
+npm run dev      # dev server
+npm run build    # tsc -b && vite build
+npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState ตรง ๆ ใน useEffect)
+```
+
+## ที่มาของหน้าจอ
+
+- หน้าทั้งหมดทำตาม mockup `~/Documents/Projects/BMS-mockup.zip` (HTML/JS ล้วน) — ดีไซน์ / ข้อความ / พฤติกรรม ให้ยึดตาม mockup
+- CSS อยู่ใน `src/index.css` (ยกมาจาก style.css ของ mockup) ไม่ใช้ antd ในหน้าที่ทำตาม mockup
+- สีหลักมาจาก `src/styles/variables.css` (`--blue: #a71489` สีม่วง, `--blue-dark`) แทนสีฟ้าของ mockup — ตัวอักษรบนปุ่มหลัก/หัวปฏิทินจึงเป็นสีขาว
+
+## โครงสร้าง
+
+- `src/api/*.api.ts` — ฟังก์ชันเรียก backend (ยังไม่มี backend จริง: มีคอมเมนต์ `// TODO: METHOD /path` บอก endpoint ที่คาดไว้ ซึ่งเป็นการเดา)
+- `src/mocks/` — API จำลอง (`handlers.ts`), ข้อมูลตั้งต้นจาก mockup (`seed.ts`), รูป/เอกสารตัวอย่าง (`assets/`)
+- `src/app/router/routes.tsx` — เส้นทางทั้งหมด (BrowserRouter, ไม่ใช้ hash route); แผงรายละเอียดอุปกรณ์เปิดด้วย query `?device=&record=` (`devicePath()` ใน `config/routes.ts`)
+- `src/components/detail/` — แผงรายละเอียดด้านขวา (Request / Inspection / Service Person / Customer / Report)
+- `src/components/layout/` — Sidebar, Topbar, NotificationBell, ProfileMenu
+- `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login
+- โฟลเดอร์/ไฟล์ตาม architecture อื่น ๆ (buildings, work-orders, equipment, dashboard ฯลฯ) ยังเป็นโครงว่าง
+
+## ตัวแปร .env
+
+- `VITE_USE_MOCK` — ค่าเริ่มต้น `true`: ทุกฟังก์ชันใน `src/api` เรียก `src/mocks/handlers.ts` แทน (ข้อมูลเก็บใน localStorage `bms.mock.db`, ไฟล์อัปโหลดใน IndexedDB). ตั้ง `false` เมื่อต่อ backend จริง แล้วลบ `src/mocks/` ได้
+- `VITE_AUTH_ENABLED` — ค่าเริ่มต้น `false`: ไม่บังคับล็อกอิน/ไม่ตรวจสิทธิ์ (ข้อมูลจำลองใช้ admin1 เป็นผู้ใช้ปัจจุบัน). ตั้ง `true` เพื่อทดสอบสิทธิ์ตามบทบาท
+- บัญชีทดสอบ (mock): `admin1`–`admin3` / `admin1234`, `tech1`–`tech4` / `tech1234`, `user1`–`user4` / `user1234`
+
+## ข้อตกลงที่ตกลงกับผู้ใช้แล้ว
+
+- ห้ามใส่ข้อมูลจำลองไว้ในหน้า/คอมโพเนนต์ — ข้อมูลทั้งหมดมาจาก `src/api` (ซึ่งสลับไป mock ได้)
+- กระดิ่งแจ้งเตือนอยู่ทุกหน้า (รวม Home) และแสดงแจ้งเตือนรวมทั้งหมด ไม่กรองตามหน้า
+- ไอคอนบนแถบบน (กระดิ่ง / user / เมนู) เป็นสีขาวทุกหน้า
+- หน้าจัดการบัญชี (ช่าง / ผู้ใช้ทั่วไป / Admin) ไม่แสดง Status ทั้งในตารางและในแผงรายละเอียด
+- ตัดส่วนที่มีเฉพาะใน demo ของ mockup ออก: กล่องบัญชีตัวอย่างหน้า Login, ปุ่ม Reset demo data
+- คอมเมนต์ในโค้ดเขียนเป็นภาษาไทย

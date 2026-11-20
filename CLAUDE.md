@@ -1,0 +1,79 @@
+# Building Maintenance System (BMS)
+
+ระบบบำรุงรักษาอาคาร (UPS / Battery / Chiller / ระบบไฟฟ้า) — ติดตั้งแบบ On-premise, Monorepo
+
+รายละเอียดเฉพาะส่วน:
+- `frontend/CLAUDE.md` — หน้าเว็บ (ข้อตกลงด้าน UI, ข้อมูลจำลอง)
+- `backend/AGENTS.md` — ข้อควรรู้ของ NestJS เวอร์ชันที่ใช้
+- `docs/architecture/building-maintenance-system-architecture.md` — สถาปัตยกรรมฉบับเต็ม (อ่านก่อนออกแบบอะไรใหม่)
+
+## โครงสร้าง
+
+| โฟลเดอร์ | หน้าที่ |
+|---|---|
+| `frontend/` | React 19 + TypeScript + Vite, react-router-dom 7, TanStack Query 5 |
+| `backend/` | NestJS 12 API (`src/main.ts`) + Background Worker (`src/worker.ts`) แยก process |
+| `backend/prisma/` | Prisma 7 schema / migrations / seed (PostgreSQL) |
+| `infrastructure/docker/` | Docker Compose (PostgreSQL, Redis, Keycloak) + Dockerfile ของ api / worker / web |
+| `infrastructure/nginx/` | Reverse proxy |
+| `infrastructure/keycloak/` | Realm `BUILDING` (OIDC) |
+| `infrastructure/monitoring/` | Prometheus, Grafana, Loki, Alertmanager |
+| `infrastructure/database/` | init SQL + สคริปต์ backup / restore |
+| `docs/` | architecture + ADR, requirements (role-permission matrix, acceptance criteria, open questions), database (ERD, data dictionary, state diagrams), api, security, deployment, runbooks |
+
+### Backend (`backend/src/`)
+
+- `modules/` — โมดูลธุรกิจ แต่ละโมดูลมี `*.module / *.controller / *.service / *.repository.ts`
+  - ตาม mockup: `auth`, `accounts`, `devices`, `records`, `attachments`, `calendar`, `notifications`, `seed`
+  - ตาม architecture: `organizations`, `buildings`, `locations`, `equipment-catalog`, `maintenance-plans`, `inspection-templates`, `inspection-occurrences`, `work-orders`, `roles-permissions`, `audit-logs`, `settings`, `reports`, `dashboard`, `health`, `data-transfer`, `outbox`
+- `worker/` — scheduler + processors (inspection-scheduler, notification, report, file-processing) + outbox dispatcher (BullMQ บน Redis)
+- `integrations/` — `identity` (Keycloak), `file-storage` (NFS / S3 ผ่าน interface เดียวกัน), `email`
+- `database/` — `PrismaService` (ต่อ DB ผ่าน `@prisma/adapter-pg`)
+- `common/` — guards, decorators, permissions, filters, interceptors, pipes, dto, enums, utils
+- `config/` — app / redis / oidc / storage / mail config
+
+## สถานะปัจจุบัน
+
+- **Frontend**: หน้าตาม mockup ทำเสร็จแล้ว ใช้ข้อมูลจำลอง (`VITE_USE_MOCK=true`) เพราะ backend ยังไม่พร้อม; หน้าตาม architecture (buildings, work-orders, dashboard ฯลฯ) ยังเป็นโครงว่าง
+- **Backend**: เป็นโครงเปล่าทั้งหมด — method ใน service มีแค่คอมเมนต์ `// TODO`
+- **Database**: `schema.prisma` ยังไม่มี model (มีแค่รายชื่อ model ที่ต้องทำเป็น TODO) ยังไม่มี migration
+- ยังต้องตัดสินใจ: จะรวมโมดูลตาม mockup เข้าโมดูลตาม architecture หรือไม่ (ดู ADR-0002 และ `docs/requirements/open-questions.md`)
+
+## mockup ↔ architecture (ADR-0002)
+
+| mockup | architecture |
+|---|---|
+| `accounts` | users (+ roles-permissions) |
+| `devices` | equipment (+ equipment-catalog) |
+| `records` | inspection-occurrences + results |
+| `calendar` | มุมมองปฏิทินของ inspection-occurrences |
+| Role admin (L1/L2) / tech / user | Super Admin / Admin / Technician / viewer (ยังต้องยืนยัน) |
+
+mockup ต้นฉบับ: `~/Documents/Projects/BMS-mockup.zip`
+
+## รันตอน dev
+
+```bash
+cp infrastructure/docker/.env.example infrastructure/docker/.env   # ใส่รหัสผ่าน
+./infrastructure/scripts/dev-up.sh                                   # PostgreSQL :5432, Redis :6379, Keycloak :8080
+cd backend && cp .env.example .env && npm run start:dev              # API :3000 (prefix /api/v1)
+cd backend && npm run start:worker:dev                               # Worker
+cd frontend && cp .env.example .env && npm run dev                   # Web :5173 (proxy /api -> :3000)
+```
+
+คำสั่งอื่นของ backend: `npm run lint` (oxlint), `npm test` / `npm run test:e2e` (Vitest), `npm run prisma:migrate`, `npm run prisma:seed`
+
+## หลักการออกแบบที่ตกลงแล้ว
+
+- Modular Monolith + Worker แยก process (ADR-0001) — ไม่ทำ microservices
+- ล็อกอินผ่าน Keycloak (OIDC); หน้าเว็บเป็น public client ห้ามมี secret ฝั่ง browser
+- เวลาเก็บเป็น `TIMESTAMPTZ` (UTC) แสดงผลเป็น Asia/Bangkok
+- ไฟล์แนบไม่เก็บใน DB — เก็บแค่ `storage_key` + metadata ส่วนไฟล์อยู่ใน NFS / S3
+- แยก Maintenance Plan ออกจาก Inspection Occurrence; กันสร้างซ้ำด้วย unique (`maintenancePlanId`, `scheduledAt`)
+- งานส่งแจ้งเตือน/งานเบื้องหลังใช้ Outbox pattern + idempotency
+
+## ข้อตกลงในโค้ด
+
+- คอมเมนต์และข้อความบนหน้าจอเป็นภาษาไทย (ชื่อตัวแปร/คำศัพท์เทคนิคเป็นภาษาอังกฤษ)
+- Backend เป็น ESM: import แบบ relative ต้องลงท้าย `.js`, ไม่มี `__dirname` (ใช้ `import.meta.dirname`), mock ในเทสใช้ `vi.fn()`
+- ห้าม commit ไฟล์ `.env` (มีแค่ `.env.example`)
