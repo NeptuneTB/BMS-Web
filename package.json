@@ -1,0 +1,28 @@
+{
+  "name": "bms-web",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w frontend",
+    "dev:api": "npm run start:dev -w backend",
+    "dev:worker": "npm run start:worker:dev -w backend",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm test -w backend",
+    "format": "prettier --write \"frontend/src/**/*.{ts,tsx}\" \"backend/{src,test}/**/*.ts\""
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "bcrypt": false,
+    "msgpackr-extract": false,
+    "@scarf/scarf": false
+  }
+}

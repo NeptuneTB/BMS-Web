@@ -1,0 +1,10 @@
+{
+  "singleQuote": true,
+  "trailingComma": "all",
+  "overrides": [
+    {
+      "files": "frontend/**",
+      "options": { "semi": false, "printWidth": 140 }
+    }
+  ]
+}

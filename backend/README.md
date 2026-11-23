@@ -28,6 +28,7 @@
 ## Project setup
 
 ```bash
+# โปรเจกต์นี้เป็น npm workspaces: รัน npm install ที่ root ของ repo
 $ npm install
 ```
 

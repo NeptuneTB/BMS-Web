@@ -53,15 +53,22 @@ mockup ต้นฉบับ: `~/Documents/Projects/BMS-mockup.zip`
 
 ## รันตอน dev
 
+เป็น npm workspaces (`frontend`, `backend`): ติดตั้งแพ็กเกจที่ root ครั้งเดียว มี `node_modules/` และ `package-lock.json` ชุดเดียวที่ root
+
 ```bash
+npm install                                                          # ที่ root เท่านั้น (ห้ามรันในโฟลเดอร์ย่อย)
 cp infrastructure/docker/.env.example infrastructure/docker/.env   # ใส่รหัสผ่าน
 ./infrastructure/scripts/dev-up.sh                                   # PostgreSQL :5432, Redis :6379, Keycloak :8080
-cd backend && cp .env.example .env && npm run start:dev              # API :3000 (prefix /api/v1)
-cd backend && npm run start:worker:dev                               # Worker
-cd frontend && cp .env.example .env && npm run dev                   # Web :5173 (proxy /api -> :3000)
+cp backend/.env.example backend/.env && npm run dev:api              # API :3000 (prefix /api/v1)
+npm run dev:worker                                                   # Worker
+cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173 (proxy /api -> :3000)
 ```
 
-คำสั่งอื่นของ backend: `npm run lint` (oxlint), `npm test` / `npm run test:e2e` (Vitest), `npm run prisma:migrate`, `npm run prisma:seed`
+- เพิ่มแพ็กเกจ: `npm install <pkg> -w backend` / `-w frontend` (ห้าม `npm install` ในโฟลเดอร์ย่อย จะได้ lockfile แยก)
+- คำสั่งของ backend: `npm run lint -w backend` (oxlint), `npm test -w backend` / `npm run test:e2e -w backend` (Vitest), `npm run prisma:migrate -w backend`, `npm run prisma:seed -w backend`
+- ทั้งสองฝั่ง: `npm run build`, `npm run lint`, `npm run format` (prettier)
+- install script ของแพ็กเกจต้องอนุญาตทีละตัวใน `allowScripts` ของ `package.json` ที่ root (`npm install-scripts approve <pkg>`)
+- config ที่ใช้ร่วมกันอยู่ที่ root: `.prettierrc` (frontend ไม่มี semicolon), `tsconfig.base.json`, `.editorconfig`, `.gitignore`; `.env` และ config เฉพาะเครื่องมือ (vite, nest, prisma, eslint/oxlint, tsconfig) อยู่ในโฟลเดอร์ของแต่ละฝั่ง
 
 ## หลักการออกแบบที่ตกลงแล้ว
 

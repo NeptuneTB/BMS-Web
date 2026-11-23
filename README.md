@@ -11,11 +11,12 @@
 ## เริ่มต้น (dev)
 
 ```bash
+npm install                                                          # npm workspaces: ติดตั้งที่ root ครั้งเดียว
 cp infrastructure/docker/.env.example infrastructure/docker/.env   # ใส่รหัสผ่าน
 ./infrastructure/scripts/dev-up.sh                                   # PostgreSQL + Redis + Keycloak
-cd backend && cp .env.example .env && npm run start:dev               # API  :3000
-cd backend && npm run start:worker                                   # Worker
-cd frontend && cp .env.example .env && npm run dev                   # Web  :5173
+cp backend/.env.example backend/.env && npm run dev:api              # API  :3000
+npm run dev:worker                                                   # Worker
+cp frontend/.env.example frontend/.env && npm run dev:web            # Web  :5173
 ```
 
 สถาปัตยกรรมฉบับเต็ม: `docs/architecture/building-maintenance-system-architecture.md`
