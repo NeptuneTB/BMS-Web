@@ -14,9 +14,8 @@
 | `frontend/` | React 19 + TypeScript + Vite, react-router-dom 7, TanStack Query 5 |
 | `backend/` | NestJS 12 API (`src/main.ts`) + Background Worker (`src/worker.ts`) แยก process |
 | `backend/prisma/` | Prisma 7 schema / migrations / seed (PostgreSQL) |
-| `infrastructure/docker/` | Docker Compose (PostgreSQL, Redis, Keycloak) + Dockerfile ของ api / worker / web |
+| `infrastructure/docker/` | Docker Compose (PostgreSQL, Redis) + Dockerfile ของ api / worker / web |
 | `infrastructure/nginx/` | Reverse proxy |
-| `infrastructure/keycloak/` | Realm `BUILDING` (OIDC) |
 | `infrastructure/monitoring/` | Prometheus, Grafana, Loki, Alertmanager |
 | `infrastructure/database/` | init SQL + สคริปต์ backup / restore |
 | `docs/` | architecture + ADR, requirements (role-permission matrix, acceptance criteria, open questions), database (ERD, data dictionary, state diagrams), api, security, deployment, runbooks |
@@ -24,20 +23,22 @@
 ### Backend (`backend/src/`)
 
 - `modules/` — โมดูลธุรกิจ แต่ละโมดูลมี `*.module / *.controller / *.service / *.repository.ts`
-  - ตาม mockup: `auth`, `accounts`, `devices`, `records`, `attachments`, `calendar`, `notifications`, `seed`
-  - ตาม architecture: `organizations`, `buildings`, `locations`, `equipment-catalog`, `maintenance-plans`, `inspection-templates`, `inspection-occurrences`, `work-orders`, `roles-permissions`, `audit-logs`, `settings`, `reports`, `dashboard`, `health`, `data-transfer`, `outbox`
+  - `auth`, `users` (เดิม accounts), `equipment` (เดิม devices), `equipment-catalog`, `maintenance-plans`, `inspection-templates`, `inspection-occurrences` (รวม records / my-requests / calendar เดิม), `work-orders`, `attachments`, `notifications`, `roles-permissions`, `audit-logs`, `settings`, `reports`, `dashboard`, `health`, `outbox`, `seed`
+  - ไม่มี `organizations` / `buildings` / `locations` (องค์กรเดียว, ตำแหน่งเป็นข้อความ) และ `data-transfer` (ไม่มี Import)
 - `worker/` — scheduler + processors (inspection-scheduler, notification, report, file-processing) + outbox dispatcher (BullMQ บน Redis)
-- `integrations/` — `identity` (Keycloak), `file-storage` (NFS / S3 ผ่าน interface เดียวกัน), `email`
+- `integrations/` — `file-storage` (interface เดียว สลับ provider ได้; provider จริงยังไม่เลือก — R2 รออนุมัติ) — ไม่มี email (แจ้งเตือนแค่กระดิ่งบนเว็บ)
 - `database/` — `PrismaService` (ต่อ DB ผ่าน `@prisma/adapter-pg`)
 - `common/` — guards, decorators, permissions, filters, interceptors, pipes, dto, enums, utils
-- `config/` — app / redis / oidc / storage / mail config
+- `config/` — app / redis / storage config
 
 ## สถานะปัจจุบัน
 
 - **Frontend**: หน้าตาม mockup ทำเสร็จแล้ว ใช้ข้อมูลจำลอง (`VITE_USE_MOCK=true`) เพราะ backend ยังไม่พร้อม; หน้าตาม architecture (buildings, work-orders, dashboard ฯลฯ) ยังเป็นโครงว่าง
 - **Backend**: เป็นโครงเปล่าทั้งหมด — method ใน service มีแค่คอมเมนต์ `// TODO`
 - **Database**: `schema.prisma` ยังไม่มี model (มีแค่รายชื่อ model ที่ต้องทำเป็น TODO) ยังไม่มี migration
-- ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; คำตอบอื่น ๆ และข้อที่ยังค้างดู `docs/requirements/open-questions.md`
+- ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; ตัด Keycloak (ADR-0003); รายละเอียดดู `docs/requirements/open-questions.md`
+- ไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความใน Request และ Equipment; แจ้งเตือนมีแค่กระดิ่งบนเว็บ; checklist เป็น true/false; ผลตรวจ, คำขอเลื่อน/ข้ามรอบ และการปิด Work Order ต้องให้ Admin อนุมัติ; สถานะที่แสดงบนเว็บเป็นภาษาไทยทั้งหมด
+- Frontend หน้าตาม mockup ยังใช้ role `admin`(level 1/2) / `tech` / `user` และไฟล์ `accounts.api` / `devices.api` / `records.api` เดิม — ค่อยเปลี่ยนตอนต่อ backend จริง
 
 ## mockup ↔ architecture (ADR-0002)
 
@@ -45,7 +46,7 @@
 |---|---|
 | `accounts` | users (+ roles-permissions) |
 | `devices` | equipment (+ equipment-catalog) |
-| `records` | inspection-occurrences + results |
+| `records` | inspection-occurrences + results (my-requests อยู่ในโมดูลนี้) |
 | `calendar` | มุมมองปฏิทินของ inspection-occurrences |
 | Role admin L1 / admin L2 / tech / user | Super Admin / Admin / Technician / Viewer |
 
@@ -58,7 +59,7 @@ mockup ต้นฉบับ: `~/Documents/Projects/BMS-mockup.zip`
 ```bash
 npm install                                                          # ที่ root เท่านั้น (ห้ามรันในโฟลเดอร์ย่อย)
 cp infrastructure/docker/.env.example infrastructure/docker/.env   # ใส่รหัสผ่าน
-./infrastructure/scripts/dev-up.sh                                   # PostgreSQL :5432, Redis :6379, Keycloak :8080
+./infrastructure/scripts/dev-up.sh                                   # PostgreSQL :5432, Redis :6379
 cp backend/.env.example backend/.env && npm run dev:api              # API :3000 (prefix /api/v1)
 npm run dev:worker                                                   # Worker
 cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173 (proxy /api -> :3000)
@@ -73,10 +74,10 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 ## หลักการออกแบบที่ตกลงแล้ว
 
 - Modular Monolith + Worker แยก process (ADR-0001) — ไม่ทำ microservices
-- ล็อกอินผ่าน Keycloak (OIDC); หน้าเว็บเป็น public client ห้ามมี secret ฝั่ง browser
+- บัญชีและล็อกอินทำเองใน backend เก็บใน PostgreSQL (password เป็น bcrypt hash) — ไม่ใช้ Keycloak (ADR-0003); ห้ามมี secret ฝั่ง browser
 - เวลาเก็บเป็น `TIMESTAMPTZ` (UTC) แสดงผลเป็น Asia/Bangkok
-- ไฟล์แนบไม่เก็บใน DB — เก็บแค่ `storage_key` + metadata ส่วนไฟล์อยู่ใน NFS / S3
-- แยก Maintenance Plan ออกจาก Inspection Occurrence; กันสร้างซ้ำด้วย unique (`maintenancePlanId`, `scheduledAt`)
+- ไฟล์แนบไม่เก็บใน DB — เก็บแค่ `storage_key` + metadata ส่วนไฟล์อยู่ใน file storage (ยังไม่เลือก provider: Cloudflare R2 รออนุมัติ)
+- แยก Maintenance Plan ออกจาก Inspection Occurrence; กันสร้างซ้ำด้วย unique (`maintenancePlanId`, `scheduledAt`); รอบถัดไปนับจากวันที่กำหนด
 - งานส่งแจ้งเตือน/งานเบื้องหลังใช้ Outbox pattern + idempotency
 
 ## ข้อตกลงในโค้ด

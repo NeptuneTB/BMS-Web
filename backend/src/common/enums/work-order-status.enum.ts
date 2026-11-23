@@ -7,6 +7,7 @@ export enum WorkOrderStatus {
   OnHold = 'ON_HOLD',
   Completed = 'COMPLETED',
   Verified = 'VERIFIED',
+  PendingCloseApproval = 'PENDING_CLOSE_APPROVAL', // ขอปิดงาน รอ Admin อนุมัติ
   Closed = 'CLOSED',
   Cancelled = 'CANCELLED',
 }

@@ -3,8 +3,6 @@ export const env = {
   apiUrl: import.meta.env.VITE_API_URL ?? '/api/v1',
   appName: import.meta.env.VITE_APP_NAME ?? 'BMS',
   timezone: import.meta.env.VITE_TIMEZONE ?? 'Asia/Bangkok',
-  oidcIssuerUrl: import.meta.env.VITE_OIDC_ISSUER_URL ?? '',
-  oidcClientId: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
   /**
    * true = บังคับล็อกอิน + ตรวจสิทธิ์ตามบทบาท
    * false (ค่าเริ่มต้นช่วงยังไม่มี backend) = เปิดดูทุกหน้า/ทุกปุ่มได้โดยไม่ต้องล็อกอิน

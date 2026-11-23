@@ -11,47 +11,43 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------- Organization / Location ----------
-// TODO: model Organization  (organizations)
-// TODO: model Site          (sites)
-// TODO: model Building      (buildings)
-// TODO: model Floor         (floors)
-// TODO: model Room          (rooms)
-// TODO: model Location      (locations)
+// ระบบใช้องค์กรเดียว และไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความ (open-questions ข้อ 1–2)
 
 // ---------- Equipment ----------
-// TODO: model Equipment          (equipment)            unique: code ภายใน scope
+// TODO: model Equipment          (equipment)            unique: code; location เป็นข้อความ (บังคับกรอก)
 // TODO: model EquipmentCategory  (equipment_categories)
 // TODO: model EquipmentType      (equipment_types)
 // TODO: model EquipmentModel     (equipment_models)
 // TODO: model EquipmentDocument  (equipment_documents)
 
 // ---------- Maintenance / Inspection ----------
-// TODO: model MaintenancePlan          (maintenance_plans)
+// TODO: model MaintenancePlan          (maintenance_plans)     recurrenceType + interval; รอบถัดไปนับจากวันที่กำหนดเท่านั้น
 // TODO: model InspectionTemplate       (inspection_templates)
-// TODO: model InspectionTemplateItem   (inspection_template_items)
+// TODO: model InspectionTemplateItem   (inspection_template_items)  คำตอบเป็น true/false เท่านั้น
 // TODO: model InspectionOccurrence     (inspection_occurrences)  @@unique([maintenancePlanId, scheduledAt])
 // TODO: model InspectionAssignment     (inspection_assignments)
-// TODO: model InspectionResult         (inspection_results)
-// TODO: model InspectionResultItem     (inspection_result_items)
+// TODO: model InspectionResult         (inspection_results)    approvalStatus + approvedBy/approvedAt (Admin อนุมัติ)
+// TODO: model InspectionResultItem     (inspection_result_items)  passed: Boolean
+// TODO: model ScheduleChangeRequest    (schedule_change_requests)  POSTPONE / SKIP — Technician ขอ, Admin อนุมัติ
+// TODO: model MaintenanceRequest       (maintenance_requests)  Request ตาม mockup (เดิม records): location เป็นข้อความ
 
 // ---------- Work Orders ----------
-// TODO: model WorkOrder       (work_orders)
+// TODO: model WorkOrder       (work_orders)      ปิดงานต้องให้ Admin อนุมัติ (closeApprovedBy/At)
 // TODO: model WorkOrderTask   (work_order_tasks)
 // TODO: model RepairHistory   (repair_history)
 // (เมื่ออยู่ใน scope) SparePart / WorkOrderPart / Vendor
 
-// ---------- Identity / Audit ----------
-// TODO: model User            (users)            keycloakSubject (ไม่เก็บ password ถ้าใช้ Keycloak)
+// ---------- Users / Audit ----------
+// TODO: model User            (users)            passwordHash (bcrypt) — บัญชีเก็บในระบบเอง (ADR-0003)
 // TODO: model Role            (roles)
 // TODO: model Permission      (permissions)
-// TODO: model UserRole        (user_roles)       + data scope
+// TODO: model UserRole        (user_roles)       บทบาท: SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
 // TODO: model RolePermission  (role_permissions)
 // TODO: model AuditLog        (audit_logs)
 
 // ---------- Supporting ----------
 // TODO: model Attachment       (attachments)
 // TODO: model Notification     (notifications)
-// TODO: model NotificationLog  (notification_logs)
+// TODO: model NotificationLog  (notification_logs) channel = IN_APP เท่านั้น (กระดิ่งบนเว็บ)
 // TODO: model OutboxEvent      (outbox_events)
 // TODO: model SystemSetting    (system_settings)

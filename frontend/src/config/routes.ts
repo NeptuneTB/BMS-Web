@@ -17,10 +17,7 @@ export const ROUTES = {
   manageUser: '/manage/user',
   manageAdmin: '/manage/admin',
   // ---- ตาม architecture ----
-  authCallback: '/auth/callback',
   dashboard: '/dashboard',
-  buildings: '/buildings',
-  locations: '/locations',
   equipment: '/equipment',
   maintenancePlans: '/maintenance-plans',
   inspectionTemplates: '/inspection-templates',

@@ -1,0 +1,10 @@
+/** เปลี่ยนรหัสผ่านของตัวเอง (My User) */
+export class ChangePasswordDto {
+  oldPassword: string;
+  newPassword: string;
+}
+
+/** Admin รีเซ็ตรหัสผ่านให้บัญชีอื่น */
+export class ResetPasswordDto {
+  newPassword: string;
+}

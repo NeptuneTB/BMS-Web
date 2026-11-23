@@ -2,9 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from '../../components/layout/AppLayout'
 import { ROUTES } from '../../config/routes'
 import AuditLogs from '../../pages/audit-logs'
-import AuthCallback from '../../pages/auth-callback'
 import Battery from '../../pages/battery'
-import Buildings from '../../pages/buildings'
 import Chiller from '../../pages/chiller'
 import Dashboard from '../../pages/dashboard'
 import ElectricalSystem from '../../pages/electrical-system'
@@ -12,7 +10,6 @@ import EquipmentList from '../../pages/equipment'
 import Home from '../../pages/home'
 import InspectionTemplates from '../../pages/inspection-templates'
 import Inspections from '../../pages/inspections'
-import Locations from '../../pages/locations'
 import LoginPage from '../../pages/login'
 import MaintenancePlans from '../../pages/maintenance-plans'
 import ManageAdmin from '../../pages/manage-admin'
@@ -32,7 +29,6 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path={ROUTES.login} element={<LoginPage />} />
-      <Route path={ROUTES.authCallback} element={<AuthCallback />} />
 
       <Route
         element={
@@ -55,8 +51,6 @@ export function AppRoutes() {
 
         {/* ---- ตาม architecture (ยังเป็นโครง) ---- */}
         <Route path={ROUTES.dashboard} element={<Dashboard />} />
-        <Route path={ROUTES.buildings} element={<Buildings />} />
-        <Route path={ROUTES.locations} element={<Locations />} />
         <Route path={ROUTES.equipment} element={<EquipmentList />} />
         <Route path={ROUTES.maintenancePlans} element={<MaintenancePlans />} />
         <Route path={ROUTES.inspectionTemplates} element={<InspectionTemplates />} />

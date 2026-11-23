@@ -1,6 +1,6 @@
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 
-/** ตรวจบทบาท / ระดับ Admin ตาม @Roles() และ @AdminLevelRequired() */
+/** ตรวจบทบาทตาม @Roles() */
 @Injectable()
 export class RolesGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {

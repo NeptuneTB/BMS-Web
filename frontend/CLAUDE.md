@@ -24,7 +24,8 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 - `src/components/detail/` — แผงรายละเอียดด้านขวา (Request / Inspection / Service Person / Customer / Report)
 - `src/components/layout/` — Sidebar, Topbar, NotificationBell, ProfileMenu
 - `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login
-- โฟลเดอร์/ไฟล์ตาม architecture อื่น ๆ (buildings, work-orders, equipment, dashboard ฯลฯ) ยังเป็นโครงว่าง
+- โฟลเดอร์/ไฟล์ตาม architecture อื่น ๆ (work-orders, equipment, dashboard ฯลฯ) ยังเป็นโครงว่าง — ไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ)
+- สถานะทุกตัวที่แสดงบนหน้าเว็บเป็นภาษาไทย: type ใน `src/types/` ใช้ค่าภาษาไทยโดยตรง (คอมเมนต์ท้ายบรรทัดคือรหัสภาษาอังกฤษของ backend)
 
 ## ตัวแปร .env
 

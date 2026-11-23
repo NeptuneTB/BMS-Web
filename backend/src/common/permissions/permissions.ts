@@ -1,25 +1,29 @@
-import type { Account } from '../../modules/accounts/entities/account.entity.ts';
+import type { User } from '../../modules/users/entities/user.entity.ts';
 
 /** ตารางสิทธิ์ตามบทบาท (เทียบ Perm ใน mockup) */
 export const Perm = {
-  /** ช่าง + Admin แก้ไขข้อมูลได้ */
-  canEdit(user: Account | null) {
+  /** Technician + Admin + Super Admin แก้ไขข้อมูลได้ */
+  canEdit(user: User | null) {
     // TODO
   },
-  /** เฉพาะ Admin ลบรายการได้ */
-  canDelete(user: Account | null) {
+  /** เฉพาะ Admin / Super Admin ลบรายการได้ */
+  canDelete(user: User | null) {
     // TODO
   },
-  /** ผู้ใช้ทั่วไป + Admin เห็น My Request */
-  canMyRequest(user: Account | null) {
+  /** Viewer + Admin + Super Admin เห็น My Request */
+  canMyRequest(user: User | null) {
     // TODO
   },
-  /** Admin ทุกระดับจัดการบัญชีช่าง/ผู้ใช้ */
-  canManageStaff(user: Account | null) {
+  /** Admin + Super Admin จัดการบัญชี Technician / Viewer */
+  canManageStaff(user: User | null) {
     // TODO
   },
-  /** เฉพาะ Admin ระดับ 1 จัดการบัญชี Admin */
-  canManageAdmins(user: Account | null) {
+  /** เฉพาะ Super Admin จัดการบัญชี Admin */
+  canManageAdmins(user: User | null) {
+    // TODO
+  },
+  /** Admin + Super Admin อนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order */
+  canApprove(user: User | null) {
     // TODO
   },
 };

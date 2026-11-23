@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 /** ส่งแจ้งเตือนตามช่องทาง + บันทึก notification_logs */
 @Injectable()
 export class NotificationDeliveryService {
-  /** ส่งตามช่องทาง (in-app / email) */
+  /** ส่งตามช่องทาง (กระดิ่งบนเว็บเท่านั้น) */
   async deliver(notificationId: string) {
     // TODO
   }

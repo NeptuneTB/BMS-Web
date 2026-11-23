@@ -13,7 +13,8 @@ export interface Equipment {
   typeId: string
   modelId?: string
   serialNumber?: string
-  locationId: string
+  /** ตำแหน่งติดตั้ง (ข้อความ — ไม่มีตารางอาคาร/สถานที่) */
+  location: string
   installedAt?: string
   warrantyUntil?: string
   criticality?: string

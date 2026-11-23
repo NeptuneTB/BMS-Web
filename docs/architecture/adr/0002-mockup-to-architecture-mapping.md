@@ -20,6 +20,6 @@
 
 ## ผลที่ตามมา
 
-- ตอนเขียน backend จะไม่ทำโมดูล `accounts` / `devices` / `records` / `calendar` แยก — ใช้โมดูลตาม architecture แทน
-- หน้าเว็บตาม mockup ใช้ต่อได้ แต่ต้องย้ายไปเรียก API ของโมดูลตาม architecture
+- Backend (ทำแล้ว): `accounts` → `users`, `devices` → `equipment`, `records` + `calendar` → อยู่ในโมดูล `inspection-occurrences`; enum `Role` เป็น SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
+- Frontend: หน้าเว็บตาม mockup ใช้ต่อได้ — endpoint ใน `accounts.api` / `devices.api` ชี้ไป `/users` / `/equipment` แล้ว ส่วน role `admin`(level) / `tech` / `user` ฝั่งหน้าเว็บจะเปลี่ยนตอนต่อ backend จริง
 - สิทธิ์ของแต่ละบทบาทรายละเอียดอยู่ใน `docs/requirements/role-permission-matrix.md` (ยังต้องเขียน)

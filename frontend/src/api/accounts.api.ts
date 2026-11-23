@@ -13,50 +13,50 @@ export type AccountInput = Pick<Account, 'role' | 'firstName' | 'lastName' | 'em
 /** รายการบัญชีตามบทบาท */
 export async function listAccounts(role?: Role): Promise<Account[]> {
   if (env.useMock) return (await mock()).listAccounts(role)
-  // TODO: GET /accounts?role=
+  // TODO: GET /users?role=
   return []
 }
 
 /** ดูบัญชี */
 export async function getAccount(id: string): Promise<Account | null> {
   if (env.useMock) return (await mock()).getAccount(id)
-  // TODO: GET /accounts/:id
+  // TODO: GET /users/:id
   return null
 }
 
 /** เพิ่มบัญชี — คืน id ของบัญชีใหม่ */
 export async function createAccount(data: AccountInput): Promise<string | null> {
   if (env.useMock) return (await mock()).createAccount(data)
-  // TODO: POST /accounts
+  // TODO: POST /users
   return null
 }
 
 /** แก้ไขบัญชี */
 export async function updateAccount(id: string, data: Partial<Account>): Promise<void> {
   if (env.useMock) return (await mock()).updateAccount(id, data)
-  // TODO: PATCH /accounts/:id
+  // TODO: PATCH /users/:id
 }
 
 /** ระงับบัญชี */
 export async function suspendAccount(id: string): Promise<void> {
   if (env.useMock) return (await mock()).suspendAccount(id)
-  // TODO: POST /accounts/:id/suspend
+  // TODO: POST /users/:id/suspend
 }
 
 /** เปิดใช้งานบัญชี */
 export async function activateAccount(id: string): Promise<void> {
   if (env.useMock) return (await mock()).activateAccount(id)
-  // TODO: POST /accounts/:id/activate
+  // TODO: POST /users/:id/activate
 }
 
 /** รีเซ็ตรหัสผ่าน */
 export async function resetPassword(id: string, newPassword: string): Promise<void> {
   if (env.useMock) return (await mock()).resetPassword(id, newPassword)
-  // TODO: POST /accounts/:id/reset-password
+  // TODO: POST /users/:id/reset-password
 }
 
 /** ลบบัญชี */
 export async function deleteAccount(id: string): Promise<void> {
   if (env.useMock) return (await mock()).deleteAccount(id)
-  // TODO: DELETE /accounts/:id
+  // TODO: DELETE /users/:id
 }

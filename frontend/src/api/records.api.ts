@@ -25,7 +25,7 @@ export async function getRecord(id: string): Promise<MaintenanceRecord | null> {
 /** รายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ (ใช้ตอนเลือกอุปกรณ์โดยไม่ระบุรายการ) */
 export async function getNearestRecord(deviceId: string): Promise<MaintenanceRecord | null> {
   if (env.useMock) return (await mock()).getNearestRecord(deviceId)
-  // TODO: GET /devices/:id/records/nearest
+  // TODO: GET /equipment/:id/records/nearest
   return null
 }
 

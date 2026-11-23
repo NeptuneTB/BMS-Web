@@ -4,19 +4,12 @@ import { AppController } from './app.controller.ts';
 import { AppService } from './app.service.ts';
 import { DatabaseModule } from './database/database.module.ts';
 import { FileStorageModule } from './integrations/file-storage/file-storage.module.ts';
-import { IdentityModule } from './integrations/identity/identity.module.ts';
-import { EmailModule } from './integrations/email/email.module.ts';
 import { AuthModule } from './modules/auth/auth.module.ts';
-import { AccountsModule } from './modules/accounts/accounts.module.ts';
-import { DevicesModule } from './modules/devices/devices.module.ts';
-import { RecordsModule } from './modules/records/records.module.ts';
+import { UsersModule } from './modules/users/users.module.ts';
+import { EquipmentModule } from './modules/equipment/equipment.module.ts';
 import { AttachmentsModule } from './modules/attachments/attachments.module.ts';
-import { CalendarModule } from './modules/calendar/calendar.module.ts';
 import { NotificationsModule } from './modules/notifications/notifications.module.ts';
 import { SeedModule } from './modules/seed/seed.module.ts';
-import { OrganizationsModule } from './modules/organizations/organizations.module.ts';
-import { BuildingsModule } from './modules/buildings/buildings.module.ts';
-import { LocationsModule } from './modules/locations/locations.module.ts';
 import { EquipmentCatalogModule } from './modules/equipment-catalog/equipment-catalog.module.ts';
 import { MaintenancePlansModule } from './modules/maintenance-plans/maintenance-plans.module.ts';
 import { InspectionTemplatesModule } from './modules/inspection-templates/inspection-templates.module.ts';
@@ -28,7 +21,6 @@ import { SettingsModule } from './modules/settings/settings.module.ts';
 import { ReportsModule } from './modules/reports/reports.module.ts';
 import { DashboardModule } from './modules/dashboard/dashboard.module.ts';
 import { HealthModule } from './modules/health/health.module.ts';
-import { DataTransferModule } from './modules/data-transfer/data-transfer.module.ts';
 import { OutboxModule } from './modules/outbox/outbox.module.ts';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -46,21 +38,13 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // ---- Infrastructure ----
     DatabaseModule,
     FileStorageModule,
-    IdentityModule,
-    EmailModule,
-    // ---- ตาม mockup ----
+    // ---- โมดูลธุรกิจ (รวมโมดูลตาม mockup เข้าแล้ว — ADR-0002) ----
     AuthModule,
-    AccountsModule,
-    DevicesModule,
-    RecordsModule,
+    UsersModule, // เดิม accounts
+    EquipmentModule, // เดิม devices
     AttachmentsModule,
-    CalendarModule,
     NotificationsModule,
     SeedModule,
-    // ---- ตาม architecture ----
-    OrganizationsModule,
-    BuildingsModule,
-    LocationsModule,
     EquipmentCatalogModule,
     MaintenancePlansModule,
     InspectionTemplatesModule,
@@ -72,7 +56,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ReportsModule,
     DashboardModule,
     HealthModule,
-    DataTransferModule,
     OutboxModule,
   ],
   controllers: [AppController],

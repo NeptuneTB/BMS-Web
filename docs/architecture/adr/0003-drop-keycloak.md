@@ -10,7 +10,7 @@
 
 ## การตัดสินใจ
 
-- เก็บบัญชีผู้ใช้ใน PostgreSQL ของ BMS (model `User`) พร้อม password hash (argon2id หรือ bcrypt) — ห้ามเก็บรหัสผ่านแบบอ่านได้
+- เก็บบัญชีผู้ใช้ใน PostgreSQL ของ BMS (model `User`) พร้อม password hash (bcrypt) — ห้ามเก็บรหัสผ่านแบบอ่านได้
 - Backend ทำล็อกอิน / ออกจากระบบ / เปลี่ยนรหัสผ่าน / Admin รีเซ็ตรหัสผ่าน เอง
 - บทบาทและสิทธิ์ใช้ model `Role` / `Permission` ในฐานข้อมูลเดียวกัน
 

@@ -6,6 +6,7 @@ export type WorkOrderStatus =
   | 'พักงาน'         // ON_HOLD
   | 'เสร็จสิ้น'      // COMPLETED
   | 'ตรวจรับแล้ว'    // VERIFIED
+  | 'รออนุมัติปิดงาน' // PENDING_CLOSE_APPROVAL (Admin ต้องอนุมัติก่อนปิด)
   | 'ปิดงาน'         // CLOSED
   | 'ยกเลิก'         // CANCELLED
 export type WorkOrderPriority = 'ต่ำ' | 'กลาง' | 'สูง' | 'สำคัญ'

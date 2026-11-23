@@ -25,7 +25,7 @@
 - **ORM:** Prisma
 - **File Storage:** ใช้ Storage ภายในองค์กรเป็นค่าเริ่มต้น เช่น NAS/NFS
 - **Background Jobs:** NestJS Worker + Redis + BullMQ
-- **Identity:** Keycloak + OpenID Connect (OIDC) + RBAC
+- **Identity:** บัญชีผู้ใช้และล็อกอินในระบบเอง (PostgreSQL) + RBAC — ไม่ใช้ Keycloak (ADR-0003)
 - **Infrastructure:** Linux + Container Runtime + Nginx/HAProxy
 
 ### 1.2 เป้าหมายหลักของระบบ
@@ -88,7 +88,6 @@ flowchart TB
     W --> RP[Nginx / HAProxy]
     RP --> FE[React + TypeScript + Vite]
     FE --> API[NestJS REST API]
-    API --> IAM[Keycloak / OIDC]
     API --> DB[(PostgreSQL)]
     API --> FS[Internal File Storage: NAS/NFS]
     API --> OB[(Outbox Events)]
@@ -110,7 +109,7 @@ flowchart TB
 3. **Application Layer:** NestJS API และ Business Modules
 4. **Processing Layer:** Scheduler, Outbox Dispatcher, Redis/BullMQ, Worker
 5. **Data Layer:** PostgreSQL และ File Storage
-6. **Identity/Security Layer:** Keycloak, RBAC, Audit, Secret Management
+6. **Identity/Security Layer:** Auth ในระบบ, RBAC, Audit, Secret Management
 7. **Infrastructure/Observability Layer:** Linux, Container Runtime, Backup, Prometheus, Grafana, Loki
 
 ---
@@ -240,14 +239,15 @@ MongoDB เหมาะกับ Document Model และข้อมูลย�
 
 ### 3.5 Identity และ Access Management
 
-**เลือก:** Keycloak + OpenID Connect (OIDC) + Role-Based Access Control (RBAC)
+**เลือก:** บัญชีผู้ใช้และระบบล็อกอินทำเองใน Backend (เก็บใน PostgreSQL) + Role-Based Access Control (RBAC) — ดู ADR-0003
 
 เหตุผล:
 
-- แยก Identity ออกจาก Business Application
-- รองรับ SSO และ MFA ตามการตั้งค่า
-- เชื่อมต่อ LDAP/Active Directory ได้เมื่อองค์กรมีระบบดังกล่าว
-- ลดภาระการเขียนระบบ Login, Session และ Token เอง
+- ใช้กับองค์กรเดียว ไม่เชื่อม LDAP/Active Directory และไม่ต้องมี SSO
+- Admin เพิ่ม/ลบบัญชีผู้ใช้เองจากหน้า BMS
+- ไม่ต้องดูแล Identity Provider แยกอีกระบบ
+
+สิ่งที่ต้องทำเอง: hash รหัสผ่าน (bcrypt), จำกัดการล็อกอินผิด, นโยบายรหัสผ่าน, session/token ที่หมดอายุและเพิกถอนได้, audit log การล็อกอิน
 
 Backend ยังต้องตรวจสอบ Permission และ Data Scope ทุกครั้ง ห้ามเชื่อเพียงการซ่อนปุ่มบน Frontend
 
@@ -425,9 +425,6 @@ apps/api/src/
 │   ├── auth/
 │   ├── users/
 │   ├── roles-permissions/
-│   ├── organizations/
-│   ├── buildings/
-│   ├── locations/
 │   ├── equipment/
 │   ├── maintenance-plans/
 │   ├── inspection-templates/
@@ -447,8 +444,6 @@ apps/api/src/
 │   └── validators/
 ├── database/
 ├── integrations/
-│   ├── identity/
-│   ├── email/
 │   └── file-storage/
 ├── config/
 └── main.ts
@@ -474,7 +469,7 @@ apps/api/src/
 - Repository: อ่าน/เขียนข้อมูลผ่าน Prisma หรือ SQL
 - DTO: กำหนดและ Validate Request/Response
 - Guard: ตรวจ Authentication/Authorization
-- Integration Adapter: เชื่อมระบบภายนอก เช่น Keycloak, Email และ File Storage
+- Integration Adapter: เชื่อมระบบภายนอก เช่น File Storage
 
 ไม่ควรให้ Controller ถือ Business Logic หรือให้ทุก Module Query ตารางของทุก Domain โดยไม่มี Interface/ขอบเขต
 
@@ -582,7 +577,7 @@ role_permissions
 audit_logs
 ```
 
-หาก Keycloak เป็น Identity Provider หลัก ไม่จำเป็นต้องเก็บ Password ใน PostgreSQL ของระบบธุรกิจ อาจเก็บเฉพาะ Local User Profile และ Keycloak Subject/ID
+ตาราง `users` เก็บ password เป็น hash เท่านั้น (bcrypt) ห้ามเก็บรหัสผ่านแบบอ่านได้ — ADR-0003
 
 **Supporting**
 
@@ -946,11 +941,10 @@ GET    /api/v1/attachments/:id/download
 
 ### 11.1 Authentication
 
-- Keycloak เป็น Identity Provider
-- ใช้ OIDC Authorization Code Flow สำหรับ Web Application ตามรูปแบบ Client ที่เหมาะสม
-- ใช้ PKCE ตามแนวทางของ OIDC Client
-- Access Token ต้องมีอายุเหมาะสมและ Refresh ตามนโยบาย
-- ห้ามเก็บ Client Secret ใน Frontend
+- Backend เป็นผู้ตรวจชื่อผู้ใช้/รหัสผ่านเอง (ไม่ใช้ Keycloak — ADR-0003)
+- รหัสผ่านเก็บเป็น hash (bcrypt) และจำกัดจำนวนครั้งที่ล็อกอินผิด
+- Session/Access Token ต้องมีอายุเหมาะสม ต่ออายุตามนโยบาย และเพิกถอนได้ทันทีเมื่อปิดบัญชี
+- ห้ามเก็บ Secret ใน Frontend
 - หากใช้ Browser Token Storage ต้องประเมิน XSS/CSRF และเลือกวิธีเก็บ Token อย่างรอบคอบ
 
 ### 11.2 RBAC Roles ตัวอย่าง
@@ -1022,7 +1016,7 @@ Frontend Static App           NestJS API
                            SMTP / Approved Provider
 ```
 
-Keycloak, Monitoring และ Internal Registry อาจอยู่บน VM/Server แยก หรือวางร่วมกับ Infrastructure Cluster ตาม Capacity และ Security Requirement
+Monitoring และ Internal Registry อาจอยู่บน VM/Server แยก หรือวางร่วมกับ Infrastructure Cluster ตาม Capacity และ Security Requirement
 
 ### 12.2 Network Segmentation
 
@@ -1070,7 +1064,6 @@ Keycloak, Monitoring และ Internal Registry อาจอยู่บน VM/
 | File Storage | NAS Snapshot + Backup Copy แยกชุด |
 | Application | Git Repository + Versioned Container Images |
 | Configuration | Backup แบบเข้ารหัสและควบคุมสิทธิ์ |
-| Keycloak | Database และ Configuration Backup |
 | Secrets | เก็บในระบบจัดการ Secret ที่ปลอดภัย ไม่เก็บ Plaintext ใน Git |
 
 ต้องมี:
@@ -1327,8 +1320,8 @@ REDIS_HOST=127.0.0.1
 REDIS_PORT=6379
 REDIS_PASSWORD=
 
-OIDC_ISSUER_URL=https://keycloak.internal/realms/BUILDING
-OIDC_CLIENT_ID=building-maintenance-web
+JWT_SECRET=CHANGE_ME
+JWT_EXPIRES_IN=1d
 
 FILE_STORAGE_PROVIDER=nfs
 FILE_STORAGE_ROOT=/srv/building-maintenance/files
@@ -1355,7 +1348,7 @@ APP_TIMEZONE=Asia/Bangkok
 - React + Vite
 - NestJS API
 - PostgreSQL + Prisma
-- Keycloak Integration
+- Login / Session (บัญชีในระบบ)
 - User / Role / Permission
 - Building / Location Baseline
 - Development/Test Environment
@@ -1601,7 +1594,6 @@ AI/ทีมพัฒนาควรช่วยรวบรวมคำตอ�
 - Prisma: https://www.prisma.io/docs
 - BullMQ: https://docs.bullmq.io/
 - Redis: https://redis.io/docs/
-- Keycloak: https://www.keycloak.org/documentation
 - OpenAPI: https://spec.openapis.org/oas/latest.html
 - Docker: https://docs.docker.com/
 - Nginx: https://nginx.org/en/docs/

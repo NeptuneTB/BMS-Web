@@ -10,8 +10,6 @@ export const queryKeys = {
   accounts: ['accounts'] as const,
   // ---- ตาม architecture ----
   equipment: ['equipment'] as const,
-  buildings: ['buildings'] as const,
-  locations: ['locations'] as const,
   plans: ['maintenance-plans'] as const,
   templates: ['inspection-templates'] as const,
   occurrences: ['inspection-occurrences'] as const,
