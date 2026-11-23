@@ -1,3 +1,18 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ส่วนแบบฟอร์มตรวจไฟฟ้าในแผง (หม้อแปลง / แผงแรงต่ำ / แรงสูง) ติ๊ก ปกติ / ต้องปรับปรุง
+ *   และกรอกค่าที่วัดได้
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/detail/SectionHeader.tsx
+ *   - types/device.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/DetailPanel.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import type { InspectionField, InspectionValue } from '../../../types/device'
 import SectionHeader from '../SectionHeader'

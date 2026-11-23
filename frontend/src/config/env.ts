@@ -1,3 +1,24 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   อ่านค่าตั้งจากไฟล์ .env มาเก็บเป็นตัวแปรเดียว (env) ให้ทั้งเว็บใช้ เช่น useMock (ใช้ข้อมูลจำลองไหม),
+ *   authEnabled (บังคับล็อกอินไหม)
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - api/attachments.api.ts
+ *   - api/auth.api.ts
+ *   - api/client.ts
+ *   - api/equipment.api.ts
+ *   - api/inspections.api.ts
+ *   - api/notifications.api.ts
+ *   - api/profile.api.ts
+ *   - api/users.api.ts
+ *   - app/router/ProtectedRoute.tsx
+ *   - hooks/usePermission.ts
+ *   - mocks/handlers.ts
+ * ── จบคู่มือไฟล์ ──
+ */
 /** ค่าตั้งระบบฝั่งหน้าเว็บ อ่านจาก .env (VITE_*) — ห้ามใส่ secret */
 export const env = {
   apiUrl: import.meta.env.VITE_API_URL ?? '/api/v1',

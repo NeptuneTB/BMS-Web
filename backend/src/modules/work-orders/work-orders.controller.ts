@@ -1,3 +1,20 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ประตูรับคำขอจากหน้าเว็บของ "งานซ่อม (Work Order)" — กำหนดว่า URL ไหน (เช่น GET / POST)
+ *   จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อให้ service ทำจริง
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - modules/work-orders/dto/create-work-orders.dto.ts
+ *   - modules/work-orders/dto/query-work-orders.dto.ts
+ *   - modules/work-orders/dto/update-work-orders.dto.ts
+ *   - modules/work-orders/work-orders.service.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - modules/work-orders/work-orders.module.ts
+ * ── จบคู่มือไฟล์ ──
+ */
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { WorkOrdersService } from './work-orders.service.ts';
 import { CreateWorkOrdersDto } from './dto/create-work-orders.dto.ts';

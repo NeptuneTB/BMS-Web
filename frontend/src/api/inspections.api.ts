@@ -1,3 +1,27 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ฟังก์ชันเรื่องงานตรวจทั้งหมด: Request (สร้าง/ดู/แก้/คัดลอก/ลบ) งานที่ใกล้ถึงกำหนด My Request ปฏิทิน
+ *   และรอบตรวจ/การขออนุมัติ (ยังเป็น TODO) — เชื่อมกับโมดูล inspection-occurrences ของ backend
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - config/env.ts
+ *   - mocks/handlers.ts
+ *   - types/notification.ts
+ *   - types/record.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/calendar/CalendarModal.tsx
+ *   - components/detail/DetailPanel.tsx
+ *   - components/detail/DuplicateDialog.tsx
+ *   - components/detail/MoreMenu.tsx
+ *   - mocks/handlers.ts
+ *   - pages/home/index.tsx
+ *   - pages/my-request/AddRequestForm.tsx
+ *   - pages/my-request/index.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 /** รอบตรวจ + Request / งานตรวจ / My Request / ปฏิทิน (backend: โมดูล inspection-occurrences — เดิม records + calendar) */
 import type { MaintenanceRecord, RecordSection } from '../types/record'
 import type { NotificationItem } from '../types/notification'

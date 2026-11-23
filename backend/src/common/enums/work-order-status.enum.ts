@@ -1,3 +1,12 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   สถานะและความเร่งด่วนของงานซ่อม (Work Order)
+ *
+ * ยังไม่มีไฟล์อื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ หรือเป็นจุดเริ่มต้นของโปรแกรม)
+ * ── จบคู่มือไฟล์ ──
+ */
 /** สถานะ Work Order */
 export enum WorkOrderStatus {
   Open = 'OPEN',

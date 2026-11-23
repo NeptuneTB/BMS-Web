@@ -1,3 +1,27 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   เมนู More ในแผงรายละเอียด: พิมพ์ Export ทำเครื่องหมายว่าเสร็จ และลบงาน (ตามสิทธิ์)
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/inspections.api.ts
+ *   - components/ui/ConfirmDialog.tsx
+ *   - components/ui/Icon.tsx
+ *   - components/ui/MenuItem.tsx
+ *   - components/ui/PopupMenu.tsx
+ *   - hooks/usePermission.ts
+ *   - hooks/useToast.ts
+ *   - types/device.ts
+ *   - types/record.ts
+ *   - utils/date.ts
+ *   - utils/file.ts
+ *   - utils/labels.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/DetailHeader.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import { deleteRecord, markCompleted } from '../../api/inspections.api'
 import { usePermission } from '../../hooks/usePermission'

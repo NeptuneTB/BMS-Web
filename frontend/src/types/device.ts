@@ -1,3 +1,25 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   นิยามข้อมูลอุปกรณ์ตาม mockup (ชื่อ หมวด Model S/N ตำแหน่ง) และหัวข้อในแบบฟอร์มตรวจไฟฟ้า
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - api/equipment.api.ts
+ *   - components/detail/DetailHeader.tsx
+ *   - components/detail/MoreMenu.tsx
+ *   - components/detail/sections/InspectionSection.tsx
+ *   - components/detail/sections/RequestSection.tsx
+ *   - config/routes.ts
+ *   - constants/categories.ts
+ *   - mocks/handlers.ts
+ *   - mocks/seed.ts
+ *   - pages/category/CategoryPage.tsx
+ *   - pages/my-request/AddRequestForm.tsx
+ *   - types/notification.ts
+ *   - …และอีก 2 ไฟล์ (ดู docs/code-guide/file-map.md)
+ * ── จบคู่มือไฟล์ ──
+ */
 export type DeviceCategory = 'ups' | 'battery' | 'chiller' | 'electrical'
 export type FormType = 'std' | 'trafo' | 'mdb' | 'hv'
 

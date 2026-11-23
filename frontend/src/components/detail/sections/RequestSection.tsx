@@ -1,3 +1,22 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ส่วน Request ในแผง: Model / S/N บริการ รายละเอียด ตำแหน่ง และสถานะงาน (ดูและแก้ไขได้)
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/detail/KvRow.tsx
+ *   - components/detail/SectionHeader.tsx
+ *   - components/ui/StatusBadge.tsx
+ *   - constants/status.ts
+ *   - hooks/useToast.ts
+ *   - types/device.ts
+ *   - types/record.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/DetailPanel.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import { STATUSES } from '../../../constants/status'
 import type { Device } from '../../../types/device'

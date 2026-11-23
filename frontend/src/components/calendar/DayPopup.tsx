@@ -1,3 +1,21 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   กล่องที่เด้งขึ้นเมื่อกดวันในปฏิทิน แสดงรายการงานของวันนั้น
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/ui/Button.tsx
+ *   - components/ui/Modal.tsx
+ *   - components/ui/StatusBadge.tsx
+ *   - types/record.ts
+ *   - utils/date.ts
+ *   - utils/labels.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/calendar/CalendarModal.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import type { RecordSummary } from '../../types/record'
 import { fmtDate } from '../../utils/date'
 import { catLabel, devLabel } from '../../utils/labels'

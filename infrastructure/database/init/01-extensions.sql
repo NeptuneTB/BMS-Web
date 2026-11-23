@@ -1,2 +1,7 @@
+-- คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+--
+-- ไฟล์นี้ทำอะไร:
+--   คำสั่ง SQL ที่รันครั้งแรกตอนสร้างฐานข้อมูล (เปิดส่วนเสริมของ PostgreSQL)
+-- ── จบคู่มือไฟล์ ──
 -- extension ที่ต้องใช้ (รันครั้งแรกตอนสร้าง container)
 -- TODO: CREATE EXTENSION IF NOT EXISTS pgcrypto;

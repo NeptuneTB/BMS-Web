@@ -1,3 +1,18 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ตัวช่วยเรื่องไฟล์: แสดงขนาดไฟล์ (KB / MB) ดาวน์โหลดไฟล์ และย่อรูปก่อนอัปโหลด
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/MoreMenu.tsx
+ *   - components/detail/report/DocCard.tsx
+ *   - components/detail/report/ImageCard.tsx
+ *   - components/detail/sections/ReportSection.tsx
+ *   - mocks/handlers.ts
+ *   - pages/my-account/EditProfileForm.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 /** แสดงขนาดไฟล์ (KB / MB) */
 export function fmtSize(bytes: number) {
   if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB'

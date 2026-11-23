@@ -1,3 +1,8 @@
+# คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+#
+# ไฟล์นี้ทำอะไร:
+#   ตั้งค่า Prometheus (เก็บตัวเลขสุขภาพของระบบ เช่น ความเร็ว จำนวน error)
+# ── จบคู่มือไฟล์ ──
 # TODO: scrape API /metrics, worker, postgres-exporter, redis-exporter, node-exporter
 global:
   scrape_interval: 15s

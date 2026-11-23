@@ -1,3 +1,21 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ฟอร์มเพิ่มบัญชีใหม่: ชื่อ รหัสพนักงาน ตำแหน่ง บริษัท Username Password (และบทบาทสำหรับกลุ่ม Admin)
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/users.api.ts
+ *   - components/detail/SlidePanel.tsx
+ *   - components/ui/Button.tsx
+ *   - constants/manage.ts
+ *   - hooks/useToast.ts
+ *   - types/user.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - pages/manage/ManageAccountsPage.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import { createUser, type UserInput } from '../../api/users.api'
 import SlidePanel from '../../components/detail/SlidePanel'

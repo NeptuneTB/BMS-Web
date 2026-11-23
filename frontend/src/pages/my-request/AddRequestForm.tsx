@@ -1,3 +1,28 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ฟอร์มแจ้ง Request ใหม่: วันที่ อุปกรณ์ บริการ ตำแหน่ง รายละเอียด
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/equipment.api.ts
+ *   - api/inspections.api.ts
+ *   - api/query-keys.ts
+ *   - components/detail/SlidePanel.tsx
+ *   - components/ui/Button.tsx
+ *   - components/ui/Icon.tsx
+ *   - components/ui/MenuItem.tsx
+ *   - components/ui/PopupMenu.tsx
+ *   - constants/categories.ts
+ *   - hooks/useToast.ts
+ *   - types/device.ts
+ *   - utils/date.ts
+ *   - …และอีก 1 ไฟล์ (ดู docs/code-guide/file-map.md)
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - pages/my-request/index.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listEquipment } from '../../api/equipment.api'

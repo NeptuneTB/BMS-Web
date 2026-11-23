@@ -1,0 +1,177 @@
+# `frontend/src/app/router/ProtectedRoute.tsx`
+
+> อธิบายโค้ดทีละบรรทัด · ไฟล์จริง: [`frontend/src/app/router/ProtectedRoute.tsx`](../../../../../../../frontend/src/app/router/ProtectedRoute.tsx) · [กลับหน้ารวม](../../../../README.md)
+
+## ภาพรวม
+
+"ยามเฝ้าหน้า" — ครอบหน้าที่ต้องล็อกอินหรือต้องมีสิทธิ์ ถ้าไม่ผ่านจะพาไปหน้าอื่น
+เป็นแค่การซ่อนเพื่อความสะดวก ผู้ใช้ที่ตั้งใจหลบยังเรียก API ได้ backend จึงต้องตรวจสิทธิ์ซ้ำเสมอ
+
+## ทีละบรรทัด
+
+> บรรทัดบนสุดของไฟล์จริงคือคอมเมนต์ "คู่มือไฟล์" (18 บรรทัด) ไม่ได้แสดงซ้ำที่นี่ เลขบรรทัดด้านล่างตรงกับไฟล์จริง
+
+**บรรทัด 19**
+
+```tsx
+import { useEffect } from 'react'
+```
+
+ดึง useEffect — ใช้สั่ง "ทำสิ่งนี้หลังวาดหน้าเสร็จ"
+
+**บรรทัด 20**
+
+```tsx
+import { Navigate } from 'react-router-dom'
+```
+
+ดึง Navigate — ใช้พาไปหน้าอื่น
+
+**บรรทัด 21**
+
+```tsx
+import { env } from '../../config/env'
+```
+
+ดึงค่าตั้ง (เพื่อดูว่าเปิดการบังคับล็อกอินไหม)
+
+**บรรทัด 22**
+
+```tsx
+import { ROUTES } from '../../config/routes'
+```
+
+ดึงรายชื่อที่อยู่ของหน้า
+
+**บรรทัด 23**
+
+```tsx
+import { useAuth } from '../../hooks/useAuth'
+```
+
+ดึงทางลัดถามว่าใครล็อกอินอยู่
+
+**บรรทัด 24**
+
+```tsx
+import { usePermission, type PermissionKey } from '../../hooks/usePermission'
+```
+
+ดึงตารางสิทธิ์ และชนิดข้อมูล "ชื่อสิทธิ์" (canEdit, canManageStaff ฯลฯ)
+
+**บรรทัด 25**
+
+```tsx
+import { toast } from '../../hooks/useToast'
+```
+
+ดึงฟังก์ชันแสดงข้อความแจ้งเตือนชั่วคราว
+
+**บรรทัด 27–30**
+
+```tsx
+type ProtectedRouteProps = {
+  permission?: PermissionKey
+  children?: React.ReactNode
+}
+```
+
+บอกว่ายามรับค่าอะไรได้บ้าง: permission (ชื่อสิทธิ์ที่ต้องมี — ไม่ใส่ก็ได้) และ children (หน้าที่ถูกครอบไว้)
+
+**บรรทัด 32**
+
+```tsx
+/** กันหน้าที่ต้องล็อกอิน / ต้องมี permission (ซ่อนเพื่อ UX เท่านั้น backend ตรวจซ้ำ) */
+```
+
+คอมเมนต์อธิบาย
+
+**บรรทัด 33**
+
+```tsx
+export default function ProtectedRoute({ permission, children }: ProtectedRouteProps) {
+```
+
+ประกาศชิ้นส่วน ProtectedRoute รับ permission และ children
+
+**บรรทัด 34**
+
+```tsx
+  const { user, ready } = useAuth()
+```
+
+ถามว่าใครล็อกอินอยู่ (user) และตรวจสถานะเสร็จแล้วหรือยัง (ready)
+
+**บรรทัด 35**
+
+```tsx
+  const perm = usePermission()
+```
+
+หยิบตารางสิทธิ์มาใช้
+
+**บรรทัด 36**
+
+```tsx
+  const loggedOut = env.authEnabled && ready && !user
+```
+
+loggedOut = "ต้องพาไปหน้า Login" — จริงเมื่อเปิดบังคับล็อกอิน และตรวจเสร็จแล้ว และไม่มีผู้ใช้ล็อกอิน
+
+**บรรทัด 37**
+
+```tsx
+  const denied = !loggedOut && ready && !!permission && !perm[permission]()
+```
+
+denied = "ไม่มีสิทธิ์" — จริงเมื่อล็อกอินอยู่ ตรวจเสร็จแล้ว หน้านี้ระบุสิทธิ์ไว้ และผู้ใช้ไม่มีสิทธิ์นั้น
+
+**บรรทัด 39–41**
+
+```tsx
+  useEffect(() => {
+    if (denied) toast('คุณไม่มีสิทธิ์เข้าหน้านี้', 'err')
+  }, [denied])
+```
+
+หลังวาดหน้า ถ้าไม่มีสิทธิ์ ให้แสดงข้อความสีแดง "คุณไม่มีสิทธิ์เข้าหน้านี้" (ทำใหม่ทุกครั้งที่ค่า denied เปลี่ยน)
+
+**บรรทัด 43**
+
+```tsx
+  if (env.authEnabled && !ready) return null
+```
+
+ถ้าบังคับล็อกอินแต่ยังตรวจไม่เสร็จ ให้แสดงหน้าว่างไปก่อน (กันหน้ากระพริบ)
+
+**บรรทัด 44**
+
+```tsx
+  if (loggedOut) return <Navigate to={ROUTES.login} replace />
+```
+
+ถ้าต้องล็อกอิน พาไปหน้า Login
+
+**บรรทัด 45**
+
+```tsx
+  if (denied) return <Navigate to={ROUTES.home} replace />
+```
+
+ถ้าไม่มีสิทธิ์ พากลับหน้าแรก
+
+**บรรทัด 46**
+
+```tsx
+  return children
+```
+
+ผ่านทุกด่าน แสดงหน้าที่ครอบไว้ตามปกติ
+
+**บรรทัด 47**
+
+```tsx
+}
+```
+
+ปิดชิ้นส่วน

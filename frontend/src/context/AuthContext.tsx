@@ -1,3 +1,19 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ตัวจัดการการล็อกอินจริง: ตอนเปิดเว็บจะถามว่าใครล็อกอินอยู่ (auth.api) แล้วเก็บไว้ในกล่องข้อมูลกลาง
+ *   พร้อมฟังก์ชันเข้าสู่ระบบ / ออกจากระบบ / สลับบัญชี
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/auth.api.ts
+ *   - context/auth-context.ts
+ *   - types/user.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - app/providers/AppProviders.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as authApi from '../api/auth.api'
 import type { User } from '../types/user'
