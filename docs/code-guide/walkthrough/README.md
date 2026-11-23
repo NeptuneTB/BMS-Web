@@ -156,6 +156,11 @@
 - [`usePermission.ts`](frontend/src/hooks/usePermission.ts.md) — ตารางสิทธิ์ตามบทบาท — ตอบคำถามว่าผู้ใช้ที่ล็อกอินอยู่ทำสิ่งต่าง ๆ ได้ไหม ใช้ซ่อน/แสดงปุ่มและเมนู
 - [`useToast.ts`](frontend/src/hooks/useToast.ts.md) — ระบบข้อความแจ้งเตือนชั่วคราวมุมขวาล่าง (toast) — เรียก toast('ข้อความ') จากที่ไหนก็ได้ ข้อความจะโผล่แล้วหายเองใน 3 วินาท
 
+## `frontend/src/mocks/`
+
+- [`handlers.ts`](frontend/src/mocks/handlers.ts.md) — "backend ปลอม" ที่ทำงานในเบราว์เซอร์ทั้งหมด ใช้ระหว่างที่ยังไม่มี backend จริง (เปิดด้วย VITE_USE_MOCK=true)
+- [`seed.ts`](frontend/src/mocks/seed.ts.md) — ข้อมูลตั้งต้นของ backend ปลอม (ยกมาจาก mockup): รายชื่ออุปกรณ์ 17 ตัว, แบบฟอร์มตรวจไฟฟ้า 3 แบบ, บัญชีทดสอบ 11 บัญชี,
+
 ## `frontend/src/pages/audit-logs/`
 
 - [`index.tsx`](frontend/src/pages/audit-logs/index.tsx.md) — หน้าดูบันทึกการใช้งาน (ใครทำอะไรเมื่อไร) — ยังเป็นโครงว่าง
