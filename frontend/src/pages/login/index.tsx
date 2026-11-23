@@ -1,3 +1,20 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   หน้าเข้าสู่ระบบ: กรอก Username / Password แล้วส่งให้ระบบตรวจ (ผ่าน useAuth → auth.api)
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/ui/Button.tsx
+ *   - config/routes.ts
+ *   - hooks/useAuth.ts
+ *   - hooks/useToast.ts
+ *   - utils/labels.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - app/router/routes.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/ui/Button'

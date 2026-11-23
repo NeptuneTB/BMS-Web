@@ -1,3 +1,21 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ฟังก์ชันเรื่องอุปกรณ์: รายการหมวด (UPS/Battery/...) รายการอุปกรณ์ ข้อมูลอุปกรณ์ 1 ตัว แก้
+ *   Model/S/N/ตำแหน่ง และแบบฟอร์มตรวจไฟฟ้า — เชื่อมกับโมดูล equipment ของ backend
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - config/env.ts
+ *   - mocks/handlers.ts
+ *   - types/device.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/DetailPanel.tsx
+ *   - pages/category/CategoryPage.tsx
+ *   - pages/my-request/AddRequestForm.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 /** อุปกรณ์ (backend: โมดูล equipment — เดิม devices) */
 import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
 import { env } from '../config/env'

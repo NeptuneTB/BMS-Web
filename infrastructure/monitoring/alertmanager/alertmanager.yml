@@ -1,3 +1,8 @@
+# คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+#
+# ไฟล์นี้ทำอะไร:
+#   ตั้งค่าว่าจะส่งการแจ้งเตือนของระบบไปหาผู้ดูแลทางไหน
+# ── จบคู่มือไฟล์ ──
 # TODO: route alert ไปช่องทางที่องค์กรอนุมัติ
 route:
   receiver: default

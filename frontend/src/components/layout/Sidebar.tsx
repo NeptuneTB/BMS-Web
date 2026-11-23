@@ -1,3 +1,18 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   เมนูซ้าย: Home, UPS, Battery, Chiller, Electrical System, จัดการบัญชี และ My Request
+ *   (แสดงตามสิทธิ์ของผู้ใช้)
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - config/routes.ts
+ *   - hooks/usePermission.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/layout/AppLayout.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { NavLink } from 'react-router-dom'
 import { ROUTES } from '../../config/routes'
 import { usePermission } from '../../hooks/usePermission'

@@ -1,3 +1,20 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   เมนูเล็กที่เด้งออกมาใต้ปุ่ม (เช่น เมนู More) ปิดเองเมื่อกดที่อื่น
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - hooks/useEscape.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/MoreMenu.tsx
+ *   - components/layout/NotificationBell.tsx
+ *   - components/layout/ProfileMenu.tsx
+ *   - pages/manage/ManagePanel.tsx
+ *   - pages/my-request/AddRequestForm.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useEscape } from '../../hooks/useEscape'

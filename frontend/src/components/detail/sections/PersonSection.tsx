@@ -1,3 +1,20 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ส่วนผู้ลงนาม (Service Person / Customer): บริษัท ชื่อ ลายเซ็น วันที่
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/detail/KvRow.tsx
+ *   - components/detail/SectionHeader.tsx
+ *   - components/ui/SignaturePad.tsx
+ *   - types/record.ts
+ *   - utils/date.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/DetailPanel.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import type { SignatureBlock } from '../../../types/record'
 import { fmtDate } from '../../../utils/date'

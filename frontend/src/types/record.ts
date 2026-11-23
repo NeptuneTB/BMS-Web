@@ -1,3 +1,30 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   นิยามข้อมูล Request / งานตรวจ 1 รายการ (วันที่ สถานะ บริการ รายละเอียด ลายเซ็น รูป ไฟล์)
+ *   และสถานะงานเป็นภาษาไทย
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - types/attachment.ts
+ *   - types/device.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - api/inspections.api.ts
+ *   - components/calendar/CalendarModal.tsx
+ *   - components/calendar/DayPopup.tsx
+ *   - components/detail/DetailHeader.tsx
+ *   - components/detail/DetailPanel.tsx
+ *   - components/detail/MoreMenu.tsx
+ *   - components/detail/sections/PersonSection.tsx
+ *   - components/detail/sections/ReportSection.tsx
+ *   - components/detail/sections/RequestSection.tsx
+ *   - components/ui/StatusBadge.tsx
+ *   - constants/status.ts
+ *   - mocks/handlers.ts
+ *   - …และอีก 2 ไฟล์ (ดู docs/code-guide/file-map.md)
+ * ── จบคู่มือไฟล์ ──
+ */
 import type { Attachment } from './attachment'
 import type { Device, InspectionValue } from './device'
 

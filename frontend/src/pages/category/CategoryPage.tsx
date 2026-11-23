@@ -1,3 +1,24 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   หน้ารายการอุปกรณ์ของแต่ละหมวด (ใช้ร่วมกันทั้ง UPS / Battery / Chiller / Electrical)
+ *   กดอุปกรณ์เพื่อเปิดแผงรายละเอียดด้านขวา
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/equipment.api.ts
+ *   - api/query-keys.ts
+ *   - components/detail/DetailPanel.tsx
+ *   - components/ui/ListTable.tsx
+ *   - types/device.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - pages/battery/index.tsx
+ *   - pages/chiller/index.tsx
+ *   - pages/electrical-system/index.tsx
+ *   - pages/ups/index.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { listEquipment } from '../../api/equipment.api'

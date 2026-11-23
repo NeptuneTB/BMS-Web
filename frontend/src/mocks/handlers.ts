@@ -1,3 +1,34 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   'backend ปลอม' สำหรับช่วงที่ยังไม่มี backend จริง — ทุกฟังก์ชันใน api/ จะมาเรียกที่นี่แทน
+ *   เก็บข้อมูลใน localStorage ของเบราว์เซอร์ (แก้แล้วยังอยู่หลังรีเฟรช) และเก็บไฟล์อัปโหลดใน IndexedDB
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/inspections.api.ts
+ *   - api/users.api.ts
+ *   - config/env.ts
+ *   - constants/categories.ts
+ *   - mocks/seed.ts
+ *   - types/attachment.ts
+ *   - types/device.ts
+ *   - types/notification.ts
+ *   - types/record.ts
+ *   - types/user.ts
+ *   - utils/date.ts
+ *   - utils/file.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - api/attachments.api.ts
+ *   - api/auth.api.ts
+ *   - api/equipment.api.ts
+ *   - api/inspections.api.ts
+ *   - api/notifications.api.ts
+ *   - api/profile.api.ts
+ *   - api/users.api.ts
+ * ── จบคู่มือไฟล์ ──
+ */
 /* =====================================================================
    API จำลอง — ทำงานในเบราว์เซอร์ทั้งหมด (เปิดด้วย VITE_USE_MOCK=true)
    - ข้อมูลเก็บใน localStorage ('bms.mock.db.v2') แก้ไขแล้วยังอยู่หลังรีเฟรช

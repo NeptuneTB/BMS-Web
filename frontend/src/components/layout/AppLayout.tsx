@@ -1,3 +1,20 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   โครงหน้าหลักของทุกหน้า: เมนูซ้าย (Sidebar) + แถบด้านบน (Topbar) +
+ *   พื้นที่เนื้อหาตรงกลางที่เปลี่ยนไปตามหน้าที่เปิด
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/layout/Sidebar.tsx
+ *   - components/layout/Topbar.tsx
+ *   - config/routes.ts
+ *   - utils/labels.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - app/router/routes.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ROUTES } from '../../config/routes'

@@ -1,3 +1,21 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   หน้าแรก (Home): รูปอาคาร ปุ่มเปิดปฏิทินรวม และตารางงานตรวจที่กำลังจะถึง
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/inspections.api.ts
+ *   - api/query-keys.ts
+ *   - components/calendar/CalendarModal.tsx
+ *   - components/ui/Button.tsx
+ *   - config/routes.ts
+ *   - pages/home/UpcomingList.tsx
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - app/router/routes.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'

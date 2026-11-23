@@ -1,3 +1,17 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   การ์ดรวมรูปภาพของงาน แสดงเป็นตาราง พร้อมปุ่มดาวน์โหลดทั้งหมด
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/detail/report/ImageCard.tsx
+ *   - types/attachment.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/sections/ReportSection.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import type { Attachment } from '../../../types/attachment'
 import ImageCard from './ImageCard'
 

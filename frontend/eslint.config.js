@@ -1,3 +1,11 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   กฎตรวจคุณภาพโค้ดฝั่งหน้าเว็บ (ESLint) —
+ *   เครื่องมือนี้อ่านโค้ดแล้วเตือนเมื่อเขียนผิดรูปแบบหรือเสี่ยงเกิดบั๊ก รันด้วย npm run lint
+ * ── จบคู่มือไฟล์ ──
+ */
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

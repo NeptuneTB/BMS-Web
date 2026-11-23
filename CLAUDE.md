@@ -6,6 +6,7 @@
 - `frontend/CLAUDE.md` — หน้าเว็บ (ข้อตกลงด้าน UI, ข้อมูลจำลอง)
 - `backend/AGENTS.md` — ข้อควรรู้ของ NestJS เวอร์ชันที่ใช้
 - `docs/architecture/building-maintenance-system-architecture.md` — สถาปัตยกรรมฉบับเต็ม (อ่านก่อนออกแบบอะไรใหม่)
+- `docs/code-guide/` — คู่มืออ่านโค้ดสำหรับคนไม่เขียนโค้ด; ทุกไฟล์มีคอมเมนต์ "คู่มือไฟล์" หัวไฟล์ที่สร้างโดย `node scripts/code-guide.mjs` — เพิ่ม/ลบ/ย้ายไฟล์แล้วต้องรันใหม่ และเพิ่มคำอธิบายไฟล์ใหม่ใน `docs/code-guide/descriptions.json` (ห้ามแก้หัวไฟล์ด้วยมือ)
 
 ## โครงสร้าง
 

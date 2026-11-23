@@ -1,3 +1,13 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ตัวสร้างไฟล์ .zip ในเบราว์เซอร์ ใช้กับปุ่ม 'ดาวน์โหลดทั้งหมด' ของรูปและเอกสาร
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/sections/ReportSection.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 const CRC_TABLE = (() => {
   const t: number[] = []
   for (let n = 0; n < 256; n++) {

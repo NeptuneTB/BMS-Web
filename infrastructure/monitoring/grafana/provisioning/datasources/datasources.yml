@@ -1,3 +1,8 @@
+# คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+#
+# ไฟล์นี้ทำอะไร:
+#   บอก Grafana (หน้าจอกราฟสำหรับผู้ดูแล) ว่าดึงข้อมูลจาก Prometheus และ Loki
+# ── จบคู่มือไฟล์ ──
 # TODO: Prometheus + Loki datasources
 apiVersion: 1
 datasources: []

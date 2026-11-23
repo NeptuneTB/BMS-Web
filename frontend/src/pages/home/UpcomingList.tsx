@@ -1,3 +1,20 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ตารางงานที่กำลังจะถึงในหน้า Home (วันที่ อุปกรณ์ หมวด สถานะ) กดแถวเพื่อเปิดรายละเอียด
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/ui/ListTable.tsx
+ *   - components/ui/StatusBadge.tsx
+ *   - types/notification.ts
+ *   - utils/date.ts
+ *   - utils/labels.ts
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - pages/home/index.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import ListTable from '../../components/ui/ListTable'
 import StatusBadge from '../../components/ui/StatusBadge'
 import type { NotificationItem } from '../../types/notification'

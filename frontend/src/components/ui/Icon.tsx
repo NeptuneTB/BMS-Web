@@ -1,3 +1,25 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   คลังไอคอนทั้งหมดของเว็บ (กระดิ่ง ดินสอ ถังขยะ ฯลฯ) เรียกด้วยชื่อ เช่น <Icon name="bell" />
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/calendar/CalendarModal.tsx
+ *   - components/detail/DetailHeader.tsx
+ *   - components/detail/MoreMenu.tsx
+ *   - components/detail/SlidePanel.tsx
+ *   - components/detail/report/DocCard.tsx
+ *   - components/detail/report/ImageCard.tsx
+ *   - components/detail/report/ImageViewer.tsx
+ *   - components/layout/NotificationBell.tsx
+ *   - components/layout/Topbar.tsx
+ *   - components/ui/Avatar.tsx
+ *   - components/ui/Button.tsx
+ *   - components/ui/Modal.tsx
+ *   - …และอีก 2 ไฟล์ (ดู docs/code-guide/file-map.md)
+ * ── จบคู่มือไฟล์ ──
+ */
 /** path ของไอคอน SVG (viewBox 0 0 24 24) */
 const ICONS = {
   bell: <path d="M12 2.5a1.6 1.6 0 0 0-1.6 1.6v.6C7.6 5.4 6 7.8 6 10.7v3.2l-1.8 3.1c-.4.7.1 1.5.9 1.5h13.8c.8 0 1.3-.8.9-1.5L18 13.9v-3.2c0-2.9-1.6-5.3-4.4-6v-.6A1.6 1.6 0 0 0 12 2.5zM9.6 20h4.8a2.4 2.4 0 0 1-4.8 0z" />,

@@ -1,3 +1,29 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   แผงจัดการบัญชี 1 คน: แก้ข้อมูล เปลี่ยนบทบาท (Admin ↔ Super Admin) ระงับ/เปิดใช้งาน รีเซ็ตรหัสผ่าน
+ *   และลบ
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - api/query-keys.ts
+ *   - api/users.api.ts
+ *   - components/common/EmptyState.tsx
+ *   - components/detail/KvRow.tsx
+ *   - components/detail/SectionHeader.tsx
+ *   - components/detail/SlidePanel.tsx
+ *   - components/ui/Button.tsx
+ *   - components/ui/ConfirmDialog.tsx
+ *   - components/ui/Icon.tsx
+ *   - components/ui/MenuItem.tsx
+ *   - components/ui/Modal.tsx
+ *   - components/ui/PopupMenu.tsx
+ *   - …และอีก 5 ไฟล์ (ดู docs/code-guide/file-map.md)
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - pages/manage/ManageAccountsPage.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { activateUser, deleteUser, getUser, resetPassword, suspendUser, updateUser } from '../../api/users.api'

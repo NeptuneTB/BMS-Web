@@ -1,3 +1,16 @@
+/*
+ * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
+ *
+ * ไฟล์นี้ทำอะไร:
+ *   ช่องเซ็นชื่อด้วยเมาส์หรือนิ้ว แล้วเก็บเป็นรูป
+ *
+ * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
+ *   - components/ui/Button.tsx
+ *
+ * ไฟล์ที่เรียกใช้ไฟล์นี้:
+ *   - components/detail/sections/PersonSection.tsx
+ * ── จบคู่มือไฟล์ ──
+ */
 import { useEffect, useRef } from 'react'
 import Button from './Button'
 
