@@ -24,5 +24,8 @@
     "bcrypt": false,
     "msgpackr-extract": false,
     "@scarf/scarf": false
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }
