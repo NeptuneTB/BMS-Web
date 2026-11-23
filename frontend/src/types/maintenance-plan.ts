@@ -1,5 +1,12 @@
-export type RecurrenceType = 'EVERY_N_DAYS' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' | 'CUSTOM'
-export type RecurrenceBasis = 'FIXED' | 'COMPLETION_BASED'
+export type RecurrenceType =
+  | 'ทุก N วัน'   // EVERY_N_DAYS
+  | 'รายสัปดาห์' // WEEKLY
+  | 'รายเดือน'   // MONTHLY
+  | 'รายปี'      // YEARLY
+  | 'กำหนดเอง'   // CUSTOM
+export type RecurrenceBasis =
+  | 'ตามรอบคงที่'       // FIXED
+  | 'นับจากวันที่ทำเสร็จ' // COMPLETION_BASED
 
 /** แผนบำรุงรักษา */
 export interface MaintenancePlan {

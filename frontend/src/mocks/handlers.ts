@@ -1,6 +1,6 @@
 /* =====================================================================
    API จำลอง — ทำงานในเบราว์เซอร์ทั้งหมด (เปิดด้วย VITE_USE_MOCK=true)
-   - ข้อมูลเก็บใน localStorage ('bms.mock.db') แก้ไขแล้วยังอยู่หลังรีเฟรช
+   - ข้อมูลเก็บใน localStorage ('bms.mock.db.v2') แก้ไขแล้วยังอยู่หลังรีเฟรช
    - ไฟล์ที่อัปโหลดเก็บใน IndexedDB ('bms-mock-blobs')
    - ล้างข้อมูลกลับเป็นชุดเริ่มต้น: เรียก resetMockData() หรือลบ key ใน localStorage
    ฟังก์ชันในไฟล์นี้มีชื่อ/รูปแบบตรงกับ src/api/*.api.ts
@@ -18,7 +18,7 @@ import type { AccountInput } from '../api/accounts.api'
 import type { RecordInput } from '../api/records.api'
 import { buildSeed, DEVICES, FORMS, serviceOptions, type MockAccount, type MockAttachment, type MockDb, type MockRecord } from './seed'
 
-const DB_KEY = 'bms.mock.db'
+const DB_KEY = 'bms.mock.db.v2' // v2: ค่าสถานะเปลี่ยนเป็นภาษาไทย
 const SESSION_KEY = 'bms.mock.session'
 
 /** หน่วงเวลาเล็กน้อยให้เห็นสถานะ "กำลังโหลด" เหมือนเรียก server จริง */
@@ -367,7 +367,7 @@ function notifications(): NotificationItem[] {
   const out: NotificationItem[] = []
   for (const r of findRecords()) {
     const diff = Math.round((parseYmd(r.date).getTime() - t) / 86400000)
-    const open = r.status === 'Pending' || r.status === 'In Progress'
+    const open = r.status === 'รอดำเนินการ' || r.status === 'กำลังดำเนินการ'
     if ((diff >= 0 && diff <= 30 && open) || (diff < 0 && open)) {
       out.push({ recordId: r.id, date: r.date, diff, status: r.status, service: r.service, device: device(r.deviceId)! })
     }
@@ -389,7 +389,7 @@ export async function createRecord(data: RecordInput): Promise<string | null> {
     id: 'R' + String(db.seq.rec++).padStart(4, '0'),
     deviceId: data.deviceId,
     date: data.date,
-    status: 'Pending',
+    status: 'รอดำเนินการ',
     service: data.service ?? '',
     description: data.description ?? '',
     location: data.location || dev.location,
@@ -424,7 +424,7 @@ export async function duplicateRecord(id: string, date: string): Promise<string 
 }
 
 export async function markCompleted(id: string): Promise<void> {
-  await updateRecordSection(id, 'request', { status: 'Completed' })
+  await updateRecordSection(id, 'request', { status: 'เสร็จสิ้น' })
 }
 
 export async function exportRecord(id: string, _format: string): Promise<Blob | null> {

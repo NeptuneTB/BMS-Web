@@ -23,7 +23,7 @@ export default function InspectionSection({ form, value, canEdit, onSave }: Insp
   /** ช่องติ๊ก ปกติ / ต้องปรับปรุง (เลือกได้ทีละอัน) */
   const pair = (k: string) => {
     const status = v(k).status ?? ''
-    const chk = (val: 'ok' | 'fix', text: string) => (
+    const chk = (val: 'ปกติ' | 'ต้องปรับปรุง', text: string) => (
       <label className="chk">
         <input type="checkbox" checked={status === val} disabled={!ed} onChange={(e) => set(k, { status: e.target.checked ? val : '' })} />
         {text}
@@ -31,8 +31,8 @@ export default function InspectionSection({ form, value, canEdit, onSave }: Insp
     )
     return (
       <div className="pair">
-        {chk('ok', 'ปกติ')}
-        {chk('fix', 'ต้องปรับปรุง')}
+        {chk('ปกติ', 'ปกติ')}
+        {chk('ต้องปรับปรุง', 'ต้องปรับปรุง')}
       </div>
     )
   }

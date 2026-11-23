@@ -1,5 +1,15 @@
-export type OccurrenceStatus = 'PLANNED' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'OVERDUE' | 'CANCELLED' | 'SKIPPED'
-export type CheckResult = 'PASS' | 'FAIL' | 'NA'
+export type OccurrenceStatus =
+  | 'วางแผนแล้ว'     // PLANNED
+  | 'มอบหมายแล้ว'    // ASSIGNED
+  | 'กำลังดำเนินการ' // IN_PROGRESS
+  | 'เสร็จสิ้น'      // COMPLETED
+  | 'เลยกำหนด'      // OVERDUE
+  | 'ยกเลิก'         // CANCELLED
+  | 'ข้าม'           // SKIPPED
+export type CheckResult =
+  | 'ผ่าน'          // PASS
+  | 'ไม่ผ่าน'       // FAIL
+  | 'ไม่เกี่ยวข้อง' // NA
 
 export interface InspectionTemplateItem { id: string; order: number; label: string; answerType: string; required: boolean }
 export interface InspectionTemplate { id: string; code: string; name: string; version: number; items: InspectionTemplateItem[] }

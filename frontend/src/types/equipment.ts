@@ -1,4 +1,8 @@
-export type EquipmentStatus = 'ACTIVE' | 'INACTIVE' | 'UNDER_MAINTENANCE' | 'RETIRED'
+export type EquipmentStatus =
+  | 'ใช้งาน'          // ACTIVE
+  | 'ไม่ใช้งาน'       // INACTIVE
+  | 'อยู่ระหว่างซ่อม' // UNDER_MAINTENANCE
+  | 'ปลดระวาง'       // RETIRED
 
 /** อุปกรณ์ (ทะเบียน) */
 export interface Equipment {

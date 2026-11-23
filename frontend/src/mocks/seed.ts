@@ -231,7 +231,7 @@ function seedInspection(form: InspectionField[], done: boolean, rnd: () => numbe
   for (const row of form) {
     if (row.kind === 'header') continue
     const v: InspectionValue = {}
-    if (row.kind === 'status' || row.kind === 'ohm') v.status = done ? (rnd() < 0.12 ? 'fix' : 'ok') : ''
+    if (row.kind === 'status' || row.kind === 'ohm') v.status = done ? (rnd() < 0.12 ? 'ต้องปรับปรุง' : 'ปกติ') : ''
     if (row.kind === 'text') v.text = done ? (row.k === 'tr_v' ? '22 kV / 416 V' : 'Dyn11') : ''
     if (row.kind === 'ohm') v.text = done ? (2 + Math.round(rnd() * 30) / 10).toString() : ''
     if (row.kind === 'options') v.checked = done && row.opts ? [row.opts[Math.floor(rnd() * row.opts.length)]] : []
@@ -280,8 +280,8 @@ export function buildSeed(): MockDb {
   const records: MockRecord[] = SEED_PLAN.map(([devId, off, day], idx) => {
     const dev = DEVICES.find((d) => d.id === devId)!
     const date = dateOf(off, day)
-    const status = date < today ? 'Completed' : date === today ? 'In Progress' : 'Pending'
-    const done = status === 'Completed'
+    const status = date < today ? 'เสร็จสิ้น' : date === today ? 'กำลังดำเนินการ' : 'รอดำเนินการ'
+    const done = status === 'เสร็จสิ้น'
     const tech = acc(techOf(devId))
     const cust = acc(['user2', 'user3', 'user4', 'user1'][idx % 4])
     const key = `${devId}|${off}|${day}`
@@ -302,7 +302,7 @@ export function buildSeed(): MockDb {
       createdBy: reqBy,
       createdAt: Date.now() - (SEED_PLAN.length - idx) * 3600e3,
     }
-    if (status !== 'Pending') {
+    if (status !== 'รอดำเนินการ') {
       rec.servicePerson = { company: tech.company, name: `${tech.firstName} ${tech.lastName}`, signature: done ? sigSvg(tech.firstName) : '', date: done ? date : '' }
     }
     if (done) {
@@ -312,11 +312,11 @@ export function buildSeed(): MockDb {
         .forEach((k, n) => rec.images.push(seedAtt(k, [2516582, 1887437, 3250585][n % 3], n === 0 ? undefined : SEED_FILES[k].name.replace('.jpg', ` (${n + 1}).jpg`))))
       const docs = ['doc_pdf', 'doc_xlsx', 'doc_docx']
       docs.slice(0, 1 + (idx % 3)).forEach((k) => rec.files.push(seedAtt(k, [2516582, 866304, 1258291][docs.indexOf(k)])))
-    } else if (status === 'In Progress') {
+    } else if (status === 'กำลังดำเนินการ') {
       rec.images.push(seedAtt(images(devId)[0], 2097152))
     }
     const form = FORMS[dev.form]
-    if (form && status !== 'Pending') rec.inspection = seedInspection(form, done, rnd)
+    if (form && status !== 'รอดำเนินการ') rec.inspection = seedInspection(form, done, rnd)
     return rec
   })
 

@@ -1,7 +1,11 @@
 import type { Attachment } from './attachment'
 import type { Device, InspectionValue } from './device'
 
-export type RecordStatus = 'Pending' | 'In Progress' | 'Completed' | 'Cancelled'
+export type RecordStatus =
+  | 'รอดำเนินการ'    // PENDING
+  | 'กำลังดำเนินการ' // IN_PROGRESS
+  | 'เสร็จสิ้น'      // COMPLETED
+  | 'ยกเลิก'         // CANCELLED
 
 /** ผู้ลงนาม */
 export interface SignatureBlock {

@@ -42,7 +42,7 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
   /** Mark as Completed */
   async function handleMarkCompleted() {
     await markCompleted(record.id)
-    toast('เปลี่ยนสถานะเป็น Completed')
+    toast('เปลี่ยนสถานะเป็น เสร็จสิ้น')
     onChanged()
   }
 
@@ -70,7 +70,7 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
       <PopupMenu anchor={anchor} onClose={() => setAnchor(null)}>
         <MenuItem label="Print" onClick={handlePrint} />
         <MenuItem label="Export (.json)" onClick={handleExport} />
-        {perm.canEdit() && record.status !== 'Completed' && <MenuItem label="Mark as Completed" onClick={handleMarkCompleted} />}
+        {perm.canEdit() && record.status !== 'เสร็จสิ้น' && <MenuItem label="Mark as Completed" onClick={handleMarkCompleted} />}
         {perm.canDelete() && <MenuItem label="Delete this record" danger onClick={() => setConfirmDelete(true)} />}
       </PopupMenu>
       <ConfirmDialog

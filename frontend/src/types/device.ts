@@ -39,10 +39,9 @@ export interface InspectionField {
 
 /** ค่าที่กรอกในแต่ละหัวข้อของฟอร์มตรวจสอบ */
 export interface InspectionValue {
-  /** ok = ปกติ, fix = ต้องปรับปรุง */
-  status?: '' | 'ok' | 'fix'
-  text?: string
-  checked?: string[]
-  otherText?: string
-  installed?: boolean
+  status?: "" | "ปกติ" | "ต้องปรับปรุง";
+  text?: string;
+  checked?: string[];
+  otherText?: string;
+  installed?: boolean;
 }
