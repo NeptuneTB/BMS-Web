@@ -1,4 +1,4 @@
-import type { Account } from '../../modules/accounts/entities/account.entity.js';
+import type { Account } from '../../modules/accounts/entities/account.entity.ts';
 
 /** ตารางสิทธิ์ตามบทบาท (เทียบ Perm ใน mockup) */
 export const Perm = {
