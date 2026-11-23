@@ -68,6 +68,31 @@
 - [`PageHeader.tsx`](frontend/src/components/common/PageHeader.tsx.md) — โครงหัวหน้าเพจ (ชื่อหน้า + ปุ่ม) สำหรับหน้าตาม architecture — ยังไม่ได้ทำ
 - [`PermissionGate.tsx`](frontend/src/components/common/PermissionGate.tsx.md) — โครงตัวแสดงเนื้อหาเฉพาะเมื่อผู้ใช้มีสิทธิ์ — ยังไม่ได้ทำ (ปัจจุบันแต่ละหน้าใช้ usePermission ตรง ๆ)
 
+## `frontend/src/components/detail/`
+
+- [`DetailHeader.tsx`](frontend/src/components/detail/DetailHeader.tsx.md) — หัวแผงรายละเอียด: วันที่ของงาน + ปุ่มเปิดปฏิทินอุปกรณ์ + ปุ่ม Duplicate + เมนู More
+- [`DetailPanel.tsx`](frontend/src/components/detail/DetailPanel.tsx.md) — แผงรายละเอียดที่เลื่อนออกมาด้านขวาเมื่อกดอุปกรณ์หรือ Request — เป็น "ศูนย์กลาง" ของแผง:
+- [`DuplicateDialog.tsx`](frontend/src/components/detail/DuplicateDialog.tsx.md) — หน้าต่างคัดลอกงาน: เลือกวันที่ใหม่ แล้วสร้างงานใหม่ที่มีหัวข้อ Request เดิม (ส่วนข้อมูลช่างและลายเซ็นเว้นว่างให้กรอกใหม่
+- [`KvRow.tsx`](frontend/src/components/detail/KvRow.tsx.md) — แถวตาราง "ชื่อหัวข้อ (ช่องซ้ายสีเทา) : ค่า (ช่องขวาสีขาว)" ใช้ซ้ำทั่วแผงรายละเอียดและแผงจัดการบัญชี
+- [`MoreMenu.tsx`](frontend/src/components/detail/MoreMenu.tsx.md) — ปุ่ม More ในหัวแผง: Print (พิมพ์แผง), Export (.json), Mark as Completed (ทำเครื่องหมายเสร็จ), Delete (ลบ — มีหน้าต่างยืน
+- [`SectionHeader.tsx`](frontend/src/components/detail/SectionHeader.tsx.md) — หัวข้อของแต่ละส่วนในแผง พร้อมปุ่ม Edit (ก่อนแก้) หรือ Cancel / Save (ระหว่างแก้) — ถ้าไม่มีสิทธิ์แก้ จะไม่แสดงปุ่ม
+- [`SlidePanel.tsx`](frontend/src/components/detail/SlidePanel.tsx.md) — กรอบแผงที่เลื่อนออกมาจากด้านขวา (มีหัวแผง ปุ่มปิด และเนื้อหา) ใช้ร่วมกันทั้งแผงรายละเอียด ฟอร์มเพิ่ม Request และแผงจัดกา
+
+## `frontend/src/components/detail/report/`
+
+- [`DocCard.tsx`](frontend/src/components/detail/report/DocCard.tsx.md) — แถวเอกสาร 1 ไฟล์: ป้ายชนิดไฟล์ (PDF/XLSX ฯลฯ) ชื่อไฟล์ ชนิด·ขนาด และปุ่ม Open / Download / ลบ
+- [`DocList.tsx`](frontend/src/components/detail/report/DocList.tsx.md) — การ์ด Documents: หัวการ์ด (จำนวนไฟล์ + ปุ่ม Download all files) และรายการเอกสาร
+- [`ImageCard.tsx`](frontend/src/components/detail/report/ImageCard.tsx.md) — รูป 1 รูปในการ์ด Images: รูปย่อ (กดดูได้) ปุ่มลบ ชื่อไฟล์ ชนิด·ขนาด และลิงก์ View
+- [`ImageGrid.tsx`](frontend/src/components/detail/report/ImageGrid.tsx.md) — การ์ด Images: หัวการ์ด (จำนวนรูป + ปุ่ม Download all images) และตารางรูปย่อ
+- [`ImageViewer.tsx`](frontend/src/components/detail/report/ImageViewer.tsx.md) — หน้าต่างดูรูปขนาดใหญ่ เลื่อนดูรูปก่อนหน้า/ถัดไปได้ (วนรอบ) พร้อมปุ่ม Download และ Close
+
+## `frontend/src/components/detail/sections/`
+
+- [`InspectionSection.tsx`](frontend/src/components/detail/sections/InspectionSection.tsx.md) — ส่วน Inspection Details — แบบฟอร์มตรวจไฟฟ้า (หม้อแปลง / แผงแรงต่ำ / แรงสูง) วาดตามรายการหัวข้อที่โหลดมา
+- [`PersonSection.tsx`](frontend/src/components/detail/sections/PersonSection.tsx.md) — ส่วนผู้ลงนาม ใช้ 2 ครั้งในแผง: Service Person (ฝั่งช่าง) และ Customer (ฝั่งลูกค้า) — บริษัท ชื่อ ลายเซ็น วันที่
+- [`ReportSection.tsx`](frontend/src/components/detail/sections/ReportSection.tsx.md) — ส่วน Report ในแผง: แสดงรูปและเอกสารของงาน, ปุ่ม + Image / + File อัปโหลด, เปิดดู, ดาวน์โหลดทีละไฟล์หรือทั้งหมด (.zip), แ
+- [`RequestSection.tsx`](frontend/src/components/detail/sections/RequestSection.tsx.md) — ส่วน Request ในแผง: วันที่, Model / S/N (เฉพาะอุปกรณ์ที่มี Detail), บริการ, รายละเอียด, ตำแหน่ง, สถานะงาน
+
 ## `frontend/src/components/forms/`
 
 - [`EquipmentSelect.tsx`](frontend/src/components/forms/EquipmentSelect.tsx.md) — โครงช่องค้นหาและเลือกอุปกรณ์ — ยังไม่ได้ทำ
