@@ -13,6 +13,7 @@
 
 - [`App.css`](frontend/src/App.css.md) — ไฟล์สไตล์ที่เหลือจากแม่แบบตอนสร้างโปรเจกต์ ปัจจุบันว่าง
 - [`App.tsx`](frontend/src/App.tsx.md) — ตัวแอปในภาพใหญ่: ประกอบ 3 ชั้น — ระบบเปลี่ยนหน้า (BrowserRouter) → บริการกลาง (AppProviders) → ตารางเส้นทางของหน้าต่าง ๆ
+- [`index.css`](frontend/src/index.css.md) — สไตล์ (หน้าตา) ของทุกหน้าในเว็บ ยกมาจาก mockup — สี ขนาดตัวอักษร ระยะห่าง ตาราง ปุ่ม แผง ปฏิทิน ฯลฯ
 - [`main.tsx`](frontend/src/main.tsx.md) — จุดเริ่มต้นของโปรแกรมหน้าเว็บ — index.html เรียกไฟล์นี้ ไฟล์นี้โหลดสไตล์ทั้งหมดแล้วสั่งให้ React วาดแอปลงในกล่อง "root"
 - [`vite-env.d.ts`](frontend/src/vite-env.d.ts.md) — ไฟล์บอก TypeScript ว่ามีค่าตั้งจาก .env ชื่ออะไรบ้าง ไม่มีโค้ดที่ทำงานจริง มีแค่คำประกาศ (ไฟล์ .d.ts = declaration)
 
