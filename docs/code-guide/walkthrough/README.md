@@ -57,6 +57,13 @@
 - [`env.ts`](frontend/src/config/env.ts.md) — อ่านค่าตั้งจาก .env มาเก็บในตัวแปร env ตัวเดียว ไฟล์อื่นเรียก env.useMock, env.authEnabled ฯลฯ ได้เลย
 - [`routes.ts`](frontend/src/config/routes.ts.md) — รายชื่อที่อยู่ (URL) ของทุกหน้า และฟังก์ชันสร้างที่อยู่ของแผงรายละเอียดอุปกรณ์
 
+## `frontend/src/constants/`
+
+- [`categories.ts`](frontend/src/constants/categories.ts.md) — รายชื่อหมวดอุปกรณ์ที่แสดงในเมนูซ้าย
+- [`date.ts`](frontend/src/constants/date.ts.md) — ชื่อเดือนและชื่อวันแบบย่อ ทั้งภาษาไทยและภาษาอังกฤษ สำหรับแสดงในปฏิทิน
+- [`manage.ts`](frontend/src/constants/manage.ts.md) — ข้อมูลของหน้าจัดการบัญชีแต่ละกลุ่ม และชื่อบทบาทสำหรับแสดงผล
+- [`status.ts`](frontend/src/constants/status.ts.md) — รายชื่อสถานะงานทั้งหมด และสีของป้ายสถานะแต่ละแบบ
+
 ## `frontend/src/context/`
 
 - [`auth-context.ts`](frontend/src/context/auth-context.ts.md) — สร้าง "กล่องข้อมูลกลาง" ของการล็อกอิน (AuthContext) — หน้าไหนก็หยิบไปถามได้ว่าใครล็อกอินอยู่
@@ -73,6 +80,35 @@
 - [`usePermission.ts`](frontend/src/hooks/usePermission.ts.md) — ตารางสิทธิ์ตามบทบาท — ตอบคำถามว่าผู้ใช้ที่ล็อกอินอยู่ทำสิ่งต่าง ๆ ได้ไหม ใช้ซ่อน/แสดงปุ่มและเมนู
 - [`useToast.ts`](frontend/src/hooks/useToast.ts.md) — ระบบข้อความแจ้งเตือนชั่วคราวมุมขวาล่าง (toast) — เรียก toast('ข้อความ') จากที่ไหนก็ได้ ข้อความจะโผล่แล้วหายเองใน 3 วินาท
 
+## `frontend/src/schemas/`
+
+- [`building.schema.ts`](frontend/src/schemas/building.schema.ts.md) — ไฟล์ว่างที่เตรียมไว้เขียนกฎตรวจฟอร์มอาคาร — ไม่ได้ใช้แล้ว เพราะระบบไม่มีข้อมูลอาคาร ลบได้
+- [`equipment.schema.ts`](frontend/src/schemas/equipment.schema.ts.md) — ไฟล์ว่างที่เตรียมไว้เขียนกฎตรวจฟอร์มอุปกรณ์ (เช่น ช่องไหนบังคับกรอก)
+- [`inspection-result.schema.ts`](frontend/src/schemas/inspection-result.schema.ts.md) — ไฟล์ว่างที่เตรียมไว้เขียนกฎตรวจฟอร์มบันทึกผลตรวจ
+- [`maintenance-plan.schema.ts`](frontend/src/schemas/maintenance-plan.schema.ts.md) — ไฟล์ว่างที่เตรียมไว้เขียนกฎตรวจฟอร์มแผนบำรุงรักษา
+- [`work-order.schema.ts`](frontend/src/schemas/work-order.schema.ts.md) — ไฟล์ว่างที่เตรียมไว้เขียนกฎตรวจฟอร์มงานซ่อม
+
 ## `frontend/src/styles/`
 
 - [`variables.css`](frontend/src/styles/variables.css.md) — ค่าสีและขนาดหลักของทั้งเว็บ (CSS variables) — ไฟล์อื่นเรียกใช้ด้วย var(--ชื่อ) แก้ที่นี่ที่เดียวแล้วทุกหน้าเปลี่ยนตาม
+
+## `frontend/src/types/`
+
+- [`api.ts`](frontend/src/types/api.ts.md) — นิยามรูปแบบคำตอบกลางจาก backend (เตรียมไว้สำหรับ backend จริง)
+- [`attachment.ts`](frontend/src/types/attachment.ts.md) — นิยามไฟล์แนบ (รูป / เอกสาร)
+- [`device.ts`](frontend/src/types/device.ts.md) — นิยามอุปกรณ์ตาม mockup และหัวข้อในแบบฟอร์มตรวจไฟฟ้า
+- [`equipment.ts`](frontend/src/types/equipment.ts.md) — นิยามอุปกรณ์แบบทะเบียนเต็ม (ตาม architecture — ยังไม่มีหน้าที่ใช้จริง) และสถานะอุปกรณ์ภาษาไทย
+- [`inspection.ts`](frontend/src/types/inspection.ts.md) — นิยามรอบตรวจ ผลตรวจ การอนุมัติ และคำขอเปลี่ยนกำหนด (ตาม architecture — ยังไม่มีหน้าที่ใช้จริง) ค่าที่แสดงเป็นภาษาไทย
+- [`maintenance-plan.ts`](frontend/src/types/maintenance-plan.ts.md) — นิยามแผนบำรุงรักษาและชนิดรอบตรวจ (ยังไม่มีหน้าที่ใช้จริง)
+- [`notification.ts`](frontend/src/types/notification.ts.md) — นิยามรายการแจ้งเตือน 1 รายการ (ใช้ทั้งในกระดิ่งและตารางงานที่กำลังจะถึงในหน้า Home)
+- [`record.ts`](frontend/src/types/record.ts.md) — นิยาม Request / งานตรวจ 1 รายการ (ตาม mockup) และสถานะงานภาษาไทย
+- [`user.ts`](frontend/src/types/user.ts.md) — นิยามบัญชีผู้ใช้และบทบาท (ตรงกับ backend)
+- [`work-order.ts`](frontend/src/types/work-order.ts.md) — นิยามงานซ่อม (Work Order) สถานะ และความเร่งด่วน — ค่าที่แสดงเป็นภาษาไทย (ยังไม่มีหน้าที่ใช้จริง)
+
+## `frontend/src/utils/`
+
+- [`date.ts`](frontend/src/utils/date.ts.md) — ตัวช่วยเรื่องวันที่ — ในระบบนี้เก็บวันที่เป็นข้อความรูปแบบ ปี-เดือน-วัน (เช่น 2026-11-24) และแสดงบนจอเป็น วัน-เดือน-ปี (
+- [`file.ts`](frontend/src/utils/file.ts.md) — ตัวช่วยเรื่องไฟล์: แสดงขนาดไฟล์, หานามสกุล, ดาวน์โหลดไฟล์, แปลงไฟล์เป็นข้อความ, และย่อรูปก่อนอัปโหลด
+- [`labels.ts`](frontend/src/utils/labels.ts.md) — ตัวช่วยสร้างข้อความแสดงผล: ชื่อหมวด, ชื่ออุปกรณ์, คำอธิบายบทบาท, ชื่อ-นามสกุล
+- [`timezone.ts`](frontend/src/utils/timezone.ts.md) — โครงตัวช่วยแปลงเวลา — ฐานข้อมูลจะเก็บเวลาเป็นเวลาสากล (UTC) แล้วแปลงเป็นเวลาไทยตอนแสดง ยังไม่ได้ทำและยังไม่มีใครเรียกใช้
+- [`zip.ts`](frontend/src/utils/zip.ts.md) — ตัวสร้างไฟล์ .zip ในเบราว์เซอร์ (ไม่ต้องพึ่งเครื่องมือภายนอก) ใช้กับปุ่ม "ดาวน์โหลดทั้งหมด" ของรูปและเอกสาร
