@@ -74,6 +74,7 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 ## หลักการออกแบบที่ตกลงแล้ว
 
 - Modular Monolith + Worker แยก process (ADR-0001) — ไม่ทำ microservices
+- ใช้งานได้ผ่านเครือข่ายภายในองค์กร หรือ VPN ขององค์กรเท่านั้น ไม่เปิดสู่ Internet (Internal DNS + TLS จาก CA ภายใน) — `docs/deployment/README.md`
 - บัญชีและล็อกอินทำเองใน backend เก็บใน PostgreSQL (password เป็น bcrypt hash) — ไม่ใช้ Keycloak (ADR-0003); ห้ามมี secret ฝั่ง browser
 - เวลาเก็บเป็น `TIMESTAMPTZ` (UTC) แสดงผลเป็น Asia/Bangkok
 - ไฟล์แนบไม่เก็บใน DB — เก็บแค่ `storage_key` + metadata ส่วนไฟล์อยู่ใน file storage (ยังไม่เลือก provider: Cloudflare R2 รออนุมัติ)

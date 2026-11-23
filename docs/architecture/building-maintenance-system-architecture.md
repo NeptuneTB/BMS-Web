@@ -991,9 +991,9 @@ GET    /api/v1/attachments/:id/download
 ### 12.1 Logical Deployment
 
 ```text
-Internal Users
+Internal Users (อยู่ในเครือข่ายองค์กรเท่านั้น)
      |
-Company LAN / VPN (ตามนโยบาย)
+Company LAN / VPN ขององค์กร (ไม่เปิดสู่ Internet)
      |
 Firewall / VLAN
      |
@@ -1019,6 +1019,14 @@ Frontend Static App           NestJS API
 Monitoring และ Internal Registry อาจอยู่บน VM/Server แยก หรือวางร่วมกับ Infrastructure Cluster ตาม Capacity และ Security Requirement
 
 ### 12.2 Network Segmentation
+
+**ตัดสินแล้ว: ใช้งานเว็บได้ผ่านเครือข่ายภายในองค์กร หรือ VPN ขององค์กรเท่านั้น** (ดู `docs/requirements/open-questions.md`)
+
+- ไม่เปิดระบบสู่ Internet: ไม่มี Public IP, ไม่ทำ Port forwarding, ไม่ลง Public DNS
+- Firewall รับเฉพาะ Traffic จาก Subnet ภายในองค์กรที่กำหนด เข้า Reverse Proxy (HTTPS 443) เท่านั้น
+- ใช้ Internal DNS (เช่น `bms.<โดเมนภายใน>`) และใบรับรอง TLS จาก CA ภายในองค์กร
+- ผู้ใช้นอกสถานที่เข้าได้ผ่าน VPN ขององค์กรเท่านั้น — Firewall ต้องอนุญาต Subnet ของ VPN ด้วย
+- Cloudflare R2 พักไว้ก่อน (ยังไม่อนุมัติ) — ถ้าเลือกใช้บริการภายนอกภายหลัง จะเป็นการเชื่อมต่อ **ขาออก** จากเครื่อง Server/Browser ไปหาบริการนั้นเท่านั้น ต้องเปิด Firewall ขาออกแยก และไม่ทำให้ระบบเปิดรับจากภายนอก
 
 - Client VLAN เข้าถึงเฉพาะ Reverse Proxy/API ผ่าน Port ที่อนุญาต
 - Application VLAN เข้าถึง PostgreSQL, Redis และ Storage เฉพาะ Port ที่ต้องใช้

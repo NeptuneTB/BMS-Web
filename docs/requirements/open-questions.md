@@ -26,6 +26,7 @@
 - รวมโมดูลตาม mockup เข้ากับโมดูลตาม architecture — ดู ADR-0002
 - บทบาทผู้ใช้: admin L1 → Super Admin, admin L2 → Admin, tech → Technician, user → Viewer — ดู ADR-0002
 - สถานะทุกตัวที่แสดงบนหน้าเว็บเป็นภาษาไทย
+- การเข้าถึง: ใช้เว็บได้ผ่านเครือข่ายภายในองค์กร (LAN) หรือ VPN ขององค์กรเท่านั้น ไม่เปิดสู่ Internet (ดู architecture หัวข้อ 12.2)
 
 ## ขั้นตอนอัปโหลดไฟล์ (ข้อเสนอ — รอข้อ 12/14: Cloudflare R2)
 
