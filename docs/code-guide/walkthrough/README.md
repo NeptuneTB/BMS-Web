@@ -52,6 +52,57 @@
 - [`ProtectedRoute.tsx`](frontend/src/app/router/ProtectedRoute.tsx.md) — "ยามเฝ้าหน้า" — ครอบหน้าที่ต้องล็อกอินหรือต้องมีสิทธิ์ ถ้าไม่ผ่านจะพาไปหน้าอื่น
 - [`routes.tsx`](frontend/src/app/router/routes.tsx.md) — ตารางเส้นทาง: บอกว่าที่อยู่ (URL) แต่ละอันแสดงหน้าไหน
 
+## `frontend/src/components/calendar/`
+
+- [`CalendarModal.tsx`](frontend/src/components/calendar/CalendarModal.tsx.md) — ปฏิทินรายเดือนเต็มจอ (ด้านขวาของเมนูซ้าย) — วันไหนมีงานจะมีป้าย "มีการตรวจสอบ" กดวันนั้นแล้วเห็นรายการงาน
+- [`DayPopup.tsx`](frontend/src/components/calendar/DayPopup.tsx.md) — กล่องรายการงานในวันที่กดจากปฏิทิน — แต่ละงานแสดงอุปกรณ์ หมวด สถานะ Model/S/N บริการ ตำแหน่ง และปุ่ม "เปิดรายละเอียด"
+
+## `frontend/src/components/charts/`
+
+- [`EChart.tsx`](frontend/src/components/charts/EChart.tsx.md) — โครงกล่องกราฟสำหรับหน้า Dashboard (จะใช้ Apache ECharts) — ยังไม่ได้ทำ
+
+## `frontend/src/components/common/`
+
+- [`EmptyState.tsx`](frontend/src/components/common/EmptyState.tsx.md) — ข้อความกลางกล่องเมื่อไม่มีข้อมูลหรือกำลังโหลด (ใช้ในแผงรายละเอียดและแผงจัดการบัญชี)
+- [`ErrorBoundary.tsx`](frontend/src/components/common/ErrorBoundary.tsx.md) — โครงตัวกันหน้าเว็บพังทั้งหน้าเมื่อชิ้นส่วนใดเกิดข้อผิดพลาด — ยังไม่ได้ทำ ยังไม่มีใครเรียกใช้
+- [`PageHeader.tsx`](frontend/src/components/common/PageHeader.tsx.md) — โครงหัวหน้าเพจ (ชื่อหน้า + ปุ่ม) สำหรับหน้าตาม architecture — ยังไม่ได้ทำ
+- [`PermissionGate.tsx`](frontend/src/components/common/PermissionGate.tsx.md) — โครงตัวแสดงเนื้อหาเฉพาะเมื่อผู้ใช้มีสิทธิ์ — ยังไม่ได้ทำ (ปัจจุบันแต่ละหน้าใช้ usePermission ตรง ๆ)
+
+## `frontend/src/components/forms/`
+
+- [`EquipmentSelect.tsx`](frontend/src/components/forms/EquipmentSelect.tsx.md) — โครงช่องค้นหาและเลือกอุปกรณ์ — ยังไม่ได้ทำ
+- [`FileUploader.tsx`](frontend/src/components/forms/FileUploader.tsx.md) — โครงช่องอัปโหลดไฟล์ที่ตรวจชนิดและขนาดก่อนส่ง — ยังไม่ได้ทำ
+- [`FormField.tsx`](frontend/src/components/forms/FormField.tsx.md) — โครงช่องกรอกฟอร์มที่แสดงข้อความผิดพลาดใต้ช่อง — ยังไม่ได้ทำ
+- [`RecurrenceInput.tsx`](frontend/src/components/forms/RecurrenceInput.tsx.md) — โครงช่องกำหนดรอบตรวจ — ยังไม่ได้ทำ
+- [`UserSelect.tsx`](frontend/src/components/forms/UserSelect.tsx.md) — โครงช่องเลือกผู้รับผิดชอบ — ยังไม่ได้ทำ
+
+## `frontend/src/components/layout/`
+
+- [`AppLayout.tsx`](frontend/src/components/layout/AppLayout.tsx.md) — โครงหน้าหลักของทุกหน้า (ยกเว้น Login): เมนูซ้าย + แถบบน + พื้นที่เนื้อหา และตั้งชื่อแท็บเบราว์เซอร์ตามหน้า
+- [`NotificationBell.tsx`](frontend/src/components/layout/NotificationBell.tsx.md) — กระดิ่งแจ้งเตือนมุมบน: แสดงตัวเลขจำนวนงานที่ใกล้ถึงกำหนด/เลยกำหนด กดแล้วเห็นรายการ กดรายการแล้วไปเปิดงานนั้น
+- [`ProfileMenu.tsx`](frontend/src/components/layout/ProfileMenu.tsx.md) — เมนูไอคอนคนมุมขวาบน: แสดงชื่อและบทบาท, ไปหน้า My Account, เข้าสู่ระบบบัญชีอื่น (สลับบัญชี), ออกจากระบบ
+- [`Sidebar.tsx`](frontend/src/components/layout/Sidebar.tsx.md) — เมนูซ้าย — แสดงเมนูตามสิทธิ์ของผู้ใช้ เมนูของหน้าที่เปิดอยู่จะถูกไฮไลต์
+- [`Topbar.tsx`](frontend/src/components/layout/Topbar.tsx.md) — แถบสีม่วงด้านบน: ปุ่มเมนู (แสดงเฉพาะจอเล็ก), กระดิ่งแจ้งเตือน, เมนูโปรไฟล์ — ไอคอนเป็นสีขาวทุกหน้า
+
+## `frontend/src/components/tables/`
+
+- [`DataTable.tsx`](frontend/src/components/tables/DataTable.tsx.md) — โครงตารางขนาดใหญ่ที่แบ่งหน้า/เรียง/กรองที่ backend — ยังไม่ได้ทำ
+- [`TableToolbar.tsx`](frontend/src/components/tables/TableToolbar.tsx.md) — โครงแถบค้นหาและปุ่มเหนือตาราง — ยังไม่ได้ทำ
+
+## `frontend/src/components/ui/`
+
+- [`Avatar.tsx`](frontend/src/components/ui/Avatar.tsx.md) — รูปโปรไฟล์วงกลม — ถ้าผู้ใช้ไม่มีรูป จะแสดงไอคอนคนแทน
+- [`Button.tsx`](frontend/src/components/ui/Button.tsx.md) — ปุ่มมาตรฐานของเว็บ — มีไอคอนและข้อความ เลือกสีได้ (หลัก / ฟ้า / อันตราย / เล็ก)
+- [`ConfirmDialog.tsx`](frontend/src/components/ui/ConfirmDialog.tsx.md) — หน้าต่างถามยืนยันก่อนทำสิ่งที่ย้อนกลับไม่ได้ (เช่น ลบ) — มีปุ่ม Cancel กับปุ่มยืนยัน สร้างจาก Modal
+- [`Icon.tsx`](frontend/src/components/ui/Icon.tsx.md) — คลังไอคอนทั้งหมดของเว็บ (วาดด้วย SVG — ภาพเวกเตอร์ที่ขยายแล้วไม่แตก) เรียกใช้ด้วยชื่อ เช่น <Icon name="bell" />
+- [`ListTable.tsx`](frontend/src/components/ui/ListTable.tsx.md) — ตารางรายการมาตรฐาน — ใช้ในทุกหน้าที่มีตาราง (Home, หมวดอุปกรณ์, My Request, จัดการบัญชี)
+- [`MenuItem.tsx`](frontend/src/components/ui/MenuItem.tsx.md) — รายการ 1 บรรทัดในเมนูเด้ง (เช่น "Delete account" ในเมนู More)
+- [`Modal.tsx`](frontend/src/components/ui/Modal.tsx.md) — หน้าต่างกลางจอ (modal) — มีหัวเรื่อง ปุ่มปิด เนื้อหา และปุ่มด้านล่าง ปิดได้ด้วยการคลิกพื้นหลังหรือกด Esc
+- [`PopupMenu.tsx`](frontend/src/components/ui/PopupMenu.tsx.md) — เมนูเล็กที่เด้งออกมาใต้ปุ่ม (เมนู More, เมนูโปรไฟล์, รายการกระดิ่ง) — ปิดเมื่อคลิกนอกเมนู กด Esc หรือกดรายการในเมนู
+- [`SignaturePad.tsx`](frontend/src/components/ui/SignaturePad.tsx.md) — ช่องเซ็นชื่อด้วยเมาส์หรือนิ้ว — วาดบนผืน canvas แล้วส่งลายเซ็นออกเป็นรูป (ข้อความ data URL) ทุกครั้งที่ยกปากกา
+- [`StatusBadge.tsx`](frontend/src/components/ui/StatusBadge.tsx.md) — ป้ายสีแสดงสถานะงาน (เช่น รอดำเนินการ / เสร็จสิ้น)
+- [`Toast.tsx`](frontend/src/components/ui/Toast.tsx.md) — กล่องแสดงข้อความแจ้งเตือนชั่วคราวมุมขวาล่าง — วางไว้ครั้งเดียวใน AppProviders ข้อความมาจาก toast() ใน hooks/useToast.ts
+
 ## `frontend/src/config/`
 
 - [`env.ts`](frontend/src/config/env.ts.md) — อ่านค่าตั้งจาก .env มาเก็บในตัวแปร env ตัวเดียว ไฟล์อื่นเรียก env.useMock, env.authEnabled ฯลฯ ได้เลย
