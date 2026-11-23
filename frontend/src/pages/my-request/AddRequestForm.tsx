@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { listDevices } from '../../api/devices.api'
-import { createMyRequest } from '../../api/my-requests.api'
+import { listEquipment } from '../../api/equipment.api'
+import { createMyRequest } from '../../api/inspections.api'
 import { queryKeys } from '../../api/query-keys'
 import SlidePanel from '../../components/detail/SlidePanel'
 import Button from '../../components/ui/Button'
@@ -30,8 +30,8 @@ export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps)
 
   // Device Name ขึ้นอยู่กับ Device (หมวด) ที่เลือก
   const { data: devices = [] } = useQuery({
-    queryKey: [...queryKeys.devices, 'list', f.cat],
-    queryFn: () => listDevices(f.cat as DeviceCategory),
+    queryKey: [...queryKeys.equipment, 'list', f.cat],
+    queryFn: () => listEquipment(f.cat as DeviceCategory),
     enabled: !!f.cat,
   })
 

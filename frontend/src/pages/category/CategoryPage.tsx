@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { listDevices } from '../../api/devices.api'
+import { listEquipment } from '../../api/equipment.api'
 import { queryKeys } from '../../api/query-keys'
 import DetailPanel from '../../components/detail/DetailPanel'
 import ListTable from '../../components/ui/ListTable'
@@ -19,8 +19,8 @@ export default function CategoryPage({ cat }: CategoryPageProps) {
 
   /** โหลดรายการของหมวด */
   const { data: devices = [], isLoading } = useQuery({
-    queryKey: [...queryKeys.devices, 'list', cat],
-    queryFn: () => listDevices(cat),
+    queryKey: [...queryKeys.equipment, 'list', cat],
+    queryFn: () => listEquipment(cat),
   })
 
   /** เลือกแถว -> เปิด DetailPanel */

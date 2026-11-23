@@ -38,7 +38,7 @@
 - **Database**: `schema.prisma` ยังไม่มี model (มีแค่รายชื่อ model ที่ต้องทำเป็น TODO) ยังไม่มี migration
 - ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; ตัด Keycloak (ADR-0003); รายละเอียดดู `docs/requirements/open-questions.md`
 - ไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความใน Request และ Equipment; แจ้งเตือนมีแค่กระดิ่งบนเว็บ; checklist เป็น true/false; ผลตรวจ, คำขอเลื่อน/ข้ามรอบ และการปิด Work Order ต้องให้ Admin อนุมัติ; สถานะที่แสดงบนเว็บเป็นภาษาไทยทั้งหมด
-- Frontend หน้าตาม mockup ยังใช้ role `admin`(level 1/2) / `tech` / `user` และไฟล์ `accounts.api` / `devices.api` / `records.api` เดิม — ค่อยเปลี่ยนตอนต่อ backend จริง
+- Frontend ใช้บทบาท `SUPER_ADMIN` / `ADMIN` / `TECHNICIAN` / `VIEWER` เหมือน backend; ไฟล์ api ตรงกับโมดูล backend: `users.api` (เดิม accounts), `equipment.api` (เดิม devices), `inspections.api` (เดิม records + my-requests + calendar)
 
 ## mockup ↔ architecture (ADR-0002)
 

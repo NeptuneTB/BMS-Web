@@ -7,18 +7,19 @@
    ===================================================================== */
 import { CATEGORIES } from '../constants/categories'
 import { env } from '../config/env'
-import type { Account, Role } from '../types/account'
+import type { User, Role } from '../types/user'
 import type { Attachment, AttachmentKind } from '../types/attachment'
 import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
 import type { NotificationItem } from '../types/notification'
 import type { MaintenanceRecord, RecordSection, RecordSummary, SignatureBlock } from '../types/record'
 import { pad2, parseYmd, todayStr } from '../utils/date'
 import { blobToDataUrl, downscaleImage } from '../utils/file'
-import type { AccountInput } from '../api/accounts.api'
-import type { RecordInput } from '../api/records.api'
+import type { UserInput } from '../api/users.api'
+import type { RecordInput } from '../api/inspections.api'
 import { buildSeed, DEVICES, FORMS, serviceOptions, type MockAccount, type MockAttachment, type MockDb, type MockRecord } from './seed'
 
-const DB_KEY = 'bms.mock.db.v2' // v2: ค่าสถานะเปลี่ยนเป็นภาษาไทย
+const DB_KEY = 'bms.mock.db.v3' // v3: บทบาทเป็น SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
+const OLD_DB_KEY = 'bms.mock.db.v2' // v2: ค่าสถานะเป็นภาษาไทย, บทบาทแบบเดิม admin(level) / tech / user
 const SESSION_KEY = 'bms.mock.session'
 
 /** หน่วงเวลาเล็กน้อยให้เห็นสถานะ "กำลังโหลด" เหมือนเรียก server จริง */
@@ -60,6 +61,18 @@ function load(): MockDb {
       const d = JSON.parse(raw) as MockDb
       if (Array.isArray(d.accounts) && Array.isArray(d.records)) return d
     }
+    // ย้ายข้อมูลจาก v2 (เก็บรายการที่ผู้ใช้แก้ไว้) โดยแปลงบทบาทเดิมเป็นบทบาทใหม่
+    const old = ls.get(OLD_DB_KEY)
+    if (old) {
+      const d = JSON.parse(old) as MockDb
+      if (Array.isArray(d.accounts) && Array.isArray(d.records)) {
+        d.accounts = d.accounts.map((a) => ({ ...a, role: migrateRole(a as unknown as { role: string; level?: number }) }))
+        for (const a of d.accounts) delete (a as { level?: number }).level
+        ls.set(DB_KEY, JSON.stringify(d))
+        ls.del(OLD_DB_KEY)
+        return d
+      }
+    }
   } catch {
     /* ข้อมูลเสีย -> สร้างใหม่ */
   }
@@ -68,6 +81,14 @@ function load(): MockDb {
   return d
 }
 const save = () => ls.set(DB_KEY, JSON.stringify(db))
+
+/** แปลงบทบาทแบบเดิม (mockup) เป็นบทบาทใหม่ — admin L1 → SUPER_ADMIN, admin L2 → ADMIN, tech → TECHNICIAN, user → VIEWER */
+function migrateRole(a: { role: string; level?: number }): Role {
+  if (a.role === 'admin') return a.level === 1 ? 'SUPER_ADMIN' : 'ADMIN'
+  if (a.role === 'tech') return 'TECHNICIAN'
+  if (a.role === 'user') return 'VIEWER'
+  return a.role as Role
+}
 
 /** ล้างข้อมูลจำลองกลับเป็นชุดเริ่มต้น */
 export async function resetMockData() {
@@ -152,7 +173,7 @@ async function attachmentBlob(a: MockAttachment): Promise<Blob | null> {
 }
 
 /* ---------- ตัวช่วย ---------- */
-const publicAccount = ({ password: _pw, ...a }: MockAccount): Account => clone(a)
+const publicAccount = ({ password: _pw, ...a }: MockAccount): User => clone(a)
 const findAccount = (id: string) => db.accounts.find((a) => a.id === id)
 const byUsername = (u: string) => db.accounts.find((a) => a.username.toLowerCase() === u.trim().toLowerCase())
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,}$/
@@ -161,8 +182,8 @@ function currentAccount(): MockAccount | null {
   const u = ls.get(SESSION_KEY)
   const a = u ? db.accounts.find((x) => x.username === u && x.active) : undefined
   if (a) return a
-  // ไม่บังคับล็อกอิน: ใช้ admin1 เป็นผู้ใช้ปัจจุบัน
-  return env.authEnabled ? null : (db.accounts.find((x) => x.role === 'admin' && x.level === 1 && x.active) ?? null)
+  // ไม่บังคับล็อกอิน: ใช้ Super Admin (admin1) เป็นผู้ใช้ปัจจุบัน
+  return env.authEnabled ? null : (db.accounts.find((x) => x.role === 'SUPER_ADMIN' && x.active) ?? null)
 }
 
 function device(id: string): Device | null {
@@ -192,20 +213,20 @@ function toSummary(r: MockRecord): RecordSummary {
   return { id: r.id, date: r.date, status: r.status, service: r.service, location: r.location, device: device(r.deviceId)! }
 }
 
-/** ระงับ/ลด/ลบ Admin ระดับ 1 คนสุดท้ายไม่ได้ */
-function assertKeepsLevel1(id: string, next: Partial<MockAccount> | null) {
+/** ระงับ/ลดบทบาท/ลบ Super Admin คนสุดท้ายไม่ได้ */
+function assertKeepsSuperAdmin(id: string, next: Partial<MockAccount> | null) {
   const a = findAccount(id)!
-  const wasL1 = a.role === 'admin' && a.level === 1 && a.active
+  const wasSuper = a.role === 'SUPER_ADMIN' && a.active
   const n = next ? { ...a, ...next } : null
-  const willL1 = !!n && n.role === 'admin' && n.level === 1 && n.active
-  const others = db.accounts.filter((x) => x.role === 'admin' && x.level === 1 && x.active && x.id !== id).length
-  if (wasL1 && !willL1 && others === 0) throw new Error('ต้องมี Admin ระดับ 1 (ใช้งานอยู่) อย่างน้อย 1 บัญชี')
+  const willSuper = !!n && n.role === 'SUPER_ADMIN' && n.active
+  const others = db.accounts.filter((x) => x.role === 'SUPER_ADMIN' && x.active && x.id !== id).length
+  if (wasSuper && !willSuper && others === 0) throw new Error('ต้องมี Super Admin (ใช้งานอยู่) อย่างน้อย 1 บัญชี')
 }
 
 /* =====================================================================
    auth.api
    ===================================================================== */
-export async function login(username: string, password: string): Promise<Account | null> {
+export async function login(username: string, password: string): Promise<User | null> {
   await delay()
   const a = byUsername(username)
   if (!a || a.password !== password) return null
@@ -218,27 +239,27 @@ export async function logout(): Promise<void> {
   ls.del(SESSION_KEY)
 }
 
-export async function me(): Promise<Account | null> {
+export async function me(): Promise<User | null> {
   await delay(40)
   const a = currentAccount()
   return a ? publicAccount(a) : null
 }
 
 /* =====================================================================
-   accounts.api
+   users.api (เดิม accounts)
    ===================================================================== */
-export async function listAccounts(role?: Role): Promise<Account[]> {
+export async function listUsers(roles?: Role[]): Promise<User[]> {
   await delay()
-  return db.accounts.filter((a) => !role || a.role === role).map(publicAccount)
+  return db.accounts.filter((a) => !roles || roles.includes(a.role)).map(publicAccount)
 }
 
-export async function getAccount(id: string): Promise<Account | null> {
+export async function getUser(id: string): Promise<User | null> {
   await delay()
   const a = findAccount(id)
   return a ? publicAccount(a) : null
 }
 
-export async function createAccount(data: AccountInput): Promise<string | null> {
+export async function createUser(data: UserInput): Promise<string | null> {
   await delay()
   if (!USERNAME_RE.test(data.username ?? '')) throw new Error('Username ต้องยาวอย่างน้อย 3 ตัวอักษร (a-z, 0-9, _ . -)')
   if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
@@ -248,7 +269,6 @@ export async function createAccount(data: AccountInput): Promise<string | null> 
     username: data.username.trim(),
     password: data.password,
     role: data.role,
-    level: data.role === 'admin' ? (data.level ?? 2) : undefined,
     firstName: data.firstName ?? '',
     lastName: data.lastName ?? '',
     empId: data.empId ?? '',
@@ -262,7 +282,7 @@ export async function createAccount(data: AccountInput): Promise<string | null> 
   return a.id
 }
 
-export async function updateAccount(id: string, data: Partial<Account>): Promise<void> {
+export async function updateUser(id: string, data: Partial<User>): Promise<void> {
   await delay()
   const a = findAccount(id)
   if (!a) throw new Error('ไม่พบบัญชี')
@@ -271,17 +291,17 @@ export async function updateAccount(id: string, data: Partial<Account>): Promise
     if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
     if (ls.get(SESSION_KEY) === a.username) ls.set(SESSION_KEY, data.username)
   }
-  assertKeepsLevel1(id, data)
+  assertKeepsSuperAdmin(id, data)
   Object.assign(a, data, { id: a.id })
   save()
 }
 
-export async function suspendAccount(id: string): Promise<void> {
-  await updateAccount(id, { active: false })
+export async function suspendUser(id: string): Promise<void> {
+  await updateUser(id, { active: false })
 }
 
-export async function activateAccount(id: string): Promise<void> {
-  await updateAccount(id, { active: true })
+export async function activateUser(id: string): Promise<void> {
+  await updateUser(id, { active: true })
 }
 
 export async function resetPassword(id: string, newPassword: string): Promise<void> {
@@ -293,32 +313,32 @@ export async function resetPassword(id: string, newPassword: string): Promise<vo
   save()
 }
 
-export async function deleteAccount(id: string): Promise<void> {
+export async function deleteUser(id: string): Promise<void> {
   await delay()
   if (!findAccount(id)) throw new Error('ไม่พบบัญชี')
-  assertKeepsLevel1(id, null)
+  assertKeepsSuperAdmin(id, null)
   db.accounts = db.accounts.filter((x) => x.id !== id)
   save()
 }
 
 /* =====================================================================
-   devices.api
+   equipment.api (เดิม devices)
    ===================================================================== */
 export async function listCategories(): Promise<{ key: DeviceCategory; label: string }[]> {
   return clone(CATEGORIES)
 }
 
-export async function listDevices(cat?: DeviceCategory): Promise<Device[]> {
+export async function listEquipment(cat?: DeviceCategory): Promise<Device[]> {
   await delay()
   return DEVICES.filter((d) => !cat || d.cat === cat).map((d) => device(d.id)!)
 }
 
-export async function getDevice(id: string): Promise<Device | null> {
+export async function getEquipment(id: string): Promise<Device | null> {
   await delay()
   return device(id)
 }
 
-export async function updateDevice(id: string, data: Partial<Pick<Device, 'model' | 'sn' | 'location'>>): Promise<void> {
+export async function updateEquipment(id: string, data: Partial<Pick<Device, 'model' | 'sn' | 'location'>>): Promise<void> {
   await delay()
   db.devices[id] = { ...db.devices[id], ...data }
   save()
@@ -334,7 +354,7 @@ export async function getInspectionForm(formType: FormType): Promise<InspectionF
 }
 
 /* =====================================================================
-   records.api
+   inspections.api — Request (เดิม records)
    ===================================================================== */
 export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]> {
   await delay()
@@ -443,7 +463,7 @@ export async function deleteRecord(id: string): Promise<void> {
 }
 
 /* =====================================================================
-   my-requests.api
+   inspections.api — My Request
    ===================================================================== */
 export async function listMyRequests(): Promise<RecordSummary[]> {
   await delay()
@@ -458,11 +478,11 @@ export async function createMyRequest(data: RecordInput): Promise<string | null>
 /* =====================================================================
    profile.api
    ===================================================================== */
-export async function getProfile(): Promise<Account | null> {
+export async function getProfile(): Promise<User | null> {
   return me()
 }
 
-export async function updateProfile(data: Partial<Pick<Account, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void> {
+export async function updateProfile(data: Partial<Pick<User, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void> {
   await delay()
   const u = currentAccount()
   if (!u) throw new Error('ยังไม่ได้เข้าสู่ระบบ')
@@ -496,7 +516,7 @@ export async function listNotifications(): Promise<NotificationItem[]> {
 }
 
 /* =====================================================================
-   calendar.api
+   inspections.api — ปฏิทิน
    ===================================================================== */
 export async function getCalendarMonth(year: number, month: number, deviceId?: string): Promise<RecordSummary[]> {
   await delay()

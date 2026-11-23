@@ -1,18 +1,18 @@
-import type { Account } from '../types/account'
+import type { User } from '../types/user'
 import { env } from '../config/env'
 
 /** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
 const mock = () => import('../mocks/handlers')
 
 /** โปรไฟล์ตัวเอง */
-export async function getProfile(): Promise<Account | null> {
+export async function getProfile(): Promise<User | null> {
   if (env.useMock) return (await mock()).getProfile()
   // TODO: GET /profile
   return null
 }
 
 /** Edit profile */
-export async function updateProfile(data: Partial<Pick<Account, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void> {
+export async function updateProfile(data: Partial<Pick<User, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void> {
   if (env.useMock) return (await mock()).updateProfile(data)
   // TODO: PATCH /profile
 }

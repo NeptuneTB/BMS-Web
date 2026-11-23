@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../constants/categories'
-import type { Account } from '../types/account'
+import type { User } from '../types/user'
 import type { Device } from '../types/device'
 
 /** ชื่อหมวดจาก key */
@@ -13,15 +13,16 @@ export function devLabel(d: Device) {
 }
 
 /** ข้อความบทบาท */
-export function roleLabel(u: Account | null) {
+export function roleLabel(u: User | null) {
   if (!u) return ''
-  if (u.role === 'user') return 'ผู้ใช้ทั่วไป (ดูข้อมูลอย่างเดียว)'
-  if (u.role === 'tech') return 'ช่าง (กรอกข้อมูลได้)'
-  return u.level === 1 ? 'Admin ระดับ 1 (จัดการบัญชี Admin ได้)' : 'Admin ระดับ 2'
+  if (u.role === 'VIEWER') return 'Viewer — ผู้ใช้ทั่วไป (ดูข้อมูลอย่างเดียว)'
+  if (u.role === 'TECHNICIAN') return 'Technician — ช่าง (กรอกข้อมูลได้)'
+  if (u.role === 'SUPER_ADMIN') return 'Super Admin (จัดการบัญชี Admin ได้)'
+  return 'Admin (จัดการบัญชีช่าง/ผู้ใช้ทั่วไป และอนุมัติงาน)'
 }
 
 /** ชื่อ-นามสกุล */
-export function fullName(u: Pick<Account, 'firstName' | 'lastName' | 'username'> | null) {
+export function fullName(u: Pick<User, 'firstName' | 'lastName' | 'username'> | null) {
   if (!u) return ''
   return `${u.firstName} ${u.lastName}`.trim() || u.username
 }

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
-import { getCalendarMonth } from '../../api/calendar.api'
+import { getCalendarMonth } from '../../api/inspections.api'
 import { queryKeys } from '../../api/query-keys'
 import { THAI_DOW, THAI_MONTHS } from '../../constants/date'
 import { useEscape } from '../../hooks/useEscape'

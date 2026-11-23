@@ -1,13 +1,13 @@
 /* =====================================================================
    ข้อมูลจำลองสำหรับทดสอบระบบ (ยกมาจาก mockup data.js) — ลบทั้งโฟลเดอร์ mocks ได้เมื่อต่อ backend จริง
    ===================================================================== */
-import type { Account } from '../types/account'
+import type { User } from '../types/user'
 import type { Device, FormType, InspectionField, InspectionValue } from '../types/device'
 import type { MaintenanceRecord } from '../types/record'
 import { ymd } from '../utils/date'
 
 /** บัญชีในฐานข้อมูลจำลอง (เก็บรหัสผ่านไว้ตรวจตอนล็อกอิน) */
-export type MockAccount = Account & { password: string }
+export type MockAccount = User & { password: string }
 
 /** ไฟล์แนบในฐานข้อมูลจำลอง: seed = ไฟล์ตัวอย่างใน mocks/assets, blob = ไฟล์ที่อัปโหลด (IndexedDB) */
 export type MockAttachment = { id: string; name: string; mime: string; size: number; src: 'seed' | 'blob'; key?: string }
@@ -111,19 +111,19 @@ export const FORMS: Partial<Record<FormType, InspectionField[]>> = { trafo: FORM
 /* ---------- บัญชีตัวอย่าง (รหัสผ่าน: admin1234 / tech1234 / user1234) ---------- */
 type SeedAccount = Omit<MockAccount, 'id' | 'active' | 'avatar'>
 const SEED_ACCOUNTS: SeedAccount[] = [
-  { username: 'admin1', password: 'admin1234', role: 'admin', level: 1, firstName: 'ธนากร', lastName: 'วงศ์สวัสดิ์', empId: 'ADM-001', jobTitle: 'ผู้จัดการระบบอาคาร', company: 'Central Area Dispatching Center' },
-  { username: 'admin2', password: 'admin1234', role: 'admin', level: 2, firstName: 'ปวีณา', lastName: 'จันทร์เพ็ญ', empId: 'ADM-002', jobTitle: 'วิศวกรควบคุมระบบ', company: 'Central Area Dispatching Center' },
-  { username: 'admin3', password: 'admin1234', role: 'admin', level: 2, firstName: 'สมศักดิ์', lastName: 'บุญมี', empId: 'ADM-003', jobTitle: 'เจ้าหน้าที่ควบคุมระบบ', company: 'Central Area Dispatching Center' },
+  { username: 'admin1', password: 'admin1234', role: 'SUPER_ADMIN', firstName: 'ธนากร', lastName: 'วงศ์สวัสดิ์', empId: 'ADM-001', jobTitle: 'ผู้จัดการระบบอาคาร', company: 'Central Area Dispatching Center' },
+  { username: 'admin2', password: 'admin1234', role: 'ADMIN', firstName: 'ปวีณา', lastName: 'จันทร์เพ็ญ', empId: 'ADM-002', jobTitle: 'วิศวกรควบคุมระบบ', company: 'Central Area Dispatching Center' },
+  { username: 'admin3', password: 'admin1234', role: 'ADMIN', firstName: 'สมศักดิ์', lastName: 'บุญมี', empId: 'ADM-003', jobTitle: 'เจ้าหน้าที่ควบคุมระบบ', company: 'Central Area Dispatching Center' },
 
-  { username: 'tech1', password: 'tech1234', role: 'tech', firstName: 'สมชาย', lastName: 'ใจดี', empId: 'TEC-001', jobTitle: 'วิศวกรบริการ (UPS/Battery)', company: 'ABC Power Service Co., Ltd.' },
-  { username: 'tech2', password: 'tech1234', role: 'tech', firstName: 'อนุชา', lastName: 'มั่นคง', empId: 'TEC-002', jobTitle: 'ช่างเทคนิคระบบปรับอากาศ', company: 'Thai Cooling Engineering Co., Ltd.' },
-  { username: 'tech3', password: 'tech1234', role: 'tech', firstName: 'วีระพงษ์', lastName: 'แสงทอง', empId: 'TEC-003', jobTitle: 'วิศวกรไฟฟ้ากำลัง', company: 'Siam Electric Solutions Co., Ltd.' },
-  { username: 'tech4', password: 'tech1234', role: 'tech', firstName: 'กนกวรรณ', lastName: 'ศรีสุข', empId: 'TEC-004', jobTitle: 'ช่างเทคนิคอาวุโส', company: 'ABC Power Service Co., Ltd.' },
+  { username: 'tech1', password: 'tech1234', role: 'TECHNICIAN', firstName: 'สมชาย', lastName: 'ใจดี', empId: 'TEC-001', jobTitle: 'วิศวกรบริการ (UPS/Battery)', company: 'ABC Power Service Co., Ltd.' },
+  { username: 'tech2', password: 'tech1234', role: 'TECHNICIAN', firstName: 'อนุชา', lastName: 'มั่นคง', empId: 'TEC-002', jobTitle: 'ช่างเทคนิคระบบปรับอากาศ', company: 'Thai Cooling Engineering Co., Ltd.' },
+  { username: 'tech3', password: 'tech1234', role: 'TECHNICIAN', firstName: 'วีระพงษ์', lastName: 'แสงทอง', empId: 'TEC-003', jobTitle: 'วิศวกรไฟฟ้ากำลัง', company: 'Siam Electric Solutions Co., Ltd.' },
+  { username: 'tech4', password: 'tech1234', role: 'TECHNICIAN', firstName: 'กนกวรรณ', lastName: 'ศรีสุข', empId: 'TEC-004', jobTitle: 'ช่างเทคนิคอาวุโส', company: 'ABC Power Service Co., Ltd.' },
 
-  { username: 'user1', password: 'user1234', role: 'user', firstName: 'มานะ', lastName: 'ตั้งใจ', empId: 'USR-001', jobTitle: 'เจ้าหน้าที่อาคาร', company: 'Central Area Dispatching Center' },
-  { username: 'user2', password: 'user1234', role: 'user', firstName: 'สุดา', lastName: 'รักงาน', empId: 'USR-002', jobTitle: 'หัวหน้าฝ่ายอาคารสถานที่', company: 'Central Area Dispatching Center' },
-  { username: 'user3', password: 'user1234', role: 'user', firstName: 'ประเสริฐ', lastName: 'พัฒนา', empId: 'USR-003', jobTitle: 'เจ้าหน้าที่ธุรการ', company: 'Central Area Dispatching Center' },
-  { username: 'user4', password: 'user1234', role: 'user', firstName: 'นภัสสร', lastName: 'แก้วมณี', empId: 'USR-004', jobTitle: 'เจ้าหน้าที่ความปลอดภัย', company: 'Central Area Dispatching Center' },
+  { username: 'user1', password: 'user1234', role: 'VIEWER', firstName: 'มานะ', lastName: 'ตั้งใจ', empId: 'USR-001', jobTitle: 'เจ้าหน้าที่อาคาร', company: 'Central Area Dispatching Center' },
+  { username: 'user2', password: 'user1234', role: 'VIEWER', firstName: 'สุดา', lastName: 'รักงาน', empId: 'USR-002', jobTitle: 'หัวหน้าฝ่ายอาคารสถานที่', company: 'Central Area Dispatching Center' },
+  { username: 'user3', password: 'user1234', role: 'VIEWER', firstName: 'ประเสริฐ', lastName: 'พัฒนา', empId: 'USR-003', jobTitle: 'เจ้าหน้าที่ธุรการ', company: 'Central Area Dispatching Center' },
+  { username: 'user4', password: 'user1234', role: 'VIEWER', firstName: 'นภัสสร', lastName: 'แก้วมณี', empId: 'USR-004', jobTitle: 'เจ้าหน้าที่ความปลอดภัย', company: 'Central Area Dispatching Center' },
 ]
 
 /* ---------- ไฟล์ตัวอย่าง (mocks/assets) ---------- */

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { listMyRequests } from '../../api/my-requests.api'
+import { listMyRequests } from '../../api/inspections.api'
 import { queryKeys } from '../../api/query-keys'
 import DetailPanel from '../../components/detail/DetailPanel'
 import Button from '../../components/ui/Button'

@@ -1,4 +1,4 @@
-/** Reset demo data (Admin ระดับ 1) */
+/** Reset demo data (Super Admin) */
 export function resetDemoData() {
   // TODO
 }

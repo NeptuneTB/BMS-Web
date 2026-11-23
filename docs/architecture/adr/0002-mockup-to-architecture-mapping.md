@@ -21,5 +21,5 @@
 ## ผลที่ตามมา
 
 - Backend (ทำแล้ว): `accounts` → `users`, `devices` → `equipment`, `records` + `calendar` → อยู่ในโมดูล `inspection-occurrences`; enum `Role` เป็น SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
-- Frontend: หน้าเว็บตาม mockup ใช้ต่อได้ — endpoint ใน `accounts.api` / `devices.api` ชี้ไป `/users` / `/equipment` แล้ว ส่วน role `admin`(level) / `tech` / `user` ฝั่งหน้าเว็บจะเปลี่ยนตอนต่อ backend จริง
+- Frontend (ทำแล้ว): บทบาทเป็น SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER (ไม่มี level); api แยกไฟล์ตามโมดูล backend — `users.api`, `equipment.api`, `inspections.api` (รวม records / my-requests / calendar)
 - สิทธิ์ของแต่ละบทบาทรายละเอียดอยู่ใน `docs/requirements/role-permission-matrix.md` (ยังต้องเขียน)

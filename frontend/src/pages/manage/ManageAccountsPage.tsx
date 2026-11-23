@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { listAccounts } from '../../api/accounts.api'
+import { listUsers } from '../../api/users.api'
 import { queryKeys } from '../../api/query-keys'
 import Button from '../../components/ui/Button'
-import { MANAGE } from '../../constants/manage'
+import { MANAGE, ROLE_NAME } from '../../constants/manage'
 import ListTable from '../../components/ui/ListTable'
 import { useAuth } from '../../hooks/useAuth'
-import type { Role } from '../../types/account'
+import type { ManageKind } from '../../types/user'
 import { fullName } from '../../utils/labels'
 import AccountForm from './AccountForm'
 import ManagePanel from './ManagePanel'
 
 type ManageAccountsPageProps = {
-  kind: Role
+  kind: ManageKind
 }
 
 type PanelState = { kind: 'add' } | { kind: 'detail'; id: string } | null
@@ -25,8 +25,8 @@ export default function ManageAccountsPage({ kind }: ManageAccountsPageProps) {
 
   /** โหลดรายการบัญชี */
   const { data: accounts = [], isLoading } = useQuery({
-    queryKey: [...queryKeys.accounts, 'list', kind],
-    queryFn: () => listAccounts(kind),
+    queryKey: [...queryKeys.users, 'list', kind],
+    queryFn: () => listUsers(MANAGE[kind].roles),
   })
 
   /** เปิดแผงจัดการบัญชี */
@@ -61,7 +61,7 @@ export default function ManageAccountsPage({ kind }: ManageAccountsPageProps) {
             String(i + 1),
             fullName(a) + (a.id === me?.id ? ' (you)' : ''),
             a.empId,
-            kind === 'admin' ? `${a.jobTitle || ''} · Level ${a.level}` : a.jobTitle,
+            kind === 'admin' ? `${a.jobTitle || ''} · ${ROLE_NAME[a.role]}` : a.jobTitle,
           ],
         }))}
         selectedKey={panel?.kind === 'detail' ? panel.id : null}
@@ -73,7 +73,7 @@ export default function ManageAccountsPage({ kind }: ManageAccountsPageProps) {
           kind={kind}
           onClose={() => setPanel(null)}
           onDone={(id) => {
-            qc.invalidateQueries({ queryKey: queryKeys.accounts })
+            qc.invalidateQueries({ queryKey: queryKeys.users })
             setPanel(id ? { kind: 'detail', id } : null)
           }}
         />

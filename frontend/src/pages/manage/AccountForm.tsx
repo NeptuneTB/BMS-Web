@@ -1,20 +1,21 @@
 import { useState } from 'react'
-import { createAccount, type AccountInput } from '../../api/accounts.api'
+import { createUser, type UserInput } from '../../api/users.api'
 import SlidePanel from '../../components/detail/SlidePanel'
 import Button from '../../components/ui/Button'
 import { toast } from '../../hooks/useToast'
-import type { Role } from '../../types/account'
+import { MANAGE } from '../../constants/manage'
+import type { ManageKind, Role } from '../../types/user'
 
 type AccountFormProps = {
-  kind: Role
+  kind: ManageKind
   /** เพิ่มสำเร็จ (id ของบัญชีใหม่) */
   onDone: (newId: string | null) => void
   onClose: () => void
 }
 
-const empty = () => ({ firstName: '', lastName: '', empId: '', jobTitle: '', company: '', username: '', password: '', level: 2 as 1 | 2 })
+const empty = () => ({ firstName: '', lastName: '', empId: '', jobTitle: '', company: '', username: '', password: '', role: '' as Role | '' })
 
-/** ฟอร์มเพิ่มบัญชี (ชื่อ, รหัสพนักงาน, ตำแหน่ง, บริษัท, Username, Password, ระดับ Admin) */
+/** ฟอร์มเพิ่มบัญชี (ชื่อ, รหัสพนักงาน, ตำแหน่ง, บริษัท, Username, Password, บทบาท Admin / Super Admin) */
 export default function AccountForm({ kind, onDone, onClose }: AccountFormProps) {
   const [f, setF] = useState(empty)
   const set = (patch: Partial<ReturnType<typeof empty>>) => setF((p) => ({ ...p, ...patch }))
@@ -26,8 +27,9 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
       return toast('กรุณากรอกช่องที่มีเครื่องหมาย * ให้ครบ', 'err')
     }
     if (f.password.length < 6) return toast('Password อย่างน้อย 6 ตัวอักษร', 'err')
-    const data: AccountInput = {
-      role: kind,
+    const data: UserInput = {
+      // กลุ่ม admin เลือกได้ว่าเป็น Admin หรือ Super Admin (ค่าเริ่มต้น Admin)
+      role: f.role || (kind === 'admin' ? 'ADMIN' : MANAGE[kind].roles[0]),
       firstName: f.firstName.trim(),
       lastName: f.lastName.trim(),
       empId: f.empId.trim(),
@@ -35,10 +37,9 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
       company: f.company.trim(),
       username: f.username.trim(),
       password: f.password,
-      ...(kind === 'admin' ? { level: f.level } : {}),
     }
     try {
-      const id = await createAccount(data)
+      const id = await createUser(data)
       toast('เพิ่มบัญชีแล้ว')
       onDone(id)
     } catch (e) {
@@ -51,7 +52,7 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
       {t} <b className="req">*</b>
     </span>
   )
-  const text = (label: React.ReactNode, key: Exclude<keyof ReturnType<typeof empty>, 'level'>, extra?: React.InputHTMLAttributes<HTMLInputElement>) => (
+  const text = (label: React.ReactNode, key: Exclude<keyof ReturnType<typeof empty>, 'role'>, extra?: React.InputHTMLAttributes<HTMLInputElement>) => (
     <>
       <label className="f-label">{label}</label>
       <div className="f-ctl">
@@ -72,11 +73,11 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
         {text(req('Password'), 'password', { autoComplete: 'off', placeholder: 'อย่างน้อย 6 ตัวอักษร' })}
         {kind === 'admin' && (
           <>
-            <label className="f-label">{req('Level')}</label>
+            <label className="f-label">{req('Role')}</label>
             <div className="f-ctl">
-              <select className="in gray" value={f.level} onChange={(e) => set({ level: Number(e.target.value) as 1 | 2 })}>
-                <option value={2}>Level 2 — จัดการบัญชี Admin ไม่ได้</option>
-                <option value={1}>Level 1 — จัดการบัญชี Admin ได้</option>
+              <select className="in gray" value={f.role || 'ADMIN'} onChange={(e) => set({ role: e.target.value as Role })}>
+                <option value="ADMIN">Admin — จัดการบัญชี Admin ไม่ได้</option>
+                <option value="SUPER_ADMIN">Super Admin — จัดการบัญชี Admin ได้</option>
               </select>
             </div>
           </>

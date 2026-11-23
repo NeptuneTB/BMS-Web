@@ -30,8 +30,9 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 ## ตัวแปร .env
 
 - `VITE_USE_MOCK` — ค่าเริ่มต้น `true`: ทุกฟังก์ชันใน `src/api` เรียก `src/mocks/handlers.ts` แทน (ข้อมูลเก็บใน localStorage `bms.mock.db`, ไฟล์อัปโหลดใน IndexedDB). ตั้ง `false` เมื่อต่อ backend จริง แล้วลบ `src/mocks/` ได้
-- `VITE_AUTH_ENABLED` — ค่าเริ่มต้น `false`: ไม่บังคับล็อกอิน/ไม่ตรวจสิทธิ์ (ข้อมูลจำลองใช้ admin1 เป็นผู้ใช้ปัจจุบัน). ตั้ง `true` เพื่อทดสอบสิทธิ์ตามบทบาท
-- บัญชีทดสอบ (mock): `admin1`–`admin3` / `admin1234`, `tech1`–`tech4` / `tech1234`, `user1`–`user4` / `user1234`
+- `VITE_AUTH_ENABLED` — ค่าเริ่มต้น `false`: ไม่บังคับล็อกอิน/ไม่ตรวจสิทธิ์ (ข้อมูลจำลองใช้ admin1 ซึ่งเป็น Super Admin เป็นผู้ใช้ปัจจุบัน). ตั้ง `true` เพื่อทดสอบสิทธิ์ตามบทบาท
+- บัญชีทดสอบ (mock): `admin1` (Super Admin), `admin2`–`admin3` (Admin) / `admin1234`, `tech1`–`tech4` (Technician) / `tech1234`, `user1`–`user4` (Viewer) / `user1234`
+- ข้อมูลจำลองอยู่ใน localStorage `bms.mock.db.v3` — ถ้าเจอ `v2` เดิมจะย้ายข้อมูลและแปลงบทบาทให้อัตโนมัติ
 
 ## ข้อตกลงที่ตกลงกับผู้ใช้แล้ว
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { duplicateRecord } from '../../api/records.api'
+import { duplicateRecord } from '../../api/inspections.api'
 import { toast } from '../../hooks/useToast'
 import { todayStr } from '../../utils/date'
 import Button from '../ui/Button'

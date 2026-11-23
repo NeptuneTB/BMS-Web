@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as authApi from '../api/auth.api'
-import type { Account } from '../types/account'
+import type { User } from '../types/user'
 import { AuthContext, type AuthState } from './auth-context'
 
 /** เก็บบัญชีที่ล็อกอิน + login / logout / สลับบัญชี (ใช้ AuthContext จาก ./auth-context) */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<Account | null>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
 
   const refresh = useCallback(async () => {

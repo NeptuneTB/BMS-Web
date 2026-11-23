@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getDevice, getInspectionForm, updateDevice } from '../../api/devices.api'
+import { getEquipment, getInspectionForm, updateEquipment } from '../../api/equipment.api'
 import { queryKeys } from '../../api/query-keys'
-import { createRecord, getNearestRecord, getRecord, updateRecordSection } from '../../api/records.api'
+import { createRecord, getNearestRecord, getRecord, updateRecordSection } from '../../api/inspections.api'
 import { useAuth } from '../../hooks/useAuth'
 import { usePermission } from '../../hooks/usePermission'
 import { toast } from '../../hooks/useToast'
@@ -36,8 +36,8 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
   const [calendarOpen, setCalendarOpen] = useState(false)
 
   const { data: device, isLoading: loadingDevice } = useQuery({
-    queryKey: [...queryKeys.devices, deviceId],
-    queryFn: () => getDevice(deviceId),
+    queryKey: [...queryKeys.equipment, deviceId],
+    queryFn: () => getEquipment(deviceId),
   })
 
   /** โหลดรายการ */
@@ -55,7 +55,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
   /** โหลดข้อมูลแผงใหม่ (หลังแก้ไข/อัปโหลด) */
   const reload = () => {
     qc.invalidateQueries({ queryKey: queryKeys.records })
-    qc.invalidateQueries({ queryKey: queryKeys.devices })
+    qc.invalidateQueries({ queryKey: queryKeys.equipment })
     qc.invalidateQueries({ queryKey: queryKeys.calendar })
     qc.invalidateQueries({ queryKey: queryKeys.notifications })
   }
@@ -66,7 +66,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
     try {
       if (section === 'request') {
         const { device: dev, ...patch } = data as RequestPatch
-        if (dev) await updateDevice(deviceId, dev)
+        if (dev) await updateEquipment(deviceId, dev)
         await updateRecordSection(record.id, section, patch)
       } else {
         await updateRecordSection(record.id, section, data)
@@ -124,7 +124,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
             title="Service Person"
             value={r.servicePerson}
             canEdit={canEdit}
-            defaults={user?.role === 'tech' ? { company: user.company, name: fullName(user) } : undefined}
+            defaults={user?.role === 'TECHNICIAN' ? { company: user.company, name: fullName(user) } : undefined}
             onSave={(v) => saveSection('service', v)}
           />
           <PersonSection key={`cus-${r.id}`} title="Customer" value={r.customer} canEdit={canEdit} onSave={(v) => saveSection('customer', v)} />

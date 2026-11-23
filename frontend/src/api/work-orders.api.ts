@@ -32,3 +32,13 @@ export function addWorkOrderNote(id: string, note: string) {
 export function getRepairHistory(equipmentId: string) {
   // TODO
 }
+
+/** ขอปิดงาน (สถานะเป็น รออนุมัติปิดงาน) */
+export function requestCloseWorkOrder(id: string, note?: string) {
+  // TODO: POST /work-orders/:id/close-request
+}
+
+/** Admin อนุมัติ / ไม่อนุมัติ การปิดงาน */
+export function decideCloseWorkOrder(id: string, approve: boolean, note?: string) {
+  // TODO: POST /work-orders/:id/close/approve | /reject
+}

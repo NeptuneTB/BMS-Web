@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { activateAccount, deleteAccount, getAccount, resetPassword, suspendAccount, updateAccount } from '../../api/accounts.api'
+import { activateUser, deleteUser, getUser, resetPassword, suspendUser, updateUser } from '../../api/users.api'
 import { queryKeys } from '../../api/query-keys'
 import EmptyState from '../../components/common/EmptyState'
 import KvRow from '../../components/detail/KvRow'
@@ -12,20 +12,20 @@ import Icon from '../../components/ui/Icon'
 import MenuItem from '../../components/ui/MenuItem'
 import Modal from '../../components/ui/Modal'
 import PopupMenu from '../../components/ui/PopupMenu'
-import { MANAGE } from '../../constants/manage'
+import { isAdminRole, MANAGE, ROLE_NAME } from '../../constants/manage'
 import { useAuth } from '../../hooks/useAuth'
 import { toast } from '../../hooks/useToast'
-import type { Account, Role } from '../../types/account'
+import type { ManageKind, Role, User } from '../../types/user'
 import { fullName } from '../../utils/labels'
 
 type ManagePanelProps = {
-  kind: Role
+  kind: ManageKind
   accountId: string
   onClose: () => void
 }
 
-type ProfileDraft = Pick<Account, 'firstName' | 'lastName' | 'empId' | 'jobTitle' | 'company'>
-type AccountDraft = Pick<Account, 'username' | 'level'>
+type ProfileDraft = Pick<User, 'firstName' | 'lastName' | 'empId' | 'jobTitle' | 'company'>
+type AccountDraft = Pick<User, 'username' | 'role'>
 
 /** แผงจัดการบัญชี: แก้ไข / ระงับ / รีเซ็ตรหัสผ่าน / ลบ */
 export default function ManagePanel({ kind, accountId, onClose }: ManagePanelProps) {
@@ -39,11 +39,11 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const { data: a, isLoading } = useQuery({
-    queryKey: [...queryKeys.accounts, accountId],
-    queryFn: () => getAccount(accountId),
+    queryKey: [...queryKeys.users, accountId],
+    queryFn: () => getUser(accountId),
   })
   const isSelf = !!a && a.id === me?.id
-  const reload = () => qc.invalidateQueries({ queryKey: queryKeys.accounts })
+  const reload = () => qc.invalidateQueries({ queryKey: queryKeys.users })
 
   /** เรียก API แล้วแจ้ง error เป็น toast */
   async function run(fn: () => Promise<void>) {
@@ -55,9 +55,9 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
   }
 
   /** บันทึกการแก้ไข */
-  async function handleSave(patch: Partial<Account>, done: () => void) {
+  async function handleSave(patch: Partial<User>, done: () => void) {
     await run(async () => {
-      await updateAccount(accountId, patch)
+      await updateUser(accountId, patch)
       done()
       reload()
       toast('บันทึกข้อมูลแล้ว')
@@ -68,8 +68,8 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
   async function handleToggleActive() {
     if (!a) return
     await run(async () => {
-      if (a.active) await suspendAccount(a.id)
-      else await activateAccount(a.id)
+      if (a.active) await suspendUser(a.id)
+      else await activateUser(a.id)
       reload()
       toast(a.active ? 'ระงับบัญชีแล้ว' : 'เปิดใช้งานบัญชีแล้ว')
     })
@@ -90,14 +90,14 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
   async function handleDelete() {
     setConfirmDelete(false)
     await run(async () => {
-      await deleteAccount(accountId)
+      await deleteUser(accountId)
       reload()
       toast('ลบบัญชีแล้ว')
       onClose()
     })
   }
 
-  const roleTxt = !a ? '' : a.role === 'admin' ? `Admin (Level ${a.level})` : a.role === 'tech' ? 'Technician' : 'User'
+  const roleTxt = a ? ROLE_NAME[a.role] : ''
   const input = <T extends object>(draft: T, setDraft: (v: T) => void, key: keyof T) => (
     <input className="in" value={String(draft[key] ?? '')} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} />
   )
@@ -176,7 +176,7 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
               title="Account"
               editable
               editing={!!acc}
-              onEdit={() => setAcc({ username: a.username, level: a.level })}
+              onEdit={() => setAcc({ username: a.username, role: a.role })}
               onCancel={() => setAcc(null)}
               onSave={() => acc && handleSave({ ...acc, username: acc.username.trim() }, () => setAcc(null))}
             />
@@ -185,14 +185,15 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
                 {acc ? (
                   <>
                     <KvRow label="Username">{input(acc, setAcc, 'username')}</KvRow>
-                    <KvRow label="Role">{roleTxt}</KvRow>
-                    {a.role === 'admin' && (
-                      <KvRow label="Level">
-                        <select className="in" disabled={isSelf} value={acc.level ?? 2} onChange={(e) => setAcc({ ...acc, level: Number(e.target.value) as 1 | 2 })}>
-                          <option value={1}>Level 1 — จัดการบัญชี Admin ได้</option>
-                          <option value={2}>Level 2 — จัดการบัญชี Admin ไม่ได้</option>
+                    {isAdminRole(a.role) ? (
+                      <KvRow label="Role">
+                        <select className="in" disabled={isSelf} value={acc.role} onChange={(e) => setAcc({ ...acc, role: e.target.value as Role })}>
+                          <option value="SUPER_ADMIN">Super Admin — จัดการบัญชี Admin ได้</option>
+                          <option value="ADMIN">Admin — จัดการบัญชี Admin ไม่ได้</option>
                         </select>
                       </KvRow>
+                    ) : (
+                      <KvRow label="Role">{roleTxt}</KvRow>
                     )}
                   </>
                 ) : (

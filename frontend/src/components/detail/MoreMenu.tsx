@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { deleteRecord, markCompleted } from '../../api/records.api'
+import { deleteRecord, markCompleted } from '../../api/inspections.api'
 import { usePermission } from '../../hooks/usePermission'
 import { toast } from '../../hooks/useToast'
 import type { Device } from '../../types/device'

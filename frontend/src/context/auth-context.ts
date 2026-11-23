@@ -1,8 +1,8 @@
 import { createContext } from 'react'
-import type { Account } from '../types/account'
+import type { User } from '../types/user'
 
 export interface AuthState {
-  user: Account | null
+  user: User | null
   /** ตรวจสถานะล็อกอินครั้งแรกเสร็จแล้ว */
   ready: boolean
   login: (username: string, password: string) => Promise<void>
