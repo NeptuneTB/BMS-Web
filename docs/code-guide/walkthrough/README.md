@@ -156,6 +156,112 @@
 - [`usePermission.ts`](frontend/src/hooks/usePermission.ts.md) — ตารางสิทธิ์ตามบทบาท — ตอบคำถามว่าผู้ใช้ที่ล็อกอินอยู่ทำสิ่งต่าง ๆ ได้ไหม ใช้ซ่อน/แสดงปุ่มและเมนู
 - [`useToast.ts`](frontend/src/hooks/useToast.ts.md) — ระบบข้อความแจ้งเตือนชั่วคราวมุมขวาล่าง (toast) — เรียก toast('ข้อความ') จากที่ไหนก็ได้ ข้อความจะโผล่แล้วหายเองใน 3 วินาท
 
+## `frontend/src/pages/audit-logs/`
+
+- [`index.tsx`](frontend/src/pages/audit-logs/index.tsx.md) — หน้าดูบันทึกการใช้งาน (ใครทำอะไรเมื่อไร) — ยังเป็นโครงว่าง
+
+## `frontend/src/pages/battery/`
+
+- [`index.tsx`](frontend/src/pages/battery/index.tsx.md) — หน้า Battery — เรียก CategoryPage พร้อมบอกว่าเป็นหมวด battery
+
+## `frontend/src/pages/category/`
+
+- [`CategoryPage.tsx`](frontend/src/pages/category/CategoryPage.tsx.md) — หน้ารายการอุปกรณ์ของแต่ละหมวด (ใช้ร่วมกันทั้ง UPS / Battery / Chiller / Electrical)
+
+## `frontend/src/pages/chiller/`
+
+- [`index.tsx`](frontend/src/pages/chiller/index.tsx.md) — หน้า Chiller — เรียก CategoryPage พร้อมบอกว่าเป็นหมวด chiller
+
+## `frontend/src/pages/dashboard/`
+
+- [`index.tsx`](frontend/src/pages/dashboard/index.tsx.md) — หน้า Dashboard (สรุปตัวเลขและกราฟ) — ยังเป็นโครงว่าง
+
+## `frontend/src/pages/electrical-system/`
+
+- [`index.tsx`](frontend/src/pages/electrical-system/index.tsx.md) — หน้า Electrical System — เรียก CategoryPage พร้อมบอกว่าเป็นหมวด electrical
+
+## `frontend/src/pages/equipment/`
+
+- [`EquipmentDetail.tsx`](frontend/src/pages/equipment/EquipmentDetail.tsx.md) — หน้ารายละเอียดอุปกรณ์ (ข้อมูล เอกสาร แผนตรวจ ประวัติตรวจ ประวัติซ่อม) — ยังเป็นโครงว่าง
+- [`EquipmentForm.tsx`](frontend/src/pages/equipment/EquipmentForm.tsx.md) — ฟอร์มเพิ่ม/แก้อุปกรณ์ — ยังเป็นโครงว่าง
+- [`index.tsx`](frontend/src/pages/equipment/index.tsx.md) — หน้าทะเบียนอุปกรณ์ทั้งหมด — ยังเป็นโครงว่าง (ฟังก์ชัน Import จาก Excel จะไม่ทำ เพราะตกลงว่าไม่ต้องนำเข้าข้อมูล)
+
+## `frontend/src/pages/home/`
+
+- [`index.tsx`](frontend/src/pages/home/index.tsx.md) — หน้าแรก (Home): รูปอาคาร, ปุ่ม "ปฏิทินรวม" (ปฏิทินทุกอุปกรณ์), และตารางงานตรวจที่กำลังจะถึง 6 รายการ
+- [`UpcomingList.tsx`](frontend/src/pages/home/UpcomingList.tsx.md) — ตารางงานที่กำลังจะถึงในหน้า Home: วันที่ | อุปกรณ์ | หมวด | สถานะ — สร้างจากตารางมาตรฐาน ListTable
+
+## `frontend/src/pages/inspection-templates/`
+
+- [`index.tsx`](frontend/src/pages/inspection-templates/index.tsx.md) — หน้าแม่แบบ Checklist — ยังเป็นโครงว่าง
+- [`TemplateEditor.tsx`](frontend/src/pages/inspection-templates/TemplateEditor.tsx.md) — หน้าแก้หัวข้อใน Checklist — ยังเป็นโครงว่าง (คำตอบทุกหัวข้อจะเป็น ผ่าน/ไม่ผ่าน ตามที่ตกลง)
+
+## `frontend/src/pages/inspections/`
+
+- [`index.tsx`](frontend/src/pages/inspections/index.tsx.md) — หน้ารอบตรวจทั้งหมด / งานที่ได้รับมอบหมาย — ยังเป็นโครงว่าง
+- [`InspectionRun.tsx`](frontend/src/pages/inspections/InspectionRun.tsx.md) — หน้าบันทึกผลตรวจ — ยังเป็นโครงว่าง
+
+## `frontend/src/pages/login/`
+
+- [`index.tsx`](frontend/src/pages/login/index.tsx.md) — หน้าเข้าสู่ระบบ: กรอก Username / Password แล้วกด Login → ส่งให้ระบบล็อกอิน (useAuth) ตรวจ
+
+## `frontend/src/pages/maintenance-plans/`
+
+- [`index.tsx`](frontend/src/pages/maintenance-plans/index.tsx.md) — หน้าแผนบำรุงรักษา — ยังเป็นโครงว่าง
+- [`PlanForm.tsx`](frontend/src/pages/maintenance-plans/PlanForm.tsx.md) — ฟอร์มแผนบำรุงรักษา (อุปกรณ์ แม่แบบ รอบตรวจ ผู้รับผิดชอบ) — ยังเป็นโครงว่าง
+
+## `frontend/src/pages/manage/`
+
+- [`AccountForm.tsx`](frontend/src/pages/manage/AccountForm.tsx.md) — ฟอร์มเพิ่มบัญชีใหม่ (แผงด้านขวา): ชื่อ นามสกุล รหัสพนักงาน ตำแหน่ง บริษัท Username Password
+- [`ManageAccountsPage.tsx`](frontend/src/pages/manage/ManageAccountsPage.tsx.md) — หน้าจัดการบัญชี (ใช้ร่วมกันทั้ง 3 กลุ่ม: ช่าง / ผู้ใช้ทั่วไป / Admin) — ตารางรายชื่อ ปุ่ม Add และแผงจัดการด้านขวา
+- [`ManagePanel.tsx`](frontend/src/pages/manage/ManagePanel.tsx.md) — แผงจัดการบัญชี 1 คน (ด้านขวา): ดู/แก้ข้อมูลส่วนตัว, แก้ Username และบทบาท (เฉพาะกลุ่ม Admin),
+
+## `frontend/src/pages/manage-admin/`
+
+- [`index.tsx`](frontend/src/pages/manage-admin/index.tsx.md) — หน้าจัดการบัญชีกลุ่ม Admin (Super Admin + Admin) — เรียกหน้าจัดการบัญชีกลาง
+
+## `frontend/src/pages/manage-tech/`
+
+- [`index.tsx`](frontend/src/pages/manage-tech/index.tsx.md) — หน้าจัดการบัญชีช่าง (Technician) — เรียกหน้าจัดการบัญชีกลาง
+
+## `frontend/src/pages/manage-user/`
+
+- [`index.tsx`](frontend/src/pages/manage-user/index.tsx.md) — หน้าจัดการบัญชีผู้ใช้ทั่วไป (Viewer) — เรียกหน้าจัดการบัญชีกลาง
+
+## `frontend/src/pages/my-account/`
+
+- [`AccountHead.tsx`](frontend/src/pages/my-account/AccountHead.tsx.md) — หัวของหน้า My Account และฟอร์มย่อย: ชื่อหน้า + คำอธิบาย + เส้นคั่น
+- [`ChangePasswordForm.tsx`](frontend/src/pages/my-account/ChangePasswordForm.tsx.md) — ฟอร์มเปลี่ยนรหัสผ่าน: รหัสเดิม, รหัสใหม่, ยืนยันรหัสใหม่ — ตรวจว่ากรอกครบ ตรงกัน และไม่ซ้ำรหัสเดิม
+- [`EditProfileForm.tsx`](frontend/src/pages/my-account/EditProfileForm.tsx.md) — ฟอร์มแก้ข้อมูลส่วนตัว (ชื่อ นามสกุล รหัสพนักงาน ตำแหน่ง) และเปลี่ยนรูปโปรไฟล์ (กดที่รูป)
+- [`index.tsx`](frontend/src/pages/my-account/index.tsx.md) — หน้า My Account: แสดงข้อมูลส่วนตัวและบทบาท ปุ่ม Edit profile และ Change password
+
+## `frontend/src/pages/my-request/`
+
+- [`AddRequestForm.tsx`](frontend/src/pages/my-request/AddRequestForm.tsx.md) — ฟอร์มแจ้ง Request ใหม่ (แผงด้านขวา): วันที่, หมวด, ชื่ออุปกรณ์, บริการ, ตำแหน่ง, รายละเอียด
+- [`index.tsx`](frontend/src/pages/my-request/index.tsx.md) — หน้า My Request: ตารางงานที่ผู้ใช้คนนี้แจ้งเอง, ปุ่ม Add เปิดฟอร์มแจ้งงานใหม่, กดแถวเปิดแผงรายละเอียด
+
+## `frontend/src/pages/notifications/`
+
+- [`index.tsx`](frontend/src/pages/notifications/index.tsx.md) — หน้ารวมแจ้งเตือนทั้งหมด — ยังเป็นโครงว่าง (ตอนนี้ดูแจ้งเตือนผ่านกระดิ่งด้านบน)
+
+## `frontend/src/pages/reports/`
+
+- [`index.tsx`](frontend/src/pages/reports/index.tsx.md) — หน้ารายงานและ Export เป็นไฟล์ — ยังเป็นโครงว่าง
+
+## `frontend/src/pages/settings/`
+
+- [`index.tsx`](frontend/src/pages/settings/index.tsx.md) — หน้าค่าตั้งระบบ — ยังเป็นโครงว่าง
+- [`RolesPermissions.tsx`](frontend/src/pages/settings/RolesPermissions.tsx.md) — หน้ากำหนดบทบาทและสิทธิ์ — ยังเป็นโครงว่าง
+
+## `frontend/src/pages/ups/`
+
+- [`index.tsx`](frontend/src/pages/ups/index.tsx.md) — หน้า UPS — แค่เรียกหน้ารายการหมวด (CategoryPage) พร้อมบอกว่าเป็นหมวด ups
+
+## `frontend/src/pages/work-orders/`
+
+- [`index.tsx`](frontend/src/pages/work-orders/index.tsx.md) — หน้ารายการงานซ่อม (Work Order) — ยังเป็นโครงว่าง
+- [`WorkOrderDetail.tsx`](frontend/src/pages/work-orders/WorkOrderDetail.tsx.md) — หน้ารายละเอียดงานซ่อม — ยังเป็นโครงว่าง
+
 ## `frontend/src/schemas/`
 
 - [`building.schema.ts`](frontend/src/schemas/building.schema.ts.md) — ไฟล์ว่างที่เตรียมไว้เขียนกฎตรวจฟอร์มอาคาร — ไม่ได้ใช้แล้ว เพราะระบบไม่มีข้อมูลอาคาร ลบได้
