@@ -2,6 +2,131 @@
 
 > สร้างโดย `node scripts/walkthrough.mjs` จากโน้ตใน `docs/code-guide/walkthrough-notes/` — อ่านภาพรวมก่อนที่ [../README.md](../README.md)
 
+## `backend/`
+
+- [`.env.example`](backend/.env.example.md) — ตัวอย่างค่าตั้งของ backend — คัดลอกเป็น .env แล้วใส่ค่าจริง (ไฟล์ .env ห้าม commit เพราะมีรหัสผ่าน)
+- [`prisma.config.ts`](backend/prisma.config.ts.md) — ค่าตั้งของ Prisma (เครื่องมือคุยกับฐานข้อมูล): schema อยู่ไหน ไฟล์ migration อยู่ไหน ใช้คำสั่งอะไรใส่ข้อมูลตั้งต้น และต่
+- [`vitest.config.e2e.ts`](backend/vitest.config.e2e.ts.md) — ค่าตั้งของ Vitest สำหรับเทสต์ครบวงจร (e2e)
+- [`vitest.config.ts`](backend/vitest.config.ts.md) — ค่าตั้งของ Vitest (เครื่องมือรันเทสต์) สำหรับเทสต์ทีละส่วน
+
+## `backend/prisma/`
+
+- [`seed.ts`](backend/prisma/seed.ts.md) — สคริปต์ใส่ข้อมูลตั้งต้นลงฐานข้อมูล (บทบาท สิทธิ์ ข้อมูลอ้างอิง ข้อมูลตัวอย่าง) — ยังไม่ได้ทำ (รันด้วย npm run prisma:see
+
+## `backend/src/`
+
+- [`app.controller.spec.ts`](backend/src/app.controller.spec.ts.md) — เทสต์อัตโนมัติของ AppController (จากแม่แบบ) — ตรวจว่าหน้าแรกตอบ "Hello World!" (รันด้วย npm test)
+- [`app.controller.ts`](backend/src/app.controller.ts.md) — ตัวรับคำขอที่หน้าแรกของ API (GET /api/v1) — มาจากแม่แบบตอนสร้างโปรเจกต์ ตอบ "Hello World!" ใช้ทดสอบว่าเซิร์ฟเวอร์เปิดอยู
+- [`app.module.ts`](backend/src/app.module.ts.md) — ทะเบียนกลางของ backend — ลงชื่อทุกโมดูลให้ NestJS รู้จัก ถ้าโมดูลไม่อยู่ในรายการนี้ API ของโมดูลนั้นจะเรียกไม่ได้
+- [`app.service.ts`](backend/src/app.service.ts.md) — service ของหน้าแรก API — คืนข้อความ "Hello World!" (จากแม่แบบ)
+- [`main.ts`](backend/src/main.ts.md) — จุดเริ่มต้นของ API — สั่ง npm run dev:api แล้วไฟล์นี้ทำงานก่อน: สร้างแอป NestJS แล้วเปิดรอคำขอที่พอร์ต 3000
+- [`worker.ts`](backend/src/worker.ts.md) — จุดเริ่มต้นของ Worker (โปรแกรมทำงานเบื้องหลัง แยกจาก API) — สั่ง npm run dev:worker
+
+## `backend/src/common/constants/`
+
+- [`permissions.ts`](backend/src/common/constants/permissions.ts.md) — รายชื่อสิทธิ์ทั้งหมดในระบบ — ยังว่าง (รอกำหนดตารางสิทธิ์จริงกับองค์กร)
+- [`queues.ts`](backend/src/common/constants/queues.ts.md) — ชื่อคิวงานเบื้องหลัง (BullMQ บน Redis) — API ส่งงานเข้าคิว Worker หยิบไปทำ
+
+## `backend/src/common/decorators/`
+
+- [`audit.decorator.ts`](backend/src/common/decorators/audit.decorator.ts.md) — ป้าย @Audit(การกระทำ, ชนิดข้อมูล) ติดเหนือ endpoint ที่ต้องบันทึกลง audit log (ใครทำอะไรเมื่อไร)
+- [`current-user.decorator.ts`](backend/src/common/decorators/current-user.decorator.ts.md) — ป้าย @CurrentUser() ใส่ในพารามิเตอร์ของ controller เพื่อหยิบ "ผู้ใช้ที่ส่งคำขอนี้" — ยังไม่ได้ทำ
+- [`permissions.decorator.ts`](backend/src/common/decorators/permissions.decorator.ts.md) — ป้าย @RequirePermissions(...) บอกว่า endpoint ต้องมีสิทธิ์อะไร — permissions.guard จะอ่านป้ายนี้
+- [`public.decorator.ts`](backend/src/common/decorators/public.decorator.ts.md) — ป้าย @Public() ติดเหนือ endpoint ที่ไม่ต้องล็อกอิน (เช่น หน้า login, ตรวจสุขภาพระบบ)
+- [`roles.decorator.ts`](backend/src/common/decorators/roles.decorator.ts.md) — ป้าย @Roles(...) ติดเหนือ endpoint เพื่อบอกว่าบทบาทไหนเข้าได้ — roles.guard จะอ่านป้ายนี้
+
+## `backend/src/common/dto/`
+
+- [`error-response.dto.ts`](backend/src/common/dto/error-response.dto.ts.md) — รูปแบบข้อผิดพลาดกลางที่ backend ตอบหน้าเว็บ (ตรงกับ types/api.ts ฝั่งหน้าเว็บ)
+- [`pagination.dto.ts`](backend/src/common/dto/pagination.dto.ts.md) — แบบฟอร์มการขอรายการแบบแบ่งหน้า และรูปแบบคำตอบ (ตรงกับ types/api.ts ฝั่งหน้าเว็บ)
+
+## `backend/src/common/enums/`
+
+- [`approval.enum.ts`](backend/src/common/enums/approval.enum.ts.md) — สถานะการอนุมัติ และชนิดคำขอเปลี่ยนกำหนด
+- [`device-category.enum.ts`](backend/src/common/enums/device-category.enum.ts.md) — หมวดอุปกรณ์ และชนิดแบบฟอร์มตรวจ (ตรงกับหน้าเว็บ)
+- [`equipment-status.enum.ts`](backend/src/common/enums/equipment-status.enum.ts.md) — สถานะอุปกรณ์
+- [`occurrence-status.enum.ts`](backend/src/common/enums/occurrence-status.enum.ts.md) — สถานะของรอบตรวจ (ค่าภาษาอังกฤษที่เก็บในฐานข้อมูล หน้าเว็บแสดงเป็นภาษาไทย)
+- [`record-status.enum.ts`](backend/src/common/enums/record-status.enum.ts.md) — สถานะของ Request ตาม mockup (ค่ายังเป็นภาษาอังกฤษแบบเดิม — หน้าเว็บใช้ภาษาไทยแล้ว ต้องจับคู่ตอนต่อ backend จริง)
+- [`recurrence.enum.ts`](backend/src/common/enums/recurrence.enum.ts.md) — ชนิดรอบตรวจ — ผู้สร้างเลือกเองต่อแผน และรอบถัดไปนับจากวันที่กำหนดไว้เสมอ
+- [`role.enum.ts`](backend/src/common/enums/role.enum.ts.md) — รายชื่อบทบาทผู้ใช้ 4 แบบ (ตรงกับหน้าเว็บ)
+- [`work-order-status.enum.ts`](backend/src/common/enums/work-order-status.enum.ts.md) — สถานะและความเร่งด่วนของงานซ่อม
+
+## `backend/src/common/filters/`
+
+- [`http-exception.filter.ts`](backend/src/common/filters/http-exception.filter.ts.md) — ด่านจับข้อผิดพลาดกลาง — แปลง error ทุกชนิดเป็นรูปแบบเดียวกันก่อนตอบหน้าเว็บ และไม่เปิดเผยรายละเอียดภายใน — ยังไม่ได้ทำ (
+- [`prisma-exception.filter.ts`](backend/src/common/filters/prisma-exception.filter.ts.md) — ด่านจับข้อผิดพลาดจากฐานข้อมูล (เช่น ข้อมูลซ้ำ / อ้างอิงไม่เจอ) แปลงเป็นข้อความ HTTP ที่เหมาะสม — ยังไม่ได้ทำ
+
+## `backend/src/common/guards/`
+
+- [`auth.guard.ts`](backend/src/common/guards/auth.guard.ts.md) — ยามตรวจการล็อกอิน: token ถูกต้องไหม บัญชียังใช้งานได้ไหม — ยังไม่ได้ทำ (ตอนนี้ปล่อยผ่านทุกคำขอ)
+- [`data-scope.guard.ts`](backend/src/common/guards/data-scope.guard.ts.md) — ยามตรวจขอบเขตข้อมูล: กันไม่ให้ดู/แก้ข้อมูลที่ไม่ใช่ของตัวเองด้วยการเดารหัส (IDOR) — ยังไม่ได้ทำ (ปล่อยผ่าน)
+- [`permissions.guard.ts`](backend/src/common/guards/permissions.guard.ts.md) — ยามตรวจสิทธิ์ตามป้าย @RequirePermissions() — ยังไม่ได้ทำ (ปล่อยผ่านทุกคำขอ)
+- [`roles.guard.ts`](backend/src/common/guards/roles.guard.ts.md) — ยามตรวจบทบาทตามป้าย @Roles() — ยังไม่ได้ทำ (ปล่อยผ่านทุกคำขอ)
+
+## `backend/src/common/interceptors/`
+
+- [`audit-log.interceptor.ts`](backend/src/common/interceptors/audit-log.interceptor.ts.md) — ด่านดักผ่านที่จะบันทึก audit log อัตโนมัติเมื่อมีการเปลี่ยนข้อมูล — ยังไม่ได้ทำ (ปล่อยผ่าน)
+- [`logging.interceptor.ts`](backend/src/common/interceptors/logging.interceptor.ts.md) — ด่านดักผ่านที่จะเขียน log คำขอ/คำตอบ และเวลาที่ใช้ — ยังไม่ได้ทำ (ปล่อยผ่าน)
+- [`request-id.interceptor.ts`](backend/src/common/interceptors/request-id.interceptor.ts.md) — ด่านดักผ่านที่จะติดเลขประจำคำขอ (ใช้ตามรอยปัญหาใน log) — ยังไม่ได้ทำ (ปล่อยผ่าน)
+- [`transform-response.interceptor.ts`](backend/src/common/interceptors/transform-response.interceptor.ts.md) — ด่านดักผ่านที่จะห่อคำตอบทุกครั้งให้อยู่ในรูปแบบเดียวกัน { data, meta } — ยังไม่ได้ทำ (ปล่อยผ่าน)
+
+## `backend/src/common/permissions/`
+
+- [`permissions.ts`](backend/src/common/permissions/permissions.ts.md) — ตารางสิทธิ์ตามบทบาทฝั่ง backend (คู่กับ hooks/usePermission.ts ฝั่งหน้าเว็บ) — ฝั่งนี้คือตัวตัดสินจริง ยังไม่ได้ทำ
+
+## `backend/src/common/pipes/`
+
+- [`file-validation.pipe.ts`](backend/src/common/pipes/file-validation.pipe.ts.md) — ด่านตรวจไฟล์อัปโหลด: ขนาด นามสกุล ชนิด และลายเซ็นไฟล์ — ยังไม่ได้ทำ (ปล่อยผ่าน)
+- [`pagination.pipe.ts`](backend/src/common/pipes/pagination.pipe.ts.md) — ด่านแปลงค่าแบ่งหน้า (หน้าที่ / จำนวนต่อหน้า / การเรียง) ให้เป็นค่ามาตรฐาน — ยังไม่ได้ทำ (ปล่อยผ่าน)
+- [`parse-date-range.pipe.ts`](backend/src/common/pipes/parse-date-range.pipe.ts.md) — ด่านแปลงช่วงวันที่ (from / to) เป็นเวลาสากล UTC — ยังไม่ได้ทำ (ปล่อยผ่าน)
+
+## `backend/src/common/utils/`
+
+- [`date.util.ts`](backend/src/common/utils/date.util.ts.md) — ตัวช่วยเรื่องวันที่ฝั่ง backend (คู่กับ utils/date.ts ฝั่งหน้าเว็บ) — ยังไม่ได้ทำ
+- [`password.util.ts`](backend/src/common/utils/password.util.ts.md) — ตัวช่วยเรื่องรหัสผ่าน (ทำงานได้แล้ว): แปลงรหัสผ่านเป็น hash ด้วย bcrypt ก่อนเก็บ และตรวจรหัสตอนล็อกอิน
+
+## `backend/src/common/validators/`
+
+- [`file-type.validator.ts`](backend/src/common/validators/file-type.validator.ts.md) — ตัวตรวจชนิดไฟล์ที่อนุญาต — ยังไม่ได้ทำ
+- [`status-transition.validator.ts`](backend/src/common/validators/status-transition.validator.ts.md) — ตัวตรวจการเปลี่ยนสถานะให้ถูกลำดับ (เช่น ห้ามปิดงานโดยไม่ผ่านการอนุมัติ) — ยังไม่ได้ทำ
+
+## `backend/src/config/`
+
+- [`app.config.ts`](backend/src/config/app.config.ts.md) — อ่านค่าตั้งทั่วไปของ API จาก .env มาเก็บในตัวแปร appConfig (ถ้าไม่ได้ตั้ง ใช้ค่าเริ่มต้นหลัง ??)
+- [`index.ts`](backend/src/config/index.ts.md) — รวมค่าตั้งทุกหมวดไว้ที่เดียว ให้ไฟล์อื่น import จากที่นี่ได้
+- [`redis.config.ts`](backend/src/config/redis.config.ts.md) — ค่าตั้งการเชื่อม Redis (ที่พักคิวงานของ Worker)
+- [`storage.config.ts`](backend/src/config/storage.config.ts.md) — ค่าตั้งที่เก็บไฟล์แนบ — เลือกแบบ nfs (โฟลเดอร์บนเครื่อง/NAS) หรือ s3 (ที่เก็บแบบ S3 เช่น Cloudflare R2 ที่ยังรออนุมัติ)
+
+## `backend/src/database/`
+
+- [`database.module.ts`](backend/src/database/database.module.ts.md) — โมดูลฐานข้อมูล — ทำให้ทุกโมดูลหยิบ PrismaService (ตัวเชื่อมฐานข้อมูล) ไปใช้ได้
+- [`prisma.service.ts`](backend/src/database/prisma.service.ts.md) — ตัวเชื่อมฐานข้อมูล PostgreSQL กลาง — ทุก repository จะอ่าน/เขียนฐานข้อมูลผ่านตัวนี้ ยังไม่ได้ทำ (ต้องสร้าง schema ก่อน)
+
+## `backend/src/integrations/file-storage/`
+
+- [`file-storage.interface.ts`](backend/src/integrations/file-storage/file-storage.interface.ts.md) — ข้อตกลงกลางของที่เก็บไฟล์ — ทุกแบบ (NFS / S3 / R2) ต้องมีคำสั่งเหมือนกัน ส่วนอื่นของระบบจึงไม่ต้องรู้ว่าไฟล์ไปอยู่ที่ไหน
+- [`file-storage.module.ts`](backend/src/integrations/file-storage/file-storage.module.ts.md) — โมดูลที่เก็บไฟล์ — ตอนนี้สร้างทั้งแบบ NFS และ S3 ไว้ ยังไม่ได้เลือกตามค่าตั้ง (TODO)
+- [`nfs-storage.service.ts`](backend/src/integrations/file-storage/nfs-storage.service.ts.md) — ที่เก็บไฟล์แบบโฟลเดอร์ (บนเครื่องหรือ NAS) — ยังไม่ได้ทำ
+- [`s3-storage.service.ts`](backend/src/integrations/file-storage/s3-storage.service.ts.md) — ที่เก็บไฟล์แบบ S3 (ใช้กับ Cloudflare R2 ได้ — ยังรออนุมัติ) — ยังไม่ได้ทำ
+- [`storage-key.util.ts`](backend/src/integrations/file-storage/storage-key.util.ts.md) — ตัวช่วยสร้างชื่อเก็บไฟล์และลายนิ้วมือไฟล์ — ยังไม่ได้ทำ
+
+## `backend/src/worker/`
+
+- [`outbox-dispatcher.service.ts`](backend/src/worker/outbox-dispatcher.service.ts.md) — ตัวส่งงานจากกล่อง Outbox — เวลาระบบบันทึกข้อมูลที่ต้องมีงานตามมา (เช่น แจ้งเตือน) จะเขียน "ใบงาน" ลงตาราง outbox ในการบั
+- [`scheduler.service.ts`](backend/src/worker/scheduler.service.ts.md) — นาฬิกาปลุกของ Worker — ตั้งเวลางานประจำ (ใช้เวลาของเซิร์ฟเวอร์ ไม่ใช่เวลาบนเครื่องผู้ใช้) — ยังไม่ได้ทำ
+- [`worker.module.ts`](backend/src/worker/worker.module.ts.md) — ทะเบียนของ Worker — บอกว่า Worker มีงานเบื้องหลังอะไรบ้าง และใช้โมดูลไหนร่วมกับ API
+
+## `backend/src/worker/processors/`
+
+- [`file-processing.processor.ts`](backend/src/worker/processors/file-processing.processor.ts.md) — งานเบื้องหลัง: จัดการไฟล์ที่อัปโหลด — ยังไม่ได้ทำ
+- [`inspection-scheduler.processor.ts`](backend/src/worker/processors/inspection-scheduler.processor.ts.md) — งานเบื้องหลัง: สร้างรอบตรวจล่วงหน้าตามแผนบำรุงรักษา (ทำซ้ำได้โดยไม่สร้างซ้อน — idempotent) — ยังไม่ได้ทำ
+- [`notification.processor.ts`](backend/src/worker/processors/notification.processor.ts.md) — งานเบื้องหลัง: สร้างแจ้งเตือนในกระดิ่ง (ก่อน/ถึง/เลยกำหนด และผลตรวจไม่ผ่าน) — ยังไม่ได้ทำ
+- [`report.processor.ts`](backend/src/worker/processors/report.processor.ts.md) — งานเบื้องหลัง: สร้างไฟล์รายงาน (งานที่ใช้เวลานาน จึงทำเบื้องหลัง) — ยังไม่ได้ทำ
+
+## `backend/test/`
+
+- [`app.e2e-spec.ts`](backend/test/app.e2e-spec.ts.md) — เทสต์ครบวงจร (e2e) ตัวอย่าง: เปิดแอปทั้งตัวจริง แล้วยิงคำขอ GET / ดูว่าได้ "Hello World!" (รันด้วย npm run test:e2e)
+
 ## `frontend/`
 
 - [`.env.example`](frontend/.env.example.md) — ตัวอย่างไฟล์ค่าตั้งของหน้าเว็บ — คัดลอกเป็นไฟล์ .env แล้วแก้ค่าได้ (ไฟล์ .env จริงห้าม commit)
