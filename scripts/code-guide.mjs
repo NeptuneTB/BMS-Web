@@ -30,7 +30,7 @@ const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
   .split('\n')
   .filter(Boolean)
   .filter((f) => existsSync(join(ROOT, f)))
-  .filter((f) => !f.startsWith('docs/') && !f.includes('/mocks/assets/'))
+  .filter((f) => !f.startsWith('docs/') && !f.startsWith('scripts/') && !f.includes('/mocks/assets/'))
   .filter((f) => commentStyle(f))
 
 /** รูปแบบคอมเมนต์ตามชนิดไฟล์ (null = ใส่คอมเมนต์ไม่ได้ เช่น JSON) */

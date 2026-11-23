@@ -7,6 +7,7 @@
 - `backend/AGENTS.md` — ข้อควรรู้ของ NestJS เวอร์ชันที่ใช้
 - `docs/architecture/building-maintenance-system-architecture.md` — สถาปัตยกรรมฉบับเต็ม (อ่านก่อนออกแบบอะไรใหม่)
 - `docs/code-guide/` — คู่มืออ่านโค้ดสำหรับคนไม่เขียนโค้ด; ทุกไฟล์มีคอมเมนต์ "คู่มือไฟล์" หัวไฟล์ที่สร้างโดย `node scripts/code-guide.mjs` — เพิ่ม/ลบ/ย้ายไฟล์แล้วต้องรันใหม่ และเพิ่มคำอธิบายไฟล์ใหม่ใน `docs/code-guide/descriptions.json` (ห้ามแก้หัวไฟล์ด้วยมือ)
+- `docs/code-guide/walkthrough/` — คำอธิบายโค้ดทีละบรรทัดทุกไฟล์ สร้างจากโน้ตใน `docs/code-guide/walkthrough-notes/` ด้วย `node scripts/walkthrough.mjs`; แก้โค้ดแล้วรัน `--check` ดูไฟล์ที่คำอธิบายล้าสมัย อัปเดตโน้ตแล้วรัน `--rehash <ไฟล์>`
 
 ## โครงสร้าง
 

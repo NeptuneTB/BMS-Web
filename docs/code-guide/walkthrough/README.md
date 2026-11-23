@@ -11,6 +11,7 @@
 
 ## `backend/prisma/`
 
+- [`schema.prisma`](backend/prisma/schema.prisma.md) — พิมพ์เขียวของฐานข้อมูล — เมื่อเขียนเสร็จ Prisma จะใช้ไฟล์นี้สร้างตารางใน PostgreSQL ให้อัตโนมัติ
 - [`seed.ts`](backend/prisma/seed.ts.md) — สคริปต์ใส่ข้อมูลตั้งต้นลงฐานข้อมูล (บทบาท สิทธิ์ ข้อมูลอ้างอิง ข้อมูลตัวอย่าง) — ยังไม่ได้ทำ (รันด้วย npm run prisma:see
 
 ## `backend/src/`
@@ -722,3 +723,50 @@
 - [`labels.ts`](frontend/src/utils/labels.ts.md) — ตัวช่วยสร้างข้อความแสดงผล: ชื่อหมวด, ชื่ออุปกรณ์, คำอธิบายบทบาท, ชื่อ-นามสกุล
 - [`timezone.ts`](frontend/src/utils/timezone.ts.md) — โครงตัวช่วยแปลงเวลา — ฐานข้อมูลจะเก็บเวลาเป็นเวลาสากล (UTC) แล้วแปลงเป็นเวลาไทยตอนแสดง ยังไม่ได้ทำและยังไม่มีใครเรียกใช้
 - [`zip.ts`](frontend/src/utils/zip.ts.md) — ตัวสร้างไฟล์ .zip ในเบราว์เซอร์ (ไม่ต้องพึ่งเครื่องมือภายนอก) ใช้กับปุ่ม "ดาวน์โหลดทั้งหมด" ของรูปและเอกสาร
+
+## `infrastructure/database/backup/`
+
+- [`backup.sh`](infrastructure/database/backup/backup.sh.md) — สคริปต์สำรองฐานข้อมูล — ยังไม่ได้ทำ (เป้าที่ตกลงแล้ว: RPO 24 ชม. = สำรองอย่างน้อยวันละครั้ง)
+- [`restore.sh`](infrastructure/database/backup/restore.sh.md) — สคริปต์กู้ฐานข้อมูลจากไฟล์สำรอง — ยังไม่ได้ทำ (เป้า RTO 4 ชม.)
+
+## `infrastructure/database/init/`
+
+- [`01-extensions.sql`](infrastructure/database/init/01-extensions.sql.md) — คำสั่ง SQL ที่ PostgreSQL รันครั้งแรกตอนสร้างฐานข้อมูล — ยังไม่ได้ทำ
+
+## `infrastructure/docker/`
+
+- [`.env.example`](infrastructure/docker/.env.example.md) — ตัวอย่างค่าตั้งของ Docker Compose — คัดลอกเป็น .env แล้วใส่รหัสผ่าน
+- [`api.Dockerfile`](infrastructure/docker/api.Dockerfile.md) — สูตรสร้างกล่อง (container) สำหรับรัน API บนเครื่องจริง — ยังไม่ได้ทำ
+- [`docker-compose.yml`](infrastructure/docker/docker-compose.yml.md) — สั่งเปิดโปรแกรมพื้นฐานที่ต้องใช้ตอนพัฒนาด้วยคำสั่งเดียว: ฐานข้อมูล PostgreSQL และ Redis (ทำงานในกล่อง container ของ Dock
+- [`web.Dockerfile`](infrastructure/docker/web.Dockerfile.md) — สูตรสร้างกล่อง (container) สำหรับเสิร์ฟหน้าเว็บบนเครื่องจริง — ยังไม่ได้ทำ
+- [`worker.Dockerfile`](infrastructure/docker/worker.Dockerfile.md) — สูตรสร้างกล่อง (container) สำหรับรัน Worker บนเครื่องจริง — ยังไม่ได้ทำ
+
+## `infrastructure/monitoring/alertmanager/`
+
+- [`alertmanager.yml`](infrastructure/monitoring/alertmanager/alertmanager.yml.md) — ค่าตั้ง Alertmanager — ส่งการแจ้งเตือนของระบบไปหาผู้ดูแลทางไหน (ยังไม่ได้เลือกช่องทาง)
+
+## `infrastructure/monitoring/grafana/provisioning/datasources/`
+
+- [`datasources.yml`](infrastructure/monitoring/grafana/provisioning/datasources/datasources.yml.md) — บอก Grafana (หน้าจอกราฟสำหรับผู้ดูแล) ว่าดึงข้อมูลจากไหน — ยังไม่ได้ตั้ง
+
+## `infrastructure/monitoring/loki/`
+
+- [`loki-config.yml`](infrastructure/monitoring/loki/loki-config.yml.md) — ค่าตั้ง Loki (เครื่องมือเก็บ log ของทุกโปรแกรมไว้ค้นหา) — ยังไม่ได้ทำ
+
+## `infrastructure/monitoring/prometheus/`
+
+- [`alerts.yml`](infrastructure/monitoring/prometheus/alerts.yml.md) — กฎแจ้งเตือนผู้ดูแลระบบเมื่อระบบผิดปกติ — ยังไม่ได้ทำ
+- [`prometheus.yml`](infrastructure/monitoring/prometheus/prometheus.yml.md) — ค่าตั้ง Prometheus (เครื่องมือเก็บตัวเลขสุขภาพระบบ เช่น ความเร็ว จำนวนข้อผิดพลาด) — ยังไม่ได้ตั้งแหล่งข้อมูล
+
+## `infrastructure/nginx/`
+
+- [`nginx.conf`](infrastructure/nginx/nginx.conf.md) — ค่าตั้ง Nginx (ตัวรับคำขอหน้าบ้านบนเครื่องจริง) — ยังไม่ได้ทำ
+
+## `infrastructure/nginx/conf.d/`
+
+- [`bms.conf`](infrastructure/nginx/conf.d/bms.conf.md) — เส้นทางของ BMS ใน Nginx — ยังไม่ได้ทำ
+
+## `infrastructure/scripts/`
+
+- [`dev-down.sh`](infrastructure/scripts/dev-down.sh.md) — สคริปต์ปิดฐานข้อมูลและ Redis ที่เปิดด้วย dev-up.sh (ข้อมูลยังอยู่ใน pgdata / redisdata)
+- [`dev-up.sh`](infrastructure/scripts/dev-up.sh.md) — สคริปต์เปิดฐานข้อมูลและ Redis สำหรับพัฒนา
