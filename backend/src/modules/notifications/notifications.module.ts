@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { NotificationsController } from './notifications.controller.js';
-import { NotificationsService } from './notifications.service.js';
-import { NotificationsRepository } from './notifications.repository.js';
-import { NotificationRulesService } from './notification-rules.service.js';
-import { NotificationDeliveryService } from './notification-delivery.service.js';
+import { NotificationsController } from './notifications.controller.ts';
+import { NotificationsService } from './notifications.service.ts';
+import { NotificationsRepository } from './notifications.repository.ts';
+import { NotificationRulesService } from './notification-rules.service.ts';
+import { NotificationDeliveryService } from './notification-delivery.service.ts';
 
 @Module({
   controllers: [NotificationsController],

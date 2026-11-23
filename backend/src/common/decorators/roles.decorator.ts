@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import type { Role } from '../enums/role.enum.js';
+import type { Role } from '../enums/role.enum.ts';
 
 export const ROLES_KEY = 'roles';
 /** กำหนดบทบาทที่เข้า endpoint ได้ เช่น @Roles(Role.Admin) */

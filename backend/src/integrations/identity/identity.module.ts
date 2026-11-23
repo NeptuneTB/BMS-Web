@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { KeycloakService } from './keycloak.service.js';
+import { KeycloakService } from './keycloak.service.ts';
 
 @Global()
 @Module({

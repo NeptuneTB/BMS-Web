@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { SettingsService } from './settings.service.js';
-import { CreateSettingsDto } from './dto/create-settings.dto.js';
-import { UpdateSettingsDto } from './dto/update-settings.dto.js';
-import { QuerySettingsDto } from './dto/query-settings.dto.js';
+import { SettingsService } from './settings.service.ts';
+import { CreateSettingsDto } from './dto/create-settings.dto.ts';
+import { UpdateSettingsDto } from './dto/update-settings.dto.ts';
+import { QuerySettingsDto } from './dto/query-settings.dto.ts';
 
 /** System Settings + Reference Data + Notification Rules — /settings */
 @Controller('settings')

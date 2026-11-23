@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { DevicesController } from './devices.controller.js';
-import { DevicesService } from './devices.service.js';
+import { DevicesController } from './devices.controller.ts';
+import { DevicesService } from './devices.service.ts';
 
 @Module({
   controllers: [DevicesController],

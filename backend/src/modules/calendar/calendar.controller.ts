@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { CalendarService } from './calendar.service.js';
+import { CalendarService } from './calendar.service.ts';
 
 /** ปฏิทิน */
 @Controller('calendar')

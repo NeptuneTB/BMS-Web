@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query } from '@nestjs/common';
-import { DashboardService } from './dashboard.service.js';
+import { DashboardService } from './dashboard.service.ts';
 
 /** ข้อมูล Dashboard — /dashboard */
 @Controller('dashboard')

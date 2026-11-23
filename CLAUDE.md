@@ -82,5 +82,5 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 ## ข้อตกลงในโค้ด
 
 - คอมเมนต์และข้อความบนหน้าจอเป็นภาษาไทย (ชื่อตัวแปร/คำศัพท์เทคนิคเป็นภาษาอังกฤษ)
-- Backend เป็น ESM: import แบบ relative ต้องลงท้าย `.js`, ไม่มี `__dirname` (ใช้ `import.meta.dirname`), mock ในเทสใช้ `vi.fn()`
+- Backend เป็น ESM: import แบบ relative ต้องลงท้าย `.ts` (tsconfig เปิด `rewriteRelativeImportExtensions` ให้ตอน build แปลงเป็น `.js`), ไม่มี `__dirname` (ใช้ `import.meta.dirname`), mock ในเทสใช้ `vi.fn()`
 - ห้าม commit ไฟล์ `.env` (มีแค่ `.env.example`)

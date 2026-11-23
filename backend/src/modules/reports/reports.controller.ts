@@ -1,6 +1,6 @@
 import { Controller, Get, Param, Post, Query } from '@nestjs/common';
-import { ReportsService } from './reports.service.js';
-import { PaginationDto } from '../../common/dto/pagination.dto.js';
+import { ReportsService } from './reports.service.ts';
+import { PaginationDto } from '../../common/dto/pagination.dto.ts';
 
 /** รายงาน + Export PDF/Excel (สร้างผ่าน worker) — /reports */
 @Controller('reports')

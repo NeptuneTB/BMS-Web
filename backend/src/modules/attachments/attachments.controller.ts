@@ -1,5 +1,5 @@
 import { Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-import { AttachmentsService } from './attachments.service.js';
+import { AttachmentsService } from './attachments.service.ts';
 
 /** ไฟล์แนบของรายการ */
 @Controller('records/:recordId/attachments')

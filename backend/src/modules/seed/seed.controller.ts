@@ -1,5 +1,5 @@
 import { Controller, Post } from '@nestjs/common';
-import { SeedService } from './seed.service.js';
+import { SeedService } from './seed.service.ts';
 
 /** Reset demo data */
 @Controller('seed')

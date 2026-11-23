@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { EquipmentCatalogController } from './equipment-catalog.controller.js';
-import { EquipmentCatalogService } from './equipment-catalog.service.js';
-import { EquipmentCatalogRepository } from './equipment-catalog.repository.js';
+import { EquipmentCatalogController } from './equipment-catalog.controller.ts';
+import { EquipmentCatalogService } from './equipment-catalog.service.ts';
+import { EquipmentCatalogRepository } from './equipment-catalog.repository.ts';
 
 @Module({
   controllers: [EquipmentCatalogController],

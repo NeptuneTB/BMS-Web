@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { HealthService } from './health.service.js';
+import { HealthService } from './health.service.ts';
 
 /** Health check (API / DB / Redis / Storage) — /health */
 @Controller('health')

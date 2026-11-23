@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
-import { NfsStorageService } from './nfs-storage.service.js';
-import { S3StorageService } from './s3-storage.service.js';
+import { NfsStorageService } from './nfs-storage.service.ts';
+import { S3StorageService } from './s3-storage.service.ts';
 
 /** TODO: provide FILE_STORAGE ตาม storageConfig.provider */
 @Global()

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { DataTransferController } from './data-transfer.controller.js';
-import { DataTransferService } from './data-transfer.service.js';
+import { DataTransferController } from './data-transfer.controller.ts';
+import { DataTransferService } from './data-transfer.service.ts';
 
 @Module({
   controllers: [DataTransferController],

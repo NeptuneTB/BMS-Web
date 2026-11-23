@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { WorkOrdersService } from './work-orders.service.js';
-import { CreateWorkOrdersDto } from './dto/create-work-orders.dto.js';
-import { UpdateWorkOrdersDto } from './dto/update-work-orders.dto.js';
-import { QueryWorkOrdersDto } from './dto/query-work-orders.dto.js';
+import { WorkOrdersService } from './work-orders.service.ts';
+import { CreateWorkOrdersDto } from './dto/create-work-orders.dto.ts';
+import { UpdateWorkOrdersDto } from './dto/update-work-orders.dto.ts';
+import { QueryWorkOrdersDto } from './dto/query-work-orders.dto.ts';
 
 /** แจ้งซ่อม / Work Order / มอบหมาย / ติดตามสถานะ — /work-orders */
 @Controller('work-orders')

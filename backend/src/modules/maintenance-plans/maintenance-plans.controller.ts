@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { MaintenancePlansService } from './maintenance-plans.service.js';
-import { CreateMaintenancePlansDto } from './dto/create-maintenance-plans.dto.js';
-import { UpdateMaintenancePlansDto } from './dto/update-maintenance-plans.dto.js';
-import { QueryMaintenancePlansDto } from './dto/query-maintenance-plans.dto.js';
+import { MaintenancePlansService } from './maintenance-plans.service.ts';
+import { CreateMaintenancePlansDto } from './dto/create-maintenance-plans.dto.ts';
+import { UpdateMaintenancePlansDto } from './dto/update-maintenance-plans.dto.ts';
+import { QueryMaintenancePlansDto } from './dto/query-maintenance-plans.dto.ts';
 
 /** แผนบำรุงรักษาเชิงป้องกัน (Plan แยกจาก Occurrence) — /maintenance-plans */
 @Controller('maintenance-plans')

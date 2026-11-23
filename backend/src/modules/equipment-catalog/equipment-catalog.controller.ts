@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { EquipmentCatalogService } from './equipment-catalog.service.js';
-import { CreateEquipmentCatalogDto } from './dto/create-equipment-catalog.dto.js';
-import { UpdateEquipmentCatalogDto } from './dto/update-equipment-catalog.dto.js';
-import { QueryEquipmentCatalogDto } from './dto/query-equipment-catalog.dto.js';
+import { EquipmentCatalogService } from './equipment-catalog.service.ts';
+import { CreateEquipmentCatalogDto } from './dto/create-equipment-catalog.dto.ts';
+import { UpdateEquipmentCatalogDto } from './dto/update-equipment-catalog.dto.ts';
+import { QueryEquipmentCatalogDto } from './dto/query-equipment-catalog.dto.ts';
 
 /** Category / Type / Manufacturer / Model ของอุปกรณ์ — /equipment-catalog */
 @Controller('equipment-catalog')

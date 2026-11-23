@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { InspectionTemplatesController } from './inspection-templates.controller.js';
-import { InspectionTemplatesService } from './inspection-templates.service.js';
-import { InspectionTemplatesRepository } from './inspection-templates.repository.js';
+import { InspectionTemplatesController } from './inspection-templates.controller.ts';
+import { InspectionTemplatesService } from './inspection-templates.service.ts';
+import { InspectionTemplatesRepository } from './inspection-templates.repository.ts';
 
 @Module({
   controllers: [InspectionTemplatesController],

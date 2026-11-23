@@ -1,5 +1,5 @@
-import type { RecordStatus } from '../../../common/enums/record-status.enum.js';
-import type { Attachment } from '../../attachments/entities/attachment.entity.js';
+import type { RecordStatus } from '../../../common/enums/record-status.enum.ts';
+import type { Attachment } from '../../attachments/entities/attachment.entity.ts';
 
 /** ผู้ลงนาม (Service Person / Customer) */
 export interface SignatureBlock {

@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
-import { AccountsService } from './accounts.service.js';
-import { UpdateAccountDto } from './dto/update-account.dto.js';
-import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { AccountsService } from './accounts.service.ts';
+import { UpdateAccountDto } from './dto/update-account.dto.ts';
+import { ChangePasswordDto } from './dto/change-password.dto.ts';
 
 /** My Account: Edit profile + Change password (ทุกบทบาท) */
 @Controller('profile')

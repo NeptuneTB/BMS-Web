@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { BuildingsService } from './buildings.service.js';
-import { CreateBuildingsDto } from './dto/create-buildings.dto.js';
-import { UpdateBuildingsDto } from './dto/update-buildings.dto.js';
-import { QueryBuildingsDto } from './dto/query-buildings.dto.js';
+import { BuildingsService } from './buildings.service.ts';
+import { CreateBuildingsDto } from './dto/create-buildings.dto.ts';
+import { UpdateBuildingsDto } from './dto/update-buildings.dto.ts';
+import { QueryBuildingsDto } from './dto/query-buildings.dto.ts';
 
 /** อาคาร / ชั้น / ห้อง — /buildings */
 @Controller('buildings')

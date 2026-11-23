@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { BuildingsController } from './buildings.controller.js';
-import { BuildingsService } from './buildings.service.js';
-import { BuildingsRepository } from './buildings.repository.js';
+import { BuildingsController } from './buildings.controller.ts';
+import { BuildingsService } from './buildings.service.ts';
+import { BuildingsRepository } from './buildings.repository.ts';
 
 @Module({
   controllers: [BuildingsController],

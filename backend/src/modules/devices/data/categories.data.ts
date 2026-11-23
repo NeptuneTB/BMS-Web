@@ -1,4 +1,4 @@
-import { DeviceCategory } from '../../../common/enums/device-category.enum.js';
+import { DeviceCategory } from '../../../common/enums/device-category.enum.ts';
 
 /** หมวดอุปกรณ์ในเมนูซ้าย */
 export const CATEGORIES = [

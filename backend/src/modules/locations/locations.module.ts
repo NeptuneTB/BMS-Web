@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { LocationsController } from './locations.controller.js';
-import { LocationsService } from './locations.service.js';
-import { LocationsRepository } from './locations.repository.js';
+import { LocationsController } from './locations.controller.ts';
+import { LocationsService } from './locations.service.ts';
+import { LocationsRepository } from './locations.repository.ts';
 
 @Module({
   controllers: [LocationsController],

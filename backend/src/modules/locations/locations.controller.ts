@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { LocationsService } from './locations.service.js';
-import { CreateLocationsDto } from './dto/create-locations.dto.js';
-import { UpdateLocationsDto } from './dto/update-locations.dto.js';
-import { QueryLocationsDto } from './dto/query-locations.dto.js';
+import { LocationsService } from './locations.service.ts';
+import { CreateLocationsDto } from './dto/create-locations.dto.ts';
+import { UpdateLocationsDto } from './dto/update-locations.dto.ts';
+import { QueryLocationsDto } from './dto/query-locations.dto.ts';
 
 /** พื้นที่ติดตั้งอุปกรณ์ (ห้อง / โซน) — /locations */
 @Controller('locations')

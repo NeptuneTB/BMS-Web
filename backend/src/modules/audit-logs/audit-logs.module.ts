@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AuditLogsController } from './audit-logs.controller.js';
-import { AuditLogsService } from './audit-logs.service.js';
-import { AuditLogsRepository } from './audit-logs.repository.js';
+import { AuditLogsController } from './audit-logs.controller.ts';
+import { AuditLogsService } from './audit-logs.service.ts';
+import { AuditLogsRepository } from './audit-logs.repository.ts';
 
 @Module({
   controllers: [AuditLogsController],

@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { AccountsService } from './accounts.service.js';
-import { CreateAccountDto } from './dto/create-account.dto.js';
-import { UpdateAccountDto } from './dto/update-account.dto.js';
-import { ResetPasswordDto } from './dto/change-password.dto.js';
+import { AccountsService } from './accounts.service.ts';
+import { CreateAccountDto } from './dto/create-account.dto.ts';
+import { UpdateAccountDto } from './dto/update-account.dto.ts';
+import { ResetPasswordDto } from './dto/change-password.dto.ts';
 
 /** จัดการบัญชีช่าง / ผู้ใช้ทั่วไป / Admin (เฉพาะ Admin) */
 @Controller('accounts')

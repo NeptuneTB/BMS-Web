@@ -1,4 +1,4 @@
-import type { Role } from '../../../common/enums/role.enum.js';
+import type { Role } from '../../../common/enums/role.enum.ts';
 
 /** เพิ่มบัญชีใหม่ */
 export class CreateAccountDto {

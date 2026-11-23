@@ -1,4 +1,4 @@
-import type { Device } from '../entities/device.entity.js';
+import type { Device } from '../entities/device.entity.ts';
 
 /** รายการอุปกรณ์ทั้งหมด: UPS (2) / Battery (4) / Chiller (7) / Electrical (4) — ใส่ข้อมูลจาก DEVICES ใน mockup */
 export const DEVICES: Device[] = [

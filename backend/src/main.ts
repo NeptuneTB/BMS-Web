@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.js';
-import { appConfig } from './config/app.config.js';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
+import { AppModule, ObserveInstrument } from './app.module.ts';
+import { appConfig } from './config/app.config.ts';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter.ts';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {

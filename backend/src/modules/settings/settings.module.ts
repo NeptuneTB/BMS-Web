@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { SettingsController } from './settings.controller.js';
-import { SettingsService } from './settings.service.js';
-import { SettingsRepository } from './settings.repository.js';
+import { SettingsController } from './settings.controller.ts';
+import { SettingsService } from './settings.service.ts';
+import { SettingsRepository } from './settings.repository.ts';
 
 @Module({
   controllers: [SettingsController],

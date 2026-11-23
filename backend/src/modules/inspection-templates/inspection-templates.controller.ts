@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { InspectionTemplatesService } from './inspection-templates.service.js';
-import { CreateInspectionTemplatesDto } from './dto/create-inspection-templates.dto.js';
-import { UpdateInspectionTemplatesDto } from './dto/update-inspection-templates.dto.js';
-import { QueryInspectionTemplatesDto } from './dto/query-inspection-templates.dto.js';
+import { InspectionTemplatesService } from './inspection-templates.service.ts';
+import { CreateInspectionTemplatesDto } from './dto/create-inspection-templates.dto.ts';
+import { UpdateInspectionTemplatesDto } from './dto/update-inspection-templates.dto.ts';
+import { QueryInspectionTemplatesDto } from './dto/query-inspection-templates.dto.ts';
 
 /** แม่แบบ Checklist การตรวจ — /inspection-templates */
 @Controller('inspection-templates')

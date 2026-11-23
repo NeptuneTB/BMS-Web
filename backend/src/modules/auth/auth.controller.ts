@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
-import { AuthService } from './auth.service.js';
-import { LoginDto } from './dto/login.dto.js';
+import { AuthService } from './auth.service.ts';
+import { LoginDto } from './dto/login.dto.ts';
 
 /** POST /auth/login, /auth/logout, GET /auth/me */
 @Controller('auth')

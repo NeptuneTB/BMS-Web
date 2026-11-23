@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { RolesPermissionsController } from './roles-permissions.controller.js';
-import { RolesPermissionsService } from './roles-permissions.service.js';
-import { RolesPermissionsRepository } from './roles-permissions.repository.js';
+import { RolesPermissionsController } from './roles-permissions.controller.ts';
+import { RolesPermissionsService } from './roles-permissions.service.ts';
+import { RolesPermissionsRepository } from './roles-permissions.repository.ts';
 
 @Module({
   controllers: [RolesPermissionsController],

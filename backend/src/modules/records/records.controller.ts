@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { RecordsService } from './records.service.js';
-import { CreateRecordDto } from './dto/create-record.dto.js';
-import { UpdateRecordDto, DuplicateRecordDto } from './dto/update-record.dto.js';
-import { RecordFilterDto } from './dto/record-filter.dto.js';
+import { RecordsService } from './records.service.ts';
+import { CreateRecordDto } from './dto/create-record.dto.ts';
+import { UpdateRecordDto, DuplicateRecordDto } from './dto/update-record.dto.ts';
+import { RecordFilterDto } from './dto/record-filter.dto.ts';
 
 /** All Requests ของแต่ละอุปกรณ์ + แผงรายละเอียด */
 @Controller('records')

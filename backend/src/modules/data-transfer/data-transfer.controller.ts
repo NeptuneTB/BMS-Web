@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Post } from '@nestjs/common';
-import { DataTransferService } from './data-transfer.service.js';
+import { DataTransferService } from './data-transfer.service.ts';
 
 /** Import / Export ข้อมูลหลัก (Excel / CSV) — /data-transfer */
 @Controller('data-transfer')

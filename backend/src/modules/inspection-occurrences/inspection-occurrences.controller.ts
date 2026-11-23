@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
-import { InspectionOccurrencesService } from './inspection-occurrences.service.js';
-import { CreateInspectionOccurrencesDto } from './dto/create-inspection-occurrences.dto.js';
-import { UpdateInspectionOccurrencesDto } from './dto/update-inspection-occurrences.dto.js';
-import { QueryInspectionOccurrencesDto } from './dto/query-inspection-occurrences.dto.js';
+import { InspectionOccurrencesService } from './inspection-occurrences.service.ts';
+import { CreateInspectionOccurrencesDto } from './dto/create-inspection-occurrences.dto.ts';
+import { UpdateInspectionOccurrencesDto } from './dto/update-inspection-occurrences.dto.ts';
+import { QueryInspectionOccurrencesDto } from './dto/query-inspection-occurrences.dto.ts';
 
 /** รอบตรวจที่ระบบสร้าง + มอบหมาย + บันทึกผล — /inspection-occurrences */
 @Controller('inspection-occurrences')

@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { OrganizationsService } from './organizations.service.js';
-import { CreateOrganizationsDto } from './dto/create-organizations.dto.js';
-import { UpdateOrganizationsDto } from './dto/update-organizations.dto.js';
-import { QueryOrganizationsDto } from './dto/query-organizations.dto.js';
+import { OrganizationsService } from './organizations.service.ts';
+import { CreateOrganizationsDto } from './dto/create-organizations.dto.ts';
+import { UpdateOrganizationsDto } from './dto/update-organizations.dto.ts';
+import { QueryOrganizationsDto } from './dto/query-organizations.dto.ts';
 
 /** องค์กร / Site — /organizations */
 @Controller('organizations')

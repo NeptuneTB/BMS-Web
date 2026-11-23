@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { RecordsController } from './records.controller.js';
-import { MyRequestsController } from './my-requests.controller.js';
-import { RecordsService } from './records.service.js';
+import { RecordsController } from './records.controller.ts';
+import { MyRequestsController } from './my-requests.controller.ts';
+import { RecordsService } from './records.service.ts';
 
 @Module({
   controllers: [RecordsController, MyRequestsController],

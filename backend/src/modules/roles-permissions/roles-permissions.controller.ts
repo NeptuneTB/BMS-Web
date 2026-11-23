@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
-import { RolesPermissionsService } from './roles-permissions.service.js';
-import { CreateRolesPermissionsDto } from './dto/create-roles-permissions.dto.js';
-import { UpdateRolesPermissionsDto } from './dto/update-roles-permissions.dto.js';
-import { QueryRolesPermissionsDto } from './dto/query-roles-permissions.dto.js';
+import { RolesPermissionsService } from './roles-permissions.service.ts';
+import { CreateRolesPermissionsDto } from './dto/create-roles-permissions.dto.ts';
+import { UpdateRolesPermissionsDto } from './dto/update-roles-permissions.dto.ts';
+import { QueryRolesPermissionsDto } from './dto/query-roles-permissions.dto.ts';
 
 /** Role / Permission / Data Scope (RBAC) — /roles */
 @Controller('roles')

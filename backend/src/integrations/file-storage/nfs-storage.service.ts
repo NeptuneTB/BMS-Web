@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { DeleteObjectInput, GetObjectInput, PutObjectInput } from './file-storage.interface.js';
+import type { DeleteObjectInput, GetObjectInput, PutObjectInput } from './file-storage.interface.ts';
 
 /** เก็บไฟล์บน NAS/NFS ผ่าน path (กัน path traversal) */
 @Injectable()

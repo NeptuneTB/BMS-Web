@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
-import { DevicesService } from './devices.service.js';
-import { UpdateDeviceDto } from './dto/update-device.dto.js';
+import { DevicesService } from './devices.service.ts';
+import { UpdateDeviceDto } from './dto/update-device.dto.ts';
 
 /** อุปกรณ์และหมวด */
 @Controller('devices')

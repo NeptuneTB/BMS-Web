@@ -1,4 +1,4 @@
-import type { Role } from '../../../common/enums/role.enum.js';
+import type { Role } from '../../../common/enums/role.enum.ts';
 
 /** แก้ไขบัญชี (ส่งเฉพาะช่องที่เปลี่ยน) */
 export class UpdateAccountDto {

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { CalendarController } from './calendar.controller.js';
-import { CalendarService } from './calendar.service.js';
+import { CalendarController } from './calendar.controller.ts';
+import { CalendarService } from './calendar.service.ts';
 
 @Module({
   controllers: [CalendarController],

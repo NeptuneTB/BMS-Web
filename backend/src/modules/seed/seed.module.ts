@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SeedController } from './seed.controller.js';
-import { SeedService } from './seed.service.js';
+import { SeedController } from './seed.controller.ts';
+import { SeedService } from './seed.service.ts';
 
 @Module({
   controllers: [SeedController],

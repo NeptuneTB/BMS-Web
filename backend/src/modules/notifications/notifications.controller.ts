@@ -1,5 +1,5 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { NotificationsService } from './notifications.service.js';
+import { NotificationsService } from './notifications.service.ts';
 
 /** กระดิ่งแจ้งเตือน */
 @Controller('notifications')

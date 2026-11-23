@@ -1,4 +1,4 @@
-import type { DeviceCategory, FormType } from '../../../common/enums/device-category.enum.js';
+import type { DeviceCategory, FormType } from '../../../common/enums/device-category.enum.ts';
 
 /** อุปกรณ์ 1 ตัว (UPS 1, Battery 2, หม้อแปลง 1 ฯลฯ) */
 export interface Device {

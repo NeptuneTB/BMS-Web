@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { AuditLogsService } from './audit-logs.service.js';
-import { CreateAuditLogsDto } from './dto/create-audit-logs.dto.js';
-import { UpdateAuditLogsDto } from './dto/update-audit-logs.dto.js';
-import { QueryAuditLogsDto } from './dto/query-audit-logs.dto.js';
+import { AuditLogsService } from './audit-logs.service.ts';
+import { CreateAuditLogsDto } from './dto/create-audit-logs.dto.ts';
+import { UpdateAuditLogsDto } from './dto/update-audit-logs.dto.ts';
+import { QueryAuditLogsDto } from './dto/query-audit-logs.dto.ts';
 
 /** Audit Log (อ่านอย่างเดียวจาก API) — /audit-logs */
 @Controller('audit-logs')
