@@ -1,5 +1,14 @@
-export type WorkOrderStatus = 'OPEN' | 'TRIAGED' | 'ASSIGNED' | 'IN_PROGRESS' | 'ON_HOLD' | 'COMPLETED' | 'VERIFIED' | 'CLOSED' | 'CANCELLED'
-export type WorkOrderPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
+export type WorkOrderStatus =
+  | 'เปิดงาน'        // OPEN
+  | 'คัดกรองแล้ว'    // TRIAGED
+  | 'มอบหมายแล้ว'    // ASSIGNED
+  | 'กำลังดำเนินการ' // IN_PROGRESS
+  | 'พักงาน'         // ON_HOLD
+  | 'เสร็จสิ้น'      // COMPLETED
+  | 'ตรวจรับแล้ว'    // VERIFIED
+  | 'ปิดงาน'         // CLOSED
+  | 'ยกเลิก'         // CANCELLED
+export type WorkOrderPriority = 'ต่ำ' | 'กลาง' | 'สูง' | 'สำคัญ'
 
 /** Work Order */
 export interface WorkOrder {

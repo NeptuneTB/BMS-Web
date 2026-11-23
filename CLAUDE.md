@@ -37,7 +37,7 @@
 - **Frontend**: หน้าตาม mockup ทำเสร็จแล้ว ใช้ข้อมูลจำลอง (`VITE_USE_MOCK=true`) เพราะ backend ยังไม่พร้อม; หน้าตาม architecture (buildings, work-orders, dashboard ฯลฯ) ยังเป็นโครงว่าง
 - **Backend**: เป็นโครงเปล่าทั้งหมด — method ใน service มีแค่คอมเมนต์ `// TODO`
 - **Database**: `schema.prisma` ยังไม่มี model (มีแค่รายชื่อ model ที่ต้องทำเป็น TODO) ยังไม่มี migration
-- ยังต้องตัดสินใจ: จะรวมโมดูลตาม mockup เข้าโมดูลตาม architecture หรือไม่ (ดู ADR-0002 และ `docs/requirements/open-questions.md`)
+- ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; คำตอบอื่น ๆ และข้อที่ยังค้างดู `docs/requirements/open-questions.md`
 
 ## mockup ↔ architecture (ADR-0002)
 
@@ -47,7 +47,7 @@
 | `devices` | equipment (+ equipment-catalog) |
 | `records` | inspection-occurrences + results |
 | `calendar` | มุมมองปฏิทินของ inspection-occurrences |
-| Role admin (L1/L2) / tech / user | Super Admin / Admin / Technician / viewer (ยังต้องยืนยัน) |
+| Role admin L1 / admin L2 / tech / user | Super Admin / Admin / Technician / Viewer |
 
 mockup ต้นฉบับ: `~/Documents/Projects/BMS-mockup.zip`
 
