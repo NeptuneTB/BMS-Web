@@ -110,6 +110,303 @@
 - [`s3-storage.service.ts`](backend/src/integrations/file-storage/s3-storage.service.ts.md) — ที่เก็บไฟล์แบบ S3 (ใช้กับ Cloudflare R2 ได้ — ยังรออนุมัติ) — ยังไม่ได้ทำ
 - [`storage-key.util.ts`](backend/src/integrations/file-storage/storage-key.util.ts.md) — ตัวช่วยสร้างชื่อเก็บไฟล์และลายนิ้วมือไฟล์ — ยังไม่ได้ทำ
 
+## `backend/src/modules/attachments/`
+
+- [`attachments.controller.ts`](backend/src/modules/attachments/attachments.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "ไฟล์แนบ (รูป/เอกสาร)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แ
+- [`attachments.module.ts`](backend/src/modules/attachments/attachments.module.ts.md) — ประกอบร่างโมดูล "ไฟล์แนบ (รูป/เอกสาร)" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้า
+- [`attachments.repository.ts`](backend/src/modules/attachments/attachments.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "ไฟล์แนบ (รูป/เอกสาร)" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟัง
+- [`attachments.service.ts`](backend/src/modules/attachments/attachments.service.ts.md) — ตัวทำงานหลักของ "ไฟล์แนบ (รูป/เอกสาร)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ท
+
+## `backend/src/modules/attachments/entities/`
+
+- [`attachment.entity.ts`](backend/src/modules/attachments/entities/attachment.entity.ts.md) — รูปร่างข้อมูลของ "ไฟล์แนบ (รูป/เอกสาร)" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/audit-logs/`
+
+- [`audit-logs.controller.ts`](backend/src/modules/audit-logs/audit-logs.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "บันทึกการใช้งาน" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่
+- [`audit-logs.module.ts`](backend/src/modules/audit-logs/audit-logs.module.ts.md) — ประกอบร่างโมดูล "บันทึกการใช้งาน" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้
+- [`audit-logs.repository.ts`](backend/src/modules/audit-logs/audit-logs.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "บันทึกการใช้งาน" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชัน
+- [`audit-logs.service.ts`](backend/src/modules/audit-logs/audit-logs.service.ts.md) — ตัวทำงานหลักของ "บันทึกการใช้งาน" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟัง
+
+## `backend/src/modules/audit-logs/dto/`
+
+- [`create-audit-logs.dto.ts`](backend/src/modules/audit-logs/dto/create-audit-logs.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บันทึกการใช้งาน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-audit-logs.dto.ts`](backend/src/modules/audit-logs/dto/query-audit-logs.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บันทึกการใช้งาน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-audit-logs.dto.ts`](backend/src/modules/audit-logs/dto/update-audit-logs.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บันทึกการใช้งาน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/audit-logs/entities/`
+
+- [`audit-logs.entity.ts`](backend/src/modules/audit-logs/entities/audit-logs.entity.ts.md) — รูปร่างข้อมูลของ "บันทึกการใช้งาน" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/audit-logs/tests/`
+
+- [`audit-logs.service.spec.ts`](backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "บันทึกการใช้งาน" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
+## `backend/src/modules/auth/`
+
+- [`auth.controller.ts`](backend/src/modules/auth/auth.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "การเข้าสู่ระบบ" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่ง
+- [`auth.module.ts`](backend/src/modules/auth/auth.module.ts.md) — ประกอบร่างโมดูล "การเข้าสู่ระบบ" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้ว
+- [`auth.service.ts`](backend/src/modules/auth/auth.service.ts.md) — ตัวทำงานหลักของ "การเข้าสู่ระบบ" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก
+
+## `backend/src/modules/auth/dto/`
+
+- [`login.dto.ts`](backend/src/modules/auth/dto/login.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "การเข้าสู่ระบบ" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/dashboard/`
+
+- [`dashboard.controller.ts`](backend/src/modules/dashboard/dashboard.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "หน้าสรุปตัวเลข (Dashboard)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชัน
+- [`dashboard.module.ts`](backend/src/modules/dashboard/dashboard.module.ts.md) — ประกอบร่างโมดูล "หน้าสรุปตัวเลข (Dashboard)" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อ
+- [`dashboard.service.ts`](backend/src/modules/dashboard/dashboard.service.ts.md) — ตัวทำงานหลักของ "หน้าสรุปตัวเลข (Dashboard)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ต
+
+## `backend/src/modules/equipment/`
+
+- [`equipment.controller.ts`](backend/src/modules/equipment/equipment.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "อุปกรณ์" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อใ
+- [`equipment.module.ts`](backend/src/modules/equipment/equipment.module.ts.md) — ประกอบร่างโมดูล "อุปกรณ์" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วนำไปลงท
+- [`equipment.repository.ts`](backend/src/modules/equipment/equipment.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "อุปกรณ์" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยังเป็น 
+- [`equipment.service.ts`](backend/src/modules/equipment/equipment.service.ts.md) — ตัวทำงานหลักของ "อุปกรณ์" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยัง
+
+## `backend/src/modules/equipment-catalog/`
+
+- [`equipment-catalog.controller.ts`](backend/src/modules/equipment-catalog/equipment-catalog.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELET
+- [`equipment-catalog.module.ts`](backend/src/modules/equipment-catalog/equipment-catalog.module.ts.md) — ประกอบร่างโมดูล "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ se
+- [`equipment-catalog.repository.ts`](backend/src/modules/equipment-catalog/equipment-catalog.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ servi
+- [`equipment-catalog.service.ts`](backend/src/modules/equipment-catalog/equipment-catalog.service.ts.md) — ตัวทำงานหลักของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่า
+
+## `backend/src/modules/equipment-catalog/dto/`
+
+- [`create-equipment-catalog.dto.ts`](backend/src/modules/equipment-catalog/dto/create-equipment-catalog.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะ
+- [`query-equipment-catalog.dto.ts`](backend/src/modules/equipment-catalog/dto/query-equipment-catalog.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะ
+- [`update-equipment-catalog.dto.ts`](backend/src/modules/equipment-catalog/dto/update-equipment-catalog.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะ
+
+## `backend/src/modules/equipment-catalog/entities/`
+
+- [`equipment-catalog.entity.ts`](backend/src/modules/equipment-catalog/entities/equipment-catalog.entity.ts.md) — รูปร่างข้อมูลของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/equipment-catalog/tests/`
+
+- [`equipment-catalog.service.spec.ts`](backend/src/modules/equipment-catalog/tests/equipment-catalog.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "ข้อมูลอ้างอิงของอุปกรณ์ (หมวด / ชนิด / รุ่น)" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยัง
+
+## `backend/src/modules/equipment/data/`
+
+- [`categories.data.ts`](backend/src/modules/equipment/data/categories.data.ts.md) — รายชื่อหมวดอุปกรณ์ตั้งต้น (ยกมาจาก mockup)
+- [`equipment.data.ts`](backend/src/modules/equipment/data/equipment.data.ts.md) — รายชื่ออุปกรณ์ตั้งต้น (ยกมาจาก mockup) — ยังเป็น TODO
+
+## `backend/src/modules/equipment/data/forms/`
+
+- [`form-hv.data.ts`](backend/src/modules/equipment/data/forms/form-hv.data.ts.md) — หัวข้อแบบฟอร์มตรวจระบบไฟแรงสูง
+- [`form-mdb.data.ts`](backend/src/modules/equipment/data/forms/form-mdb.data.ts.md) — หัวข้อแบบฟอร์มตรวจแผงไฟแรงต่ำ (MDB)
+- [`form-trafo.data.ts`](backend/src/modules/equipment/data/forms/form-trafo.data.ts.md) — หัวข้อแบบฟอร์มตรวจหม้อแปลง
+- [`index.ts`](backend/src/modules/equipment/data/forms/index.ts.md) — รวมแบบฟอร์มตรวจไฟฟ้าทั้ง 3 แบบไว้ที่เดียว
+
+## `backend/src/modules/equipment/dto/`
+
+- [`update-equipment.dto.ts`](backend/src/modules/equipment/dto/update-equipment.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "อุปกรณ์" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/equipment/entities/`
+
+- [`equipment.entity.ts`](backend/src/modules/equipment/entities/equipment.entity.ts.md) — รูปร่างข้อมูลของ "อุปกรณ์" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+- [`inspection-form.entity.ts`](backend/src/modules/equipment/entities/inspection-form.entity.ts.md) — รูปร่างข้อมูลหัวข้อในแบบฟอร์มตรวจไฟฟ้า
+
+## `backend/src/modules/health/`
+
+- [`health.controller.ts`](backend/src/modules/health/health.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "การตรวจสุขภาพระบบ" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้ว
+- [`health.module.ts`](backend/src/modules/health/health.module.ts.md) — ประกอบร่างโมดูล "การตรวจสุขภาพระบบ" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แ
+- [`health.service.ts`](backend/src/modules/health/health.service.ts.md) — ตัวทำงานหลักของ "การตรวจสุขภาพระบบ" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟ
+
+## `backend/src/modules/inspection-occurrences/`
+
+- [`calendar.controller.ts`](backend/src/modules/inspection-occurrences/calendar.controller.ts.md) — ประตูรับคำขอของปฏิทิน (/calendar): งานรายเดือน/รายวัน
+- [`calendar.service.ts`](backend/src/modules/inspection-occurrences/calendar.service.ts.md) — ตัวทำงานของปฏิทิน (รวมงานตามวัน) — ยังเป็น TODO
+- [`inspection-occurrences.controller.ts`](backend/src/modules/inspection-occurrences/inspection-occurrences.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชัน
+- [`inspection-occurrences.module.ts`](backend/src/modules/inspection-occurrences/inspection-occurrences.module.ts.md) — ประกอบร่างโมดูล "รอบตรวจ / Request / ปฏิทิน" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อ
+- [`inspection-occurrences.repository.ts`](backend/src/modules/inspection-occurrences/inspection-occurrences.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "รอบตรวจ / Request / ปฏิทิน" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้
+- [`inspection-occurrences.service.ts`](backend/src/modules/inspection-occurrences/inspection-occurrences.service.ts.md) — ตัวทำงานหลักของ "รอบตรวจ / Request / ปฏิทิน" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ต
+- [`my-requests.controller.ts`](backend/src/modules/inspection-occurrences/my-requests.controller.ts.md) — ประตูรับคำขอของ My Request (/my-requests): ดูและแจ้งงานของตัวเอง
+- [`records.controller.ts`](backend/src/modules/inspection-occurrences/records.controller.ts.md) — ประตูรับคำขอของ Request (/records): สร้าง ดู แก้ คัดลอก ลบ งานตรวจตาม mockup
+- [`records.repository.ts`](backend/src/modules/inspection-occurrences/records.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ Request — ยังเป็น TODO
+- [`records.service.ts`](backend/src/modules/inspection-occurrences/records.service.ts.md) — ตัวทำงานของ Request ตาม mockup (สร้าง แก้ คัดลอก เปลี่ยนสถานะ) — ยังเป็น TODO
+
+## `backend/src/modules/inspection-occurrences/dto/`
+
+- [`create-inspection-occurrences.dto.ts`](backend/src/modules/inspection-occurrences/dto/create-inspection-occurrences.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`create-record.dto.ts`](backend/src/modules/inspection-occurrences/dto/create-record.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-inspection-occurrences.dto.ts`](backend/src/modules/inspection-occurrences/dto/query-inspection-occurrences.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`record-filter.dto.ts`](backend/src/modules/inspection-occurrences/dto/record-filter.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-inspection-occurrences.dto.ts`](backend/src/modules/inspection-occurrences/dto/update-inspection-occurrences.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-record.dto.ts`](backend/src/modules/inspection-occurrences/dto/update-record.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/inspection-occurrences/entities/`
+
+- [`inspection-occurrences.entity.ts`](backend/src/modules/inspection-occurrences/entities/inspection-occurrences.entity.ts.md) — รูปร่างข้อมูลของ "รอบตรวจ / Request / ปฏิทิน" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+- [`record.entity.ts`](backend/src/modules/inspection-occurrences/entities/record.entity.ts.md) — รูปร่างข้อมูลของ "รอบตรวจ / Request / ปฏิทิน" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/inspection-occurrences/tests/`
+
+- [`inspection-occurrences.service.spec.ts`](backend/src/modules/inspection-occurrences/tests/inspection-occurrences.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "รอบตรวจ / Request / ปฏิทิน" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
+## `backend/src/modules/inspection-templates/`
+
+- [`inspection-templates.controller.ts`](backend/src/modules/inspection-templates/inspection-templates.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "แม่แบบ Checklist" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส
+- [`inspection-templates.module.ts`](backend/src/modules/inspection-templates/inspection-templates.module.ts.md) — ประกอบร่างโมดูล "แม่แบบ Checklist" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล
+- [`inspection-templates.repository.ts`](backend/src/modules/inspection-templates/inspection-templates.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "แม่แบบ Checklist" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชั
+- [`inspection-templates.service.ts`](backend/src/modules/inspection-templates/inspection-templates.service.ts.md) — ตัวทำงานหลักของ "แม่แบบ Checklist" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟั
+
+## `backend/src/modules/inspection-templates/dto/`
+
+- [`create-inspection-templates.dto.ts`](backend/src/modules/inspection-templates/dto/create-inspection-templates.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "แม่แบบ Checklist" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-inspection-templates.dto.ts`](backend/src/modules/inspection-templates/dto/query-inspection-templates.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "แม่แบบ Checklist" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-inspection-templates.dto.ts`](backend/src/modules/inspection-templates/dto/update-inspection-templates.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "แม่แบบ Checklist" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/inspection-templates/entities/`
+
+- [`inspection-templates.entity.ts`](backend/src/modules/inspection-templates/entities/inspection-templates.entity.ts.md) — รูปร่างข้อมูลของ "แม่แบบ Checklist" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/inspection-templates/tests/`
+
+- [`inspection-templates.service.spec.ts`](backend/src/modules/inspection-templates/tests/inspection-templates.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "แม่แบบ Checklist" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
+## `backend/src/modules/maintenance-plans/`
+
+- [`maintenance-plans.controller.ts`](backend/src/modules/maintenance-plans/maintenance-plans.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "แผนบำรุงรักษา" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งง
+- [`maintenance-plans.module.ts`](backend/src/modules/maintenance-plans/maintenance-plans.module.ts.md) — ประกอบร่างโมดูล "แผนบำรุงรักษา" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วน
+- [`maintenance-plans.repository.ts`](backend/src/modules/maintenance-plans/maintenance-plans.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "แผนบำรุงรักษา" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยั
+- [`maintenance-plans.service.ts`](backend/src/modules/maintenance-plans/maintenance-plans.service.ts.md) — ตัวทำงานหลักของ "แผนบำรุงรักษา" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์
+
+## `backend/src/modules/maintenance-plans/dto/`
+
+- [`create-maintenance-plans.dto.ts`](backend/src/modules/maintenance-plans/dto/create-maintenance-plans.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "แผนบำรุงรักษา" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-maintenance-plans.dto.ts`](backend/src/modules/maintenance-plans/dto/query-maintenance-plans.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "แผนบำรุงรักษา" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-maintenance-plans.dto.ts`](backend/src/modules/maintenance-plans/dto/update-maintenance-plans.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "แผนบำรุงรักษา" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/maintenance-plans/entities/`
+
+- [`maintenance-plans.entity.ts`](backend/src/modules/maintenance-plans/entities/maintenance-plans.entity.ts.md) — รูปร่างข้อมูลของ "แผนบำรุงรักษา" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/maintenance-plans/tests/`
+
+- [`maintenance-plans.service.spec.ts`](backend/src/modules/maintenance-plans/tests/maintenance-plans.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "แผนบำรุงรักษา" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
+## `backend/src/modules/notifications/`
+
+- [`notification-delivery.service.ts`](backend/src/modules/notifications/notification-delivery.service.ts.md) — ตัวส่งแจ้งเตือนเข้ากระดิ่งบนเว็บ และบันทึกว่าส่งแล้ว/อ่านแล้ว
+- [`notification-rules.service.ts`](backend/src/modules/notifications/notification-rules.service.ts.md) — กฎการแจ้งเตือน: แจ้งล่วงหน้ากี่วัน แจ้งใครบ้าง
+- [`notifications.controller.ts`](backend/src/modules/notifications/notifications.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "การแจ้งเตือน (กระดิ่ง)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร
+- [`notifications.module.ts`](backend/src/modules/notifications/notifications.module.ts.md) — ประกอบร่างโมดูล "การแจ้งเตือน (กระดิ่ง)" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ
+- [`notifications.repository.ts`](backend/src/modules/notifications/notifications.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "การแจ้งเตือน (กระดิ่ง)" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟ
+- [`notifications.service.ts`](backend/src/modules/notifications/notifications.service.ts.md) — ตัวทำงานหลักของ "การแจ้งเตือน (กระดิ่ง)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี
+
+## `backend/src/modules/notifications/entities/`
+
+- [`notification-log.entity.ts`](backend/src/modules/notifications/entities/notification-log.entity.ts.md) — รูปร่างข้อมูลของ "การแจ้งเตือน (กระดิ่ง)" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+- [`notification.entity.ts`](backend/src/modules/notifications/entities/notification.entity.ts.md) — รูปร่างข้อมูลของ "การแจ้งเตือน (กระดิ่ง)" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/outbox/`
+
+- [`outbox.module.ts`](backend/src/modules/outbox/outbox.module.ts.md) — ประกอบร่างโมดูล "คิวงานเบื้องหลัง (Outbox)" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะ
+- [`outbox.service.ts`](backend/src/modules/outbox/outbox.service.ts.md) — ตัวทำงานหลักของ "คิวงานเบื้องหลัง (Outbox)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอ
+
+## `backend/src/modules/outbox/entities/`
+
+- [`outbox-event.entity.ts`](backend/src/modules/outbox/entities/outbox-event.entity.ts.md) — รูปร่างข้อมูลของ "คิวงานเบื้องหลัง (Outbox)" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/reports/`
+
+- [`reports.controller.ts`](backend/src/modules/reports/reports.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "รายงาน" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อให
+- [`reports.module.ts`](backend/src/modules/reports/reports.module.ts.md) — ประกอบร่างโมดูล "รายงาน" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วนำไปลงทะ
+- [`reports.service.ts`](backend/src/modules/reports/reports.service.ts.md) — ตัวทำงานหลักของ "รายงาน" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเ
+
+## `backend/src/modules/roles-permissions/`
+
+- [`roles-permissions.controller.ts`](backend/src/modules/roles-permissions/roles-permissions.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "บทบาทและสิทธิ์" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่ง
+- [`roles-permissions.module.ts`](backend/src/modules/roles-permissions/roles-permissions.module.ts.md) — ประกอบร่างโมดูล "บทบาทและสิทธิ์" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้ว
+- [`roles-permissions.repository.ts`](backend/src/modules/roles-permissions/roles-permissions.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "บทบาทและสิทธิ์" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันย
+- [`roles-permissions.service.ts`](backend/src/modules/roles-permissions/roles-permissions.service.ts.md) — ตัวทำงานหลักของ "บทบาทและสิทธิ์" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก
+
+## `backend/src/modules/roles-permissions/dto/`
+
+- [`create-roles-permissions.dto.ts`](backend/src/modules/roles-permissions/dto/create-roles-permissions.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บทบาทและสิทธิ์" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-roles-permissions.dto.ts`](backend/src/modules/roles-permissions/dto/query-roles-permissions.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บทบาทและสิทธิ์" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-roles-permissions.dto.ts`](backend/src/modules/roles-permissions/dto/update-roles-permissions.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บทบาทและสิทธิ์" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/roles-permissions/entities/`
+
+- [`roles-permissions.entity.ts`](backend/src/modules/roles-permissions/entities/roles-permissions.entity.ts.md) — รูปร่างข้อมูลของ "บทบาทและสิทธิ์" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/roles-permissions/tests/`
+
+- [`roles-permissions.service.spec.ts`](backend/src/modules/roles-permissions/tests/roles-permissions.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "บทบาทและสิทธิ์" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
+## `backend/src/modules/seed/`
+
+- [`seed.controller.ts`](backend/src/modules/seed/seed.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "ข้อมูลตั้งต้น" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งง
+- [`seed.module.ts`](backend/src/modules/seed/seed.module.ts.md) — ประกอบร่างโมดูล "ข้อมูลตั้งต้น" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วน
+- [`seed.service.ts`](backend/src/modules/seed/seed.service.ts.md) — ตัวทำงานหลักของ "ข้อมูลตั้งต้น" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์
+
+## `backend/src/modules/seed/data/`
+
+- [`seed-accounts.data.ts`](backend/src/modules/seed/data/seed-accounts.data.ts.md) — บัญชีตั้งต้นสำหรับทดสอบ (ยกมาจาก mockup)
+- [`seed-plan.data.ts`](backend/src/modules/seed/data/seed-plan.data.ts.md) — ตารางวันตรวจตัวอย่าง (ยกมาจาก mockup) — ยังเป็น TODO
+
+## `backend/src/modules/settings/`
+
+- [`settings.controller.ts`](backend/src/modules/settings/settings.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "ค่าตั้งระบบ" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงาน
+- [`settings.module.ts`](backend/src/modules/settings/settings.module.ts.md) — ประกอบร่างโมดูล "ค่าตั้งระบบ" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วนำไ
+- [`settings.repository.ts`](backend/src/modules/settings/settings.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "ค่าตั้งระบบ" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยังเ
+- [`settings.service.ts`](backend/src/modules/settings/settings.service.ts.md) — ตัวทำงานหลักของ "ค่าตั้งระบบ" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชั
+
+## `backend/src/modules/settings/dto/`
+
+- [`create-settings.dto.ts`](backend/src/modules/settings/dto/create-settings.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "ค่าตั้งระบบ" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-settings.dto.ts`](backend/src/modules/settings/dto/query-settings.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "ค่าตั้งระบบ" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-settings.dto.ts`](backend/src/modules/settings/dto/update-settings.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "ค่าตั้งระบบ" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/settings/entities/`
+
+- [`settings.entity.ts`](backend/src/modules/settings/entities/settings.entity.ts.md) — รูปร่างข้อมูลของ "ค่าตั้งระบบ" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/settings/tests/`
+
+- [`settings.service.spec.ts`](backend/src/modules/settings/tests/settings.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "ค่าตั้งระบบ" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
+## `backend/src/modules/users/`
+
+- [`profile.controller.ts`](backend/src/modules/users/profile.controller.ts.md) — ประตูรับคำขอของหน้า My Account (/profile): ดู/แก้ข้อมูลตัวเอง เปลี่ยนรหัสผ่าน
+- [`users.controller.ts`](backend/src/modules/users/users.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "บัญชีผู้ใช้" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงาน
+- [`users.module.ts`](backend/src/modules/users/users.module.ts.md) — ประกอบร่างโมดูล "บัญชีผู้ใช้" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วนำไ
+- [`users.repository.ts`](backend/src/modules/users/users.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "บัญชีผู้ใช้" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยังเ
+- [`users.service.ts`](backend/src/modules/users/users.service.ts.md) — ตัวทำงานหลักของ "บัญชีผู้ใช้" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชั
+
+## `backend/src/modules/users/dto/`
+
+- [`change-password.dto.ts`](backend/src/modules/users/dto/change-password.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บัญชีผู้ใช้" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`create-user.dto.ts`](backend/src/modules/users/dto/create-user.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บัญชีผู้ใช้" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-user.dto.ts`](backend/src/modules/users/dto/update-user.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "บัญชีผู้ใช้" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/users/entities/`
+
+- [`user.entity.ts`](backend/src/modules/users/entities/user.entity.ts.md) — รูปร่างข้อมูลของ "บัญชีผู้ใช้" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/work-orders/`
+
+- [`work-orders.controller.ts`](backend/src/modules/work-orders/work-orders.controller.ts.md) — ประตูรับคำขอจากหน้าเว็บของ "งานซ่อม (Work Order)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แ
+- [`work-orders.module.ts`](backend/src/modules/work-orders/work-orders.module.ts.md) — ประกอบร่างโมดูล "งานซ่อม (Work Order)" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้า
+- [`work-orders.repository.ts`](backend/src/modules/work-orders/work-orders.repository.ts.md) — ตัวติดต่อฐานข้อมูลของ "งานซ่อม (Work Order)" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟัง
+- [`work-orders.service.ts`](backend/src/modules/work-orders/work-orders.service.ts.md) — ตัวทำงานหลักของ "งานซ่อม (Work Order)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ท
+
+## `backend/src/modules/work-orders/dto/`
+
+- [`create-work-orders.dto.ts`](backend/src/modules/work-orders/dto/create-work-orders.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "งานซ่อม (Work Order)" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`query-work-orders.dto.ts`](backend/src/modules/work-orders/dto/query-work-orders.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "งานซ่อม (Work Order)" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+- [`update-work-orders.dto.ts`](backend/src/modules/work-orders/dto/update-work-orders.dto.ts.md) — แบบฟอร์มข้อมูล (DTO) ของ "งานซ่อม (Work Order)" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+
+## `backend/src/modules/work-orders/entities/`
+
+- [`work-orders.entity.ts`](backend/src/modules/work-orders/entities/work-orders.entity.ts.md) — รูปร่างข้อมูลของ "งานซ่อม (Work Order)" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+
+## `backend/src/modules/work-orders/tests/`
+
+- [`work-orders.service.spec.ts`](backend/src/modules/work-orders/tests/work-orders.service.spec.ts.md) — ไฟล์ทดสอบอัตโนมัติของ "งานซ่อม (Work Order)" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+
 ## `backend/src/worker/`
 
 - [`outbox-dispatcher.service.ts`](backend/src/worker/outbox-dispatcher.service.ts.md) — ตัวส่งงานจากกล่อง Outbox — เวลาระบบบันทึกข้อมูลที่ต้องมีงานตามมา (เช่น แจ้งเตือน) จะเขียน "ใบงาน" ลงตาราง outbox ในการบั
