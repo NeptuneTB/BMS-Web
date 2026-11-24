@@ -3,6 +3,7 @@ import { ADMIN_ONLY_STATUSES, AUTO_CONFIRM_UNITS, autoConfirmLabel, STATUSES } f
 import type { Device } from '../../../types/device'
 import type { MaintenanceRecord, RecordStatus } from '../../../types/record'
 import { toast } from '../../../hooks/useToast'
+import { equipmentDetailSchema } from '../../../schemas/equipment.schema'
 import { fmtDate, pad2, ymd } from '../../../utils/date'
 import StatusBadge from '../../ui/StatusBadge'
 import KvRow from '../KvRow'
@@ -36,6 +37,8 @@ const splitHours = (h?: number | null) => (!h ? { amount: '', unit: 'day' } : h 
 export default function RequestSection({ record: r, device: d, canEdit, canApprove, onSave }: RequestSectionProps) {
   const [draft, setDraft] = useState<RequestPatch | null>(null)
   const [auto, setAuto] = useState(splitHours(r.autoConfirmHours))
+  /** ข้อความผิดพลาดใต้ช่อง Model / S/N / Location (จาก equipmentDetailSchema) */
+  const [errors, setErrors] = useState<Partial<Record<'model' | 'sn' | 'location', string>>>({})
   const [saving, setSaving] = useState(false)
   const set = (patch: Partial<RequestPatch>) => setDraft((p) => (p ? { ...p, ...patch } : p))
 
@@ -49,6 +52,7 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
       device: d.hasDetail ? { model: d.model, sn: d.sn } : undefined,
       autoConfirmHours: r.autoConfirmHours ?? null,
     })
+    setErrors({})
     setAuto(splitHours(r.autoConfirmHours))
   }
 
@@ -67,9 +71,22 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
   async function save() {
     if (!draft) return
     if (!draft.date) return toast('กรุณาระบุวันที่', 'err')
+    // ตรวจ Model / S/N / Location ด้วย schema กลาง (อุปกรณ์ที่ไม่มีแถว Detail ส่ง Model / S/N เป็นค่าว่าง)
+    const check = equipmentDetailSchema.safeParse({ model: draft.device?.model ?? '', sn: draft.device?.sn ?? '', location: draft.location })
+    if (!check.success) {
+      const next: typeof errors = {}
+      for (const issue of check.error.issues) {
+        const key = issue.path[0] as keyof typeof errors
+        next[key] ??= issue.message
+      }
+      setErrors(next)
+      return toast(check.error.issues[0].message, 'err')
+    }
+    setErrors({})
+    const { model, sn, location } = check.data
     setSaving(true)
     try {
-      await onSave({ ...draft, service: draft.service.trim(), location: draft.location.trim() })
+      await onSave({ ...draft, service: draft.service.trim(), location, device: draft.device ? { model, sn } : undefined })
       setDraft(null)
     } finally {
       setSaving(false)
@@ -93,10 +110,12 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
                       Model :
                       <input className="in" placeholder="Model" value={draft.device.model} onChange={(e) => set({ device: { ...draft.device!, model: e.target.value } })} />
                     </label>
+                    {errors.model && <div className="field-err">{errors.model}</div>}
                     <label>
                       S/N :
                       <input className="in" placeholder="S/N" value={draft.device.sn} onChange={(e) => set({ device: { ...draft.device!, sn: e.target.value } })} />
                     </label>
+                    {errors.sn && <div className="field-err">{errors.sn}</div>}
                   </div>
                 </KvRow>
               )}
@@ -108,6 +127,7 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
               </KvRow>
               <KvRow label="Location">
                 <input className="in" value={draft.location} onChange={(e) => set({ location: e.target.value })} />
+                {errors.location && <div className="field-err">{errors.location}</div>}
               </KvRow>
               <KvRow label="Work Status">
                 <select className="in" value={draft.status} onChange={(e) => set({ status: e.target.value as RecordStatus })}>

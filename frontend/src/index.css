@@ -872,6 +872,12 @@ textarea.in {
   font-size: 17px;
   white-space: normal;
 }
+.field-err {
+  color: #c62828;
+  font-size: 14px;
+  margin-top: 4px;
+  width: 100%;
+}
 .form-err {
   color: #c62828;
   font-size: 15px;
