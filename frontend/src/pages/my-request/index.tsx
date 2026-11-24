@@ -1,22 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หน้า My Request: รายการงานที่ผู้ใช้คนนี้แจ้งไว้ ปุ่มเพิ่ม Request และเปิดดูรายละเอียด
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/inspections.api.ts
- *   - api/query-keys.ts
- *   - components/detail/DetailPanel.tsx
- *   - components/ui/Button.tsx
- *   - components/ui/ListTable.tsx
- *   - pages/my-request/AddRequestForm.tsx
- *   - utils/labels.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - app/router/routes.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { listMyRequests } from '../../api/inspections.api'

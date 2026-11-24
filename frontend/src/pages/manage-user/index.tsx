@@ -1,16 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หน้าจัดการบัญชีผู้ใช้ทั่วไป (Viewer) — เรียก ManageAccountsPage
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - pages/manage/ManageAccountsPage.tsx
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - app/router/routes.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import ManageAccountsPage from '../manage/ManageAccountsPage'
 
 /** หน้าจัดการบัญชี (user) */

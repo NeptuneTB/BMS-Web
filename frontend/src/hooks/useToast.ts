@@ -1,26 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ระบบข้อความแจ้งเตือนชั่วคราวมุมขวาล่าง (เช่น 'บันทึกแล้ว') เรียก toast('ข้อความ')
- *   แล้วข้อความจะหายเองใน 3 วินาที
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - app/router/ProtectedRoute.tsx
- *   - components/detail/DetailPanel.tsx
- *   - components/detail/DuplicateDialog.tsx
- *   - components/detail/MoreMenu.tsx
- *   - components/detail/sections/ReportSection.tsx
- *   - components/detail/sections/RequestSection.tsx
- *   - components/ui/Toast.tsx
- *   - pages/login/index.tsx
- *   - pages/manage/AccountForm.tsx
- *   - pages/manage/ManagePanel.tsx
- *   - pages/my-account/ChangePasswordForm.tsx
- *   - pages/my-account/EditProfileForm.tsx
- *   - …และอีก 1 ไฟล์ (ดู docs/code-guide/file-map.md)
- * ── จบคู่มือไฟล์ ──
- */
 import { useSyncExternalStore } from 'react'
 
 export type ToastType = 'ok' | 'err'

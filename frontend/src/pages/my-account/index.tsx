@@ -1,23 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หน้า My Account: แสดงข้อมูลตัวเองและบทบาท พร้อมปุ่มแก้ไขโปรไฟล์และเปลี่ยนรหัสผ่าน
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - components/ui/Avatar.tsx
- *   - components/ui/Button.tsx
- *   - config/routes.ts
- *   - hooks/useAuth.ts
- *   - pages/my-account/AccountHead.tsx
- *   - pages/my-account/ChangePasswordForm.tsx
- *   - pages/my-account/EditProfileForm.tsx
- *   - utils/labels.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - app/router/routes.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useNavigate, useParams } from 'react-router-dom'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'

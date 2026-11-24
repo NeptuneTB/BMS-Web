@@ -1,15 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   รูปร่างข้อมูลของ "รอบตรวจ / Request / ปฏิทิน" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง
- *   ใช้ร่วมกันในโมดูล
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - common/enums/record-status.enum.ts
- *   - modules/attachments/entities/attachment.entity.ts
- * ── จบคู่มือไฟล์ ──
- */
 import type { RecordStatus } from '../../../common/enums/record-status.enum.ts';
 import type { Attachment } from '../../attachments/entities/attachment.entity.ts';
 
@@ -37,4 +25,8 @@ export interface MaintenanceRecord {
   files: Attachment[];
   createdBy: string; // username ผู้แจ้ง
   createdAt: number;
+  autoConfirmHours?: number | null; // ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (null = Admin ต้องยืนยันเอง) — กำหนดตอนสร้าง Request
+  submittedAt?: number | null; // เวลาที่ช่างส่งงาน (เข้าสถานะ Pending Confirmation)
+  confirmedBy?: string | null; // ผู้ยืนยัน — 'auto' = ระบบยืนยันอัตโนมัติ
+  confirmedAt?: number | null;
 }

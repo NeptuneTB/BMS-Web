@@ -1,22 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ฟังก์ชันจัดการบัญชีผู้ใช้: ดูรายชื่อ เพิ่ม แก้ไข ระงับ เปิดใช้งาน รีเซ็ตรหัสผ่าน ลบ — เชื่อมกับโมดูล
- *   users ของ backend (ตอนนี้ใช้ข้อมูลจำลอง)
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - config/env.ts
- *   - mocks/handlers.ts
- *   - types/user.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - mocks/handlers.ts
- *   - pages/manage/AccountForm.tsx
- *   - pages/manage/ManageAccountsPage.tsx
- *   - pages/manage/ManagePanel.tsx
- * ── จบคู่มือไฟล์ ──
- */
 /** บัญชีผู้ใช้ (backend: โมดูล users — เดิม accounts) */
 import type { User, Role } from '../types/user'
 import { env } from '../config/env'

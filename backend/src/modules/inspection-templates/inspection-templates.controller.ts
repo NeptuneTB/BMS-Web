@@ -1,20 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ประตูรับคำขอจากหน้าเว็บของ "แม่แบบ Checklist" — กำหนดว่า URL ไหน (เช่น GET / POST)
- *   จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อให้ service ทำจริง
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - modules/inspection-templates/dto/create-inspection-templates.dto.ts
- *   - modules/inspection-templates/dto/query-inspection-templates.dto.ts
- *   - modules/inspection-templates/dto/update-inspection-templates.dto.ts
- *   - modules/inspection-templates/inspection-templates.service.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - modules/inspection-templates/inspection-templates.module.ts
- * ── จบคู่มือไฟล์ ──
- */
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import { InspectionTemplatesService } from './inspection-templates.service.ts';
 import { CreateInspectionTemplatesDto } from './dto/create-inspection-templates.dto.ts';

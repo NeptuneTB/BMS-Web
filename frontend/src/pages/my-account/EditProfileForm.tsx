@@ -1,22 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ฟอร์มแก้ไขข้อมูลส่วนตัวและรูปโปรไฟล์
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/profile.api.ts
- *   - components/ui/Avatar.tsx
- *   - components/ui/Button.tsx
- *   - hooks/useAuth.ts
- *   - hooks/useToast.ts
- *   - pages/my-account/AccountHead.tsx
- *   - utils/file.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - pages/my-account/index.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useRef, useState } from 'react'
 import { updateProfile, uploadAvatar } from '../../api/profile.api'
 import Avatar from '../../components/ui/Avatar'

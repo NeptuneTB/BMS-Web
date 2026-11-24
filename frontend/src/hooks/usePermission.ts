@@ -1,23 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ตารางสิทธิ์ตามบทบาท — ตอบคำถามว่าผู้ใช้คนนี้แก้ไขได้ไหม ลบได้ไหม จัดการบัญชีได้ไหม อนุมัติได้ไหม
- *   (Super Admin / Admin / Technician / Viewer) ใช้ซ่อนหรือแสดงปุ่ม
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - config/env.ts
- *   - hooks/useAuth.ts
- *   - types/user.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - app/router/ProtectedRoute.tsx
- *   - components/detail/DetailHeader.tsx
- *   - components/detail/DetailPanel.tsx
- *   - components/detail/MoreMenu.tsx
- *   - components/layout/Sidebar.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { env } from '../config/env'
 import type { Role } from '../types/user'
 import { useAuth } from './useAuth'
@@ -33,8 +13,8 @@ export function usePermission() {
     canEdit: () => is('TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'),
     /** Admin + Super Admin ลบได้ */
     canDelete: () => is('ADMIN', 'SUPER_ADMIN'),
-    /** Viewer + Admin + Super Admin เห็น My Request */
-    canMyRequest: () => is('VIEWER', 'ADMIN', 'SUPER_ADMIN'),
+    /** Admin + Super Admin เห็น My Request */
+    canMyRequest: () => is( 'ADMIN', 'SUPER_ADMIN'),
     /** Admin + Super Admin จัดการบัญชี Technician / Viewer */
     canManageStaff: () => is('ADMIN', 'SUPER_ADMIN'),
     /** Super Admin จัดการบัญชี Admin */

@@ -1,20 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หน้าต่างคัดลอกงาน: เลือกวันที่ใหม่แล้วสร้างงานใหม่จากหัวข้อเดิม
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/inspections.api.ts
- *   - components/ui/Button.tsx
- *   - components/ui/Modal.tsx
- *   - hooks/useToast.ts
- *   - utils/date.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - components/detail/DetailHeader.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useState } from 'react'
 import { duplicateRecord } from '../../api/inspections.api'
 import { toast } from '../../hooks/useToast'

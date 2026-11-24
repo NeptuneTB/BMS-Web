@@ -1,18 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ประตูรับคำขอของหน้า My Account (/profile): ดู/แก้ข้อมูลตัวเอง เปลี่ยนรหัสผ่าน
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - modules/users/dto/change-password.dto.ts
- *   - modules/users/dto/update-user.dto.ts
- *   - modules/users/users.service.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - modules/users/users.module.ts
- * ── จบคู่มือไฟล์ ──
- */
 import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
 import { UsersService } from './users.service.ts';
 import { UpdateUserDto } from './dto/update-user.dto.ts';

@@ -1,23 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หัวแผงรายละเอียด: วันที่ของงาน ปุ่มคัดลอกงาน (Duplicate) และเมนู More
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - components/detail/DuplicateDialog.tsx
- *   - components/detail/MoreMenu.tsx
- *   - components/ui/Button.tsx
- *   - components/ui/Icon.tsx
- *   - hooks/usePermission.ts
- *   - types/device.ts
- *   - types/record.ts
- *   - utils/date.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - components/detail/DetailPanel.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useState } from 'react'
 import { usePermission } from '../../hooks/usePermission'
 import type { Device } from '../../types/device'

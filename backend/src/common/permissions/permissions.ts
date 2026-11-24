@@ -1,14 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ตารางสิทธิ์ตามบทบาทฝั่ง backend (ใครแก้ได้ ใครลบได้ ใครอนุมัติได้) —
- *   ใช้ตัดสินจริงว่าคำขอนั้นทำได้หรือไม่
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - modules/users/entities/user.entity.ts
- * ── จบคู่มือไฟล์ ──
- */
 import type { User } from '../../modules/users/entities/user.entity.ts';
 
 /** ตารางสิทธิ์ตามบทบาท (เทียบ Perm ใน mockup) */

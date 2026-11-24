@@ -1,30 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   แผงรายละเอียดที่เลื่อนออกมาด้านขวาเมื่อกดอุปกรณ์หรือ Request — รวมทุกส่วน (Request, Inspection,
- *   Service Person, Customer, Report) โหลดข้อมูลและบันทึกการแก้ไข
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/equipment.api.ts
- *   - api/inspections.api.ts
- *   - api/query-keys.ts
- *   - components/calendar/CalendarModal.tsx
- *   - components/common/EmptyState.tsx
- *   - components/detail/DetailHeader.tsx
- *   - components/detail/SlidePanel.tsx
- *   - components/detail/sections/InspectionSection.tsx
- *   - components/detail/sections/PersonSection.tsx
- *   - components/detail/sections/ReportSection.tsx
- *   - components/detail/sections/RequestSection.tsx
- *   - components/ui/Button.tsx
- *   - …และอีก 6 ไฟล์ (ดู docs/code-guide/file-map.md)
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - pages/category/CategoryPage.tsx
- *   - pages/my-request/index.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getEquipment, getInspectionForm, updateEquipment } from '../../api/equipment.api'
@@ -59,7 +32,9 @@ type DetailPanelProps = {
 export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClose }: DetailPanelProps) {
   const qc = useQueryClient()
   const { user } = useAuth()
-  const canEdit = usePermission().canEdit()
+  const perm = usePermission()
+  const canEdit = perm.canEdit()
+  const canApprove = perm.canApprove()
   const [calendarOpen, setCalendarOpen] = useState(false)
 
   const { data: device, isLoading: loadingDevice } = useQuery({
@@ -142,7 +117,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
         </EmptyState>
       ) : (
         <>
-          <RequestSection key={`req-${r.id}`} record={r} device={d} canEdit={canEdit} onSave={(v) => saveSection('request', v)} />
+          <RequestSection key={`req-${r.id}`} record={r} device={d} canEdit={canEdit} canApprove={canApprove} onSave={(v) => saveSection('request', v)} />
           {d.form !== 'std' && (
             <InspectionSection key={`ins-${r.id}`} form={form} value={r.inspection} canEdit={canEdit} onSave={(v) => saveSection('inspection', v)} />
           )}

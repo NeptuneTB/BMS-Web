@@ -1,20 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ข้อมูลตั้งต้นของ backend ปลอม: รายชื่ออุปกรณ์ บัญชีทดสอบ (admin1 / tech1 / user1 ฯลฯ)
- *   แบบฟอร์มตรวจไฟฟ้า และ Request ตัวอย่าง
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - types/device.ts
- *   - types/record.ts
- *   - types/user.ts
- *   - utils/date.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - mocks/handlers.ts
- * ── จบคู่มือไฟล์ ──
- */
 /* =====================================================================
    ข้อมูลจำลองสำหรับทดสอบระบบ (ยกมาจาก mockup data.js) — ลบทั้งโฟลเดอร์ mocks ได้เมื่อต่อ backend จริง
    ===================================================================== */
@@ -297,8 +280,11 @@ export function buildSeed(): MockDb {
   const records: MockRecord[] = SEED_PLAN.map(([devId, off, day], idx) => {
     const dev = DEVICES.find((d) => d.id === devId)!
     const date = dateOf(off, day)
-    const status = date < today ? 'เสร็จสิ้น' : date === today ? 'กำลังดำเนินการ' : 'รอดำเนินการ'
-    const done = status === 'เสร็จสิ้น'
+    const recent = date < today && date >= dateOf(0, now.getDate() - 7) // ผ่านมาไม่เกิน 7 วัน
+    // งานที่เพิ่งผ่านมาบางส่วน = ช่างส่งแล้ว รอ Admin ยืนยัน (ให้เห็นตัวอย่างสถานะ รอการยืนยัน)
+    const status: MaintenanceRecord['status'] =
+      recent && idx % 2 === 0 ? 'รอการยืนยัน' : date < today ? 'เสร็จสิ้น' : date === today ? 'กำลังดำเนินการ' : 'รอดำเนินการ'
+    const done = status === 'เสร็จสิ้น' || status === 'รอการยืนยัน'
     const tech = acc(techOf(devId))
     const cust = acc(['user2', 'user3', 'user4', 'user1'][idx % 4])
     const key = `${devId}|${off}|${day}`
@@ -318,6 +304,11 @@ export function buildSeed(): MockDb {
       files: [],
       createdBy: reqBy,
       createdAt: Date.now() - (SEED_PLAN.length - idx) * 3600e3,
+      // ตั้งยืนยันอัตโนมัติไว้บางรายการ (3 วัน) ที่เหลือ Admin ต้องยืนยันเอง
+      autoConfirmHours: idx % 3 === 0 ? 72 : null,
+      submittedAt: status === 'รอการยืนยัน' ? Date.now() - 3600e3 : null,
+      confirmedBy: status === 'เสร็จสิ้น' ? 'admin1' : null,
+      confirmedAt: status === 'เสร็จสิ้น' ? new Date(date).getTime() : null,
     }
     if (status !== 'รอดำเนินการ') {
       rec.servicePerson = { company: tech.company, name: `${tech.firstName} ${tech.lastName}`, signature: done ? sigSvg(tech.firstName) : '', date: done ? date : '' }

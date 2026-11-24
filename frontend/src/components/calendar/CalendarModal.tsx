@@ -1,25 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หน้าต่างปฏิทินรายเดือน แสดงว่าวันไหนมีงานตรวจ (ใช้ทั้งปฏิทินรวมหน้า Home
- *   และปฏิทินของอุปกรณ์แต่ละตัว)
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/inspections.api.ts
- *   - api/query-keys.ts
- *   - components/calendar/DayPopup.tsx
- *   - components/ui/Icon.tsx
- *   - constants/date.ts
- *   - hooks/useEscape.ts
- *   - types/record.ts
- *   - utils/date.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - components/detail/DetailPanel.tsx
- *   - pages/home/index.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'

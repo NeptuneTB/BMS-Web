@@ -1,30 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ศูนย์รวมของ backend — ลงทะเบียนทุกโมดูล (users, equipment, inspection-occurrences, work-orders ฯลฯ)
- *   ให้ NestJS รู้จัก ถ้าโมดูลไม่ได้อยู่ที่นี่ API ของโมดูลนั้นจะใช้ไม่ได้
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - app.controller.ts
- *   - app.service.ts
- *   - database/database.module.ts
- *   - integrations/file-storage/file-storage.module.ts
- *   - modules/attachments/attachments.module.ts
- *   - modules/audit-logs/audit-logs.module.ts
- *   - modules/auth/auth.module.ts
- *   - modules/dashboard/dashboard.module.ts
- *   - modules/equipment-catalog/equipment-catalog.module.ts
- *   - modules/equipment/equipment.module.ts
- *   - modules/health/health.module.ts
- *   - modules/inspection-occurrences/inspection-occurrences.module.ts
- *   - …และอีก 10 ไฟล์ (ดู docs/code-guide/file-map.md)
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - main.ts
- *   - backend/test/app.e2e-spec.ts
- * ── จบคู่มือไฟล์ ──
- */
 import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.ts';

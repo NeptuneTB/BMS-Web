@@ -1,13 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   เทสต์ครบวงจรตัวอย่าง: เปิดระบบขึ้นมาแล้วเรียก URL หน้าแรกดูว่าตอบถูก
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - backend/src/app.module.ts
- * ── จบคู่มือไฟล์ ──
- */
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';

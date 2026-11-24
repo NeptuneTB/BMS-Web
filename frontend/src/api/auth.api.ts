@@ -1,19 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ฟังก์ชันเรื่องเข้าสู่ระบบ: login, logout และถามว่าใครล็อกอินอยู่ (me) — ตอนนี้ตอบจากข้อมูลจำลอง
- *   (mocks/handlers.ts)
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - config/env.ts
- *   - mocks/handlers.ts
- *   - types/user.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - context/AuthContext.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import type { User } from '../types/user'
 import { env } from '../config/env'
 

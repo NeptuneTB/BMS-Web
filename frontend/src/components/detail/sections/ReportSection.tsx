@@ -1,28 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ส่วน Report ในแผง: อัปโหลด/ดู/ลบ รูปภาพและเอกสารของงาน
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/attachments.api.ts
- *   - components/detail/SectionHeader.tsx
- *   - components/detail/report/DocList.tsx
- *   - components/detail/report/ImageGrid.tsx
- *   - components/detail/report/ImageViewer.tsx
- *   - components/ui/Button.tsx
- *   - components/ui/ConfirmDialog.tsx
- *   - components/ui/Modal.tsx
- *   - hooks/useToast.ts
- *   - types/attachment.ts
- *   - types/record.ts
- *   - utils/file.ts
- *   - …และอีก 1 ไฟล์ (ดู docs/code-guide/file-map.md)
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - components/detail/DetailPanel.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useRef, useState } from 'react'
 import { deleteAttachment, downloadAttachment, uploadAttachment } from '../../../api/attachments.api'
 import { toast } from '../../../hooks/useToast'

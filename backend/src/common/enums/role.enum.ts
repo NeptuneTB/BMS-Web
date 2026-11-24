@@ -1,17 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   รายชื่อบทบาทผู้ใช้ 4 แบบ: SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
- *   พร้อมคำอธิบายว่าแต่ละบทบาททำอะไรได้
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - common/decorators/roles.decorator.ts
- *   - modules/users/dto/create-user.dto.ts
- *   - modules/users/dto/update-user.dto.ts
- *   - modules/users/entities/user.entity.ts
- * ── จบคู่มือไฟล์ ──
- */
 /**
  * บทบาทผู้ใช้ (ADR-0002)
  * mockup เดิม: admin L1 → SuperAdmin, admin L2 → Admin, tech → Technician, user → Viewer

@@ -1,30 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ตารางเส้นทาง: จับคู่ที่อยู่ (URL) กับหน้าที่จะแสดง เช่น /ups แสดงหน้า UPS
- *   หน้าที่ต้องล็อกอินจะถูกครอบด้วย ProtectedRoute และทุกหน้า (ยกเว้น Login) แสดงอยู่ในโครงเมนูซ้าย +
- *   แถบบน
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - app/router/ProtectedRoute.tsx
- *   - components/layout/AppLayout.tsx
- *   - config/routes.ts
- *   - pages/audit-logs/index.tsx
- *   - pages/battery/index.tsx
- *   - pages/chiller/index.tsx
- *   - pages/dashboard/index.tsx
- *   - pages/electrical-system/index.tsx
- *   - pages/equipment/index.tsx
- *   - pages/home/index.tsx
- *   - pages/inspection-templates/index.tsx
- *   - pages/inspections/index.tsx
- *   - …และอีก 12 ไฟล์ (ดู docs/code-guide/file-map.md)
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - App.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from '../../components/layout/AppLayout'
 import { ROUTES } from '../../config/routes'

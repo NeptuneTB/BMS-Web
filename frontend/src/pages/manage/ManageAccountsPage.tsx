@@ -1,28 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   หน้าจัดการบัญชี (ใช้ร่วมกันทั้งกลุ่มช่าง / ผู้ใช้ทั่วไป / Admin): ตารางรายชื่อ ปุ่มเพิ่ม
- *   และเปิดแผงจัดการ
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/query-keys.ts
- *   - api/users.api.ts
- *   - components/ui/Button.tsx
- *   - components/ui/ListTable.tsx
- *   - constants/manage.ts
- *   - hooks/useAuth.ts
- *   - pages/manage/AccountForm.tsx
- *   - pages/manage/ManagePanel.tsx
- *   - types/user.ts
- *   - utils/labels.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - pages/manage-admin/index.tsx
- *   - pages/manage-tech/index.tsx
- *   - pages/manage-user/index.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { listUsers } from '../../api/users.api'

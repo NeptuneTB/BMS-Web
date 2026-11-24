@@ -1,24 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   กระดิ่งแจ้งเตือนมุมบน: แสดงจำนวนงานที่ใกล้ถึงกำหนด/เลยกำหนด กดแล้วเห็นรายการ
- *   และกดรายการเพื่อเปิดงานนั้น
- *
- * ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้:
- *   - api/notifications.api.ts
- *   - api/query-keys.ts
- *   - components/ui/Icon.tsx
- *   - components/ui/PopupMenu.tsx
- *   - config/routes.ts
- *   - types/notification.ts
- *   - utils/date.ts
- *   - utils/labels.ts
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - components/layout/Topbar.tsx
- * ── จบคู่มือไฟล์ ──
- */
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
@@ -71,14 +50,14 @@ export default function NotificationBell() {
           <button
             key={n.recordId}
             type="button"
-            className={'notif' + (n.diff < 0 ? ' late' : n.diff === 0 ? ' now' : '')}
+            className={'notif' + (n.status === 'รอการยืนยัน' ? ' review' : n.diff < 0 ? ' late' : n.diff === 0 ? ' now' : '')}
             onClick={() => openRecord(n)}
           >
             <div className="notif-top">
               <b>
                 {catLabel(n.device.cat)} · {devLabel(n.device)}
               </b>
-              <span className="notif-day">{dayLabel(n.diff)}</span>
+              <span className="notif-day">{n.status === 'รอการยืนยัน' ? 'รอการยืนยัน' : dayLabel(n.diff)}</span>
             </div>
             <div className="notif-sub">
               {fmtDate(n.date)} · {n.service || 'Request'}

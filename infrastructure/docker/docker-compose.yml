@@ -1,9 +1,3 @@
-# คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
-#
-# ไฟล์นี้ทำอะไร:
-#   สั่งเปิดโปรแกรมพื้นฐานที่ระบบต้องใช้ตอนพัฒนาด้วยคำสั่งเดียว: ฐานข้อมูล PostgreSQL และ Redis
-#   (ที่พักคิวงาน)
-# ── จบคู่มือไฟล์ ──
 # Development stack: PostgreSQL + Redis (+ app เมื่อพร้อม)
 # ใช้: docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env up -d
 name: bms

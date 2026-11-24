@@ -1,0 +1,61 @@
+# `frontend/src/pages/manage-tech/index.tsx`
+
+> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/manage-tech/`](README.md) · ไฟล์จริง: [`frontend/src/pages/manage-tech/index.tsx`](../../../../../../frontend/src/pages/manage-tech/index.tsx)
+
+## ไฟล์นี้ทำอะไร
+
+หน้าจัดการบัญชีช่าง (Technician) — เรียกหน้าจัดการบัญชีกลาง
+
+## เชื่อมกับไฟล์อื่น
+
+**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+
+- [`frontend/src/pages/manage/ManageAccountsPage.tsx`](../manage/ManageAccountsPage.tsx.md)
+
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
+
+- [`frontend/src/app/router/routes.tsx`](../../app/router/routes.tsx.md)
+
+## อธิบายทีละบรรทัด
+
+> เลขบรรทัดตรงกับไฟล์จริง
+
+**บรรทัด 1**
+
+```tsx
+import ManageAccountsPage from '../manage/ManageAccountsPage'
+```
+
+ดึงหน้าจัดการบัญชีกลาง
+
+**บรรทัด 3**
+
+```tsx
+/** หน้าจัดการบัญชี (tech) */
+```
+
+คอมเมนต์
+
+**บรรทัด 4**
+
+```tsx
+export default function ManageTech() {
+```
+
+ประกาศหน้า ManageTech
+
+**บรรทัด 5**
+
+```tsx
+  return <ManageAccountsPage kind="technician" />
+```
+
+แสดงหน้าจัดการบัญชี กลุ่ม technician
+
+**บรรทัด 6**
+
+```tsx
+}
+```
+
+ปิดหน้า

@@ -1,16 +1,3 @@
-/*
- * คู่มือไฟล์ (สร้างโดย scripts/code-guide.mjs — แก้คำอธิบายที่ docs/code-guide/descriptions.json แล้วรัน node scripts/code-guide.mjs)
- *
- * ไฟล์นี้ทำอะไร:
- *   ตารางรายการมาตรฐาน (หัวตาราง แถว ไฮไลต์แถวที่เลือก และข้อความตอนกำลังโหลด/ไม่มีข้อมูล)
- *
- * ไฟล์ที่เรียกใช้ไฟล์นี้:
- *   - pages/category/CategoryPage.tsx
- *   - pages/home/UpcomingList.tsx
- *   - pages/manage/ManageAccountsPage.tsx
- *   - pages/my-request/index.tsx
- * ── จบคู่มือไฟล์ ──
- */
 export type ListColumn = { label: string; cls?: string }
 export type ListRow = { key: string; cells: React.ReactNode[] }
 
