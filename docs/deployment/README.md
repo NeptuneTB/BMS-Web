@@ -1,21 +1,35 @@
 # Deployment (On-premise)
 
-## การเข้าถึงระบบ (ตัดสินแล้ว)
+## การเข้าถึงระบบ (ตัดสินแล้ว — ADR-0004)
 
-ใช้งานเว็บได้ผ่าน **เครือข่ายภายในองค์กร หรือ VPN ขององค์กรเท่านั้น** — ไม่เปิดสู่ Internet
+**เข้าเว็บได้จาก Internet ที่ไหนก็ได้** (เน็ตบ้าน / มือถือ / เน็ตองค์กร) — ส่วน Server, ฐานข้อมูล และ NAS อยู่ในองค์กร ไม่ขึ้น Cloud
 
 | เรื่อง | ข้อกำหนด |
 |---|---|
-| ผู้ใช้ | เข้าได้จากเครื่องใน LAN ขององค์กร หรือเชื่อมผ่าน VPN ขององค์กร |
-| Internet → ระบบ | ปิดทั้งหมด: ไม่มี Public IP / Port forwarding / Public DNS |
-| Firewall | รับเฉพาะ Subnet ภายในและ Subnet ของ VPN เข้า Nginx พอร์ต 443 (HTTPS) เท่านั้น |
-| ชื่อเว็บ | Internal DNS เช่น `bms.<โดเมนภายใน>` |
-| HTTPS | ใบรับรองจาก CA ภายในองค์กร |
-| ฐานข้อมูล / Redis / Storage | อยู่ Application VLAN ผู้ใช้เข้าถึงตรงไม่ได้ |
-| VPN (นอกสถานที่) | อนุญาต — ใช้ VPN ขององค์กร |
-| Cloudflare R2 | พักไว้ก่อน (ยังไม่อนุมัติ) — ถ้าใช้ภายหลัง จะเปิดเฉพาะการเชื่อมต่อขาออก |
+| ผู้ใช้ | เข้าได้จากทุกเครือข่ายผ่าน HTTPS ต้องล็อกอินด้วยบัญชีในระบบ |
+| เปิดออก Internet | เฉพาะ Nginx (Reverse Proxy): 443 (HTTPS) และ 80 (redirect ไป 443) — Port อื่นปิดหมด |
+| ชื่อเว็บ | Public DNS เช่น `bms.<โดเมนองค์กร>` ชี้ไป Public IP ขององค์กร |
+| HTTPS | ใบรับรองจาก CA สาธารณะ (Let's Encrypt หรือซื้อ) — ต่ออายุอัตโนมัติ |
+| API / Worker / PostgreSQL / Redis | อยู่หลัง Firewall ไม่มี Public IP เข้าได้เฉพาะจาก Nginx / ภายใน |
+| ที่เก็บไฟล์ | NAS ที่ต่อกับ Server ผ่าน NFS — ไม่เปิดออก Internet ไฟล์วิ่งผ่าน API เสมอ |
+| Cloud | ไม่ใช้ (ไม่มี Cloudflare R2 / S3 ภายนอก) |
 
-รายละเอียด: `docs/architecture/building-maintenance-system-architecture.md` หัวข้อ 12
+## ความปลอดภัยที่ต้องมีเพราะเปิดสู่ Internet
+
+- จำกัดจำนวนครั้งล็อกอินผิด + ล็อกบัญชีชั่วคราว
+- Rate limit ที่ Nginx (โดยเฉพาะ `/api/v1/auth/login`)
+- Security headers: HSTS, X-Content-Type-Options, X-Frame-Options / CSP
+- นโยบายรหัสผ่านขั้นต่ำ, session/token หมดอายุและเพิกถอนได้
+- Audit log การล็อกอินและการจัดการบัญชี
+- อัปเดตแพตช์ OS / Nginx / Node.js สม่ำเสมอ
+- พิจารณา MFA สำหรับบัญชี Admin / Super Admin
+
+## ที่เก็บไฟล์ (NAS)
+
+- Mount NAS เข้ากับเครื่อง API / Worker ผ่าน NFS แล้วตั้ง `FILE_STORAGE_PROVIDER=nfs` และ `FILE_STORAGE_ROOT=<path ที่ mount>`
+- Backup ไฟล์บน NAS แยกจาก Backup ฐานข้อมูล (Snapshot + สำเนาแยกชุด) ตาม RPO 24 ชม. / RTO 4 ชม.
+
+รายละเอียด: `docs/architecture/building-maintenance-system-architecture.md` หัวข้อ 3.6, 9 และ 12
 
 ## ยังต้องทำ
 

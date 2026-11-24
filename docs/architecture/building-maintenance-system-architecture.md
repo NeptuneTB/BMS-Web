@@ -23,7 +23,7 @@
 - **Backend:** NestJS + TypeScript
 - **Database:** PostgreSQL
 - **ORM:** Prisma
-- **File Storage:** ใช้ Storage ภายในองค์กรเป็นค่าเริ่มต้น เช่น NAS/NFS
+- **File Storage:** NAS ที่ต่อกับ Server (NFS) — ไม่ใช้ Cloud (ADR-0004)
 - **Background Jobs:** NestJS Worker + Redis + BullMQ
 - **Identity:** บัญชีผู้ใช้และล็อกอินในระบบเอง (PostgreSQL) + RBAC — ไม่ใช้ Keycloak (ADR-0003)
 - **Infrastructure:** Linux + Container Runtime + Nginx/HAProxy
@@ -253,7 +253,7 @@ Backend ยังต้องตรวจสอบ Permission และ Data Sco
 
 ### 3.6 File Storage สำหรับ On-premise
 
-**ค่าเริ่มต้น:** NAS + NFS ภายในองค์กร
+**ตัดสินแล้ว:** NAS ที่ต่อกับ Server ผ่าน NFS — ไม่ขึ้น Cloud (ADR-0004)
 
 เหตุผล:
 
@@ -267,7 +267,7 @@ Backend ยังต้องตรวจสอบ Permission และ Data Sco
 - Ceph Object Gateway (RGW): เมื่อองค์กรต้องการ S3-Compatible Object Storage ภายในองค์กรและมีทีม Infrastructure ดูแล
 - SeaweedFS: ทางเลือก Self-hosted Object Storage ที่ควรทำ Proof of Concept และทดสอบ Backup/Restore/API Compatibility ก่อนใช้งานจริง
 
-**Cloudflare R2:** เป็น Cloud Object Storage ไม่ใช่ On-premise Storage จึงไม่ใช่ค่าเริ่มต้นภายใต้ข้อกำหนดนี้ ใช้ได้เฉพาะเมื่อองค์กรอนุมัติให้เก็บไฟล์บน Cloud ภายนอก และผ่านนโยบาย Data Residency, Data Classification, Network และ Security แล้ว
+**Cloudflare R2:** ตัดออกแล้ว — ไม่ใช้ Cloud Storage (ADR-0004)
 
 **หลักออกแบบ:** สร้าง `FileStorageService` Interface ใน Backend เพื่อไม่ผูก Business Logic กับ NAS, NFS หรือ S3 API โดยตรง
 
@@ -329,6 +329,8 @@ Backend ยังต้องตรวจสอบ Permission และ Data Sco
 - Team / Department (ถ้าจำเป็น)
 
 ### 4.2 Equipment Management
+
+> **ตัดสินแล้ว:** รายการอุปกรณ์ (รหัส / ชื่อ / หมวด) ล็อกไว้ตายตัว ไม่มีหน้าเพิ่ม/ลบบนเว็บ — แก้ได้เฉพาะ Model, Serial Number และ Location (`docs/requirements/open-questions.md`)
 
 - Equipment Register
 - Equipment Category
@@ -853,7 +855,7 @@ Implementation สำหรับ NFS จะอ่าน/เขียนผ่�
 6. Backend บันทึก Metadata ใน PostgreSQL
 7. หากบันทึก Metadata ล้มเหลว ต้องมีการ Cleanup/Recovery เพื่อไม่ให้เกิด Orphan File
 
-สำหรับ S3-compatible Storage ภายใน:
+สำหรับ S3-compatible Storage ภายใน (ไม่ได้ใช้ — ระบบเก็บไฟล์บน NAS ผ่าน NFS ตาม ADR-0004 ไฟล์จึงวิ่งผ่าน Backend เสมอ):
 
 - อาจใช้ Presigned URL เพื่อให้ Browser Upload โดยตรง
 - Backend เป็นผู้สร้าง URL หลังตรวจสิทธิ์และกำหนด Key/Expiry
@@ -991,9 +993,9 @@ GET    /api/v1/attachments/:id/download
 ### 12.1 Logical Deployment
 
 ```text
-Internal Users (อยู่ในเครือข่ายองค์กรเท่านั้น)
+Users (อยู่ที่ไหนก็ได้: เน็ตบ้าน / มือถือ / เน็ตองค์กร)
      |
-Company LAN / VPN ขององค์กร (ไม่เปิดสู่ Internet)
+Internet (HTTPS 443 เท่านั้น)
      |
 Firewall / VLAN
      |
@@ -1020,13 +1022,13 @@ Monitoring และ Internal Registry อาจอยู่บน VM/Server แ
 
 ### 12.2 Network Segmentation
 
-**ตัดสินแล้ว: ใช้งานเว็บได้ผ่านเครือข่ายภายในองค์กร หรือ VPN ขององค์กรเท่านั้น** (ดู `docs/requirements/open-questions.md`)
+**ตัดสินแล้ว: เข้าเว็บได้จาก Internet ที่ไหนก็ได้** — ตัว Server และ NAS ยังอยู่ในองค์กร (ADR-0004)
 
-- ไม่เปิดระบบสู่ Internet: ไม่มี Public IP, ไม่ทำ Port forwarding, ไม่ลง Public DNS
-- Firewall รับเฉพาะ Traffic จาก Subnet ภายในองค์กรที่กำหนด เข้า Reverse Proxy (HTTPS 443) เท่านั้น
-- ใช้ Internal DNS (เช่น `bms.<โดเมนภายใน>`) และใบรับรอง TLS จาก CA ภายในองค์กร
-- ผู้ใช้นอกสถานที่เข้าได้ผ่าน VPN ขององค์กรเท่านั้น — Firewall ต้องอนุญาต Subnet ของ VPN ด้วย
-- Cloudflare R2 พักไว้ก่อน (ยังไม่อนุมัติ) — ถ้าเลือกใช้บริการภายนอกภายหลัง จะเป็นการเชื่อมต่อ **ขาออก** จากเครื่อง Server/Browser ไปหาบริการนั้นเท่านั้น ต้องเปิด Firewall ขาออกแยก และไม่ทำให้ระบบเปิดรับจากภายนอก
+- เปิดเฉพาะ Reverse Proxy (Nginx) ออก Internet ที่ HTTPS 443 (และ 80 ไว้ redirect ไป 443 / ต่ออายุใบรับรอง) — Port อื่นปิดหมด
+- Public DNS (เช่น `bms.<โดเมนองค์กร>`) ชี้ไปที่ Public IP ของ Firewall/Reverse Proxy
+- ใบรับรอง TLS จาก CA สาธารณะ (เช่น Let's Encrypt หรือใบที่องค์กรซื้อ) — CA ภายในใช้ไม่ได้ เพราะเครื่องนอกองค์กรไม่รู้จัก
+- API, Worker, PostgreSQL, Redis และ NAS อยู่หลัง Firewall ไม่มี Public IP
+- เพราะเปิดสู่ Internet ต้องมีเพิ่ม: จำกัดจำนวนครั้งล็อกอินผิด / ล็อกบัญชีชั่วคราว, rate limit ที่ Nginx, security headers (HSTS ฯลฯ), รหัสผ่านขั้นต่ำที่เข้มขึ้น, audit log การล็อกอิน, อัปเดตแพตช์สม่ำเสมอ และพิจารณา MFA สำหรับ Admin
 
 - Client VLAN เข้าถึงเฉพาะ Reverse Proxy/API ผ่าน Port ที่อนุญาต
 - Application VLAN เข้าถึง PostgreSQL, Redis และ Storage เฉพาะ Port ที่ต้องใช้
@@ -1562,7 +1564,7 @@ AI/ทีมพัฒนาควรช่วยรวบรวมคำตอ�
 
 1. ใช้ Architecture baseline นี้เป็นจุดเริ่มต้น แต่ห้ามถือ Assumption ที่ยังไม่ยืนยันเป็น Requirement
 2. อย่าเปลี่ยน Stack หลักโดยไม่มีเหตุผลเชิงเทคนิคหรือข้อจำกัดขององค์กร
-3. คง On-premise เป็นข้อกำหนดหลัก จนกว่าจะได้รับอนุมัติให้ใช้ Cloud
+3. คง On-premise เป็นข้อกำหนดหลัก — ไม่ใช้ Cloud (ADR-0004)
 4. ห้ามแนะนำ Cloudflare R2 เป็น Storage หลักของ On-premise โดยไม่แจ้งว่าเป็น Cloud Service และต้องผ่านการอนุมัติข้อมูลก่อน
 5. ใช้ PostgreSQL เป็น Source of Truth; Redis/BullMQ เป็น Queue เท่านั้น
 6. แยก Maintenance Plan ออกจาก Inspection Occurrence

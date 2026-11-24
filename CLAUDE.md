@@ -26,7 +26,7 @@
   - `auth`, `users` (เดิม accounts), `equipment` (เดิม devices), `equipment-catalog`, `maintenance-plans`, `inspection-templates`, `inspection-occurrences` (รวม records / my-requests / calendar เดิม), `work-orders`, `attachments`, `notifications`, `roles-permissions`, `audit-logs`, `settings`, `reports`, `dashboard`, `health`, `outbox`, `seed`
   - ไม่มี `organizations` / `buildings` / `locations` (องค์กรเดียว, ตำแหน่งเป็นข้อความ) และ `data-transfer` (ไม่มี Import)
 - `worker/` — scheduler + processors (inspection-scheduler, notification, report, file-processing) + outbox dispatcher (BullMQ บน Redis)
-- `integrations/` — `file-storage` (interface เดียว สลับ provider ได้; provider จริงยังไม่เลือก — R2 รออนุมัติ) — ไม่มี email (แจ้งเตือนแค่กระดิ่งบนเว็บ)
+- `integrations/` — `file-storage` (interface เดียว; ใช้ NAS ผ่าน NFS — ไม่ใช้ Cloud, ADR-0004) — ไม่มี email (แจ้งเตือนแค่กระดิ่งบนเว็บ)
 - `database/` — `PrismaService` (ต่อ DB ผ่าน `@prisma/adapter-pg`)
 - `common/` — guards, decorators, permissions, filters, interceptors, pipes, dto, enums, utils
 - `config/` — app / redis / storage config
@@ -37,6 +37,7 @@
 - **Backend**: เป็นโครงเปล่าทั้งหมด — method ใน service มีแค่คอมเมนต์ `// TODO`
 - **Database**: `schema.prisma` ยังไม่มี model (มีแค่รายชื่อ model ที่ต้องทำเป็น TODO) ยังไม่มี migration
 - ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; ตัด Keycloak (ADR-0003); รายละเอียดดู `docs/requirements/open-questions.md`
+- อุปกรณ์ล็อกไว้ตายตัว (รหัส / ชื่อ / หมวด — ไม่มีหน้าเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง
 - ไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความใน Request และ Equipment; แจ้งเตือนมีแค่กระดิ่งบนเว็บ; checklist เป็น true/false; ผลตรวจ, คำขอเลื่อน/ข้ามรอบ และการปิด Work Order ต้องให้ Admin อนุมัติ; งานที่ช่างส่งเป็นสถานะ "รอการยืนยัน" (ช่างตั้ง เสร็จสิ้น เองไม่ได้) Admin ยืนยัน/ส่งกลับ หรือยืนยันอัตโนมัติตามเวลาที่ตั้งตอนสร้าง Request — แจ้งเตือนรายการนี้เห็นเฉพาะ Admin (`docs/database/state-diagrams.md`); สถานะที่แสดงบนเว็บเป็นภาษาไทยทั้งหมด
 - Frontend ใช้บทบาท `SUPER_ADMIN` / `ADMIN` / `TECHNICIAN` / `VIEWER` เหมือน backend; ไฟล์ api ตรงกับโมดูล backend: `users.api` (เดิม accounts), `equipment.api` (เดิม devices), `inspections.api` (เดิม records + my-requests + calendar)
 
@@ -74,10 +75,10 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 ## หลักการออกแบบที่ตกลงแล้ว
 
 - Modular Monolith + Worker แยก process (ADR-0001) — ไม่ทำ microservices
-- ใช้งานได้ผ่านเครือข่ายภายในองค์กร หรือ VPN ขององค์กรเท่านั้น ไม่เปิดสู่ Internet (Internal DNS + TLS จาก CA ภายใน) — `docs/deployment/README.md`
+- เข้าเว็บได้จาก Internet ที่ไหนก็ได้ ผ่าน HTTPS (เปิดออกนอกเฉพาะ Nginx) แต่ Server / DB / NAS อยู่ในองค์กร ไม่ขึ้น Cloud (ADR-0004, `docs/deployment/README.md`) — ความปลอดภัยด้านล็อกอินต้องเข้มเพราะเปิดสู่ Internet
 - บัญชีและล็อกอินทำเองใน backend เก็บใน PostgreSQL (password เป็น bcrypt hash) — ไม่ใช้ Keycloak (ADR-0003); ห้ามมี secret ฝั่ง browser
 - เวลาเก็บเป็น `TIMESTAMPTZ` (UTC) แสดงผลเป็น Asia/Bangkok
-- ไฟล์แนบไม่เก็บใน DB — เก็บแค่ `storage_key` + metadata ส่วนไฟล์อยู่ใน file storage (ยังไม่เลือก provider: Cloudflare R2 รออนุมัติ)
+- ไฟล์แนบไม่เก็บใน DB — เก็บแค่ `storage_key` + metadata ส่วนไฟล์อยู่บน NAS ที่ต่อกับ Server ผ่าน NFS (ADR-0004)
 - แยก Maintenance Plan ออกจาก Inspection Occurrence; กันสร้างซ้ำด้วย unique (`maintenancePlanId`, `scheduledAt`); รอบถัดไปนับจากวันที่กำหนด
 - งานส่งแจ้งเตือน/งานเบื้องหลังใช้ Outbox pattern + idempotency
 
