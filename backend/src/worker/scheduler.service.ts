@@ -13,6 +13,11 @@ export class SchedulerService {
     // TODO
   }
 
+  /** ทุก 15 นาที: ยืนยันอัตโนมัติงานที่ รอการยืนยัน ครบเวลาที่ตั้งไว้ตอนสร้าง Request (records.service.autoConfirmDue) */
+  async autoConfirmPendingRecords() {
+    // TODO
+  }
+
   /** ตรวจงานใกล้ครบกำหนด / เกินกำหนด */
   async hourlyCheckDue() {
     // TODO

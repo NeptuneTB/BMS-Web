@@ -25,4 +25,8 @@ export interface MaintenanceRecord {
   files: Attachment[];
   createdBy: string; // username ผู้แจ้ง
   createdAt: number;
+  autoConfirmHours?: number | null; // ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (null = Admin ต้องยืนยันเอง) — กำหนดตอนสร้าง Request
+  submittedAt?: number | null; // เวลาที่ช่างส่งงาน (เข้าสถานะ Pending Confirmation)
+  confirmedBy?: string | null; // ผู้ยืนยัน — 'auto' = ระบบยืนยันอัตโนมัติ
+  confirmedAt?: number | null;
 }

@@ -50,14 +50,14 @@ export default function NotificationBell() {
           <button
             key={n.recordId}
             type="button"
-            className={'notif' + (n.diff < 0 ? ' late' : n.diff === 0 ? ' now' : '')}
+            className={'notif' + (n.status === 'รอการยืนยัน' ? ' review' : n.diff < 0 ? ' late' : n.diff === 0 ? ' now' : '')}
             onClick={() => openRecord(n)}
           >
             <div className="notif-top">
               <b>
                 {catLabel(n.device.cat)} · {devLabel(n.device)}
               </b>
-              <span className="notif-day">{dayLabel(n.diff)}</span>
+              <span className="notif-day">{n.status === 'รอการยืนยัน' ? 'รอการยืนยัน' : dayLabel(n.diff)}</span>
             </div>
             <div className="notif-sub">
               {fmtDate(n.date)} · {n.service || 'Request'}

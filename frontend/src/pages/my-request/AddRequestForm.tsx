@@ -9,6 +9,7 @@ import Icon from '../../components/ui/Icon'
 import MenuItem from '../../components/ui/MenuItem'
 import PopupMenu from '../../components/ui/PopupMenu'
 import { CATEGORIES } from '../../constants/categories'
+import { AUTO_CONFIRM_UNITS, autoConfirmLabel } from '../../constants/status'
 import { toast } from '../../hooks/useToast'
 import type { DeviceCategory } from '../../types/device'
 import { todayStr } from '../../utils/date'
@@ -20,9 +21,27 @@ type AddRequestFormProps = {
   onClose: () => void
 }
 
-const empty = () => ({ date: todayStr(), cat: '' as DeviceCategory | '', deviceId: '', service: '', location: '', description: '' })
+const empty = () => ({
+  date: todayStr(),
+  cat: '' as DeviceCategory | '',
+  deviceId: '',
+  service: '',
+  location: '',
+  description: '',
+  // ยืนยันอัตโนมัติ: เมื่อช่างส่งงาน (รอการยืนยัน) แล้วผ่านไปตามเวลานี้ ระบบจะยืนยันเป็น เสร็จสิ้น ให้เอง
+  autoConfirm: false,
+  autoAmount: '3',
+  autoUnit: 'day' as (typeof AUTO_CONFIRM_UNITS)[number]['key'],
+})
 
-/** แผงเพิ่ม Request: Date / Device / Device Name / Service / Location / Description */
+/** แปลงค่าที่เลือกในฟอร์มเป็นจำนวนชั่วโมง (null = ไม่ยืนยันอัตโนมัติ) */
+function toHours(f: ReturnType<typeof empty>) {
+  if (!f.autoConfirm) return null
+  const unit = AUTO_CONFIRM_UNITS.find((u) => u.key === f.autoUnit)!
+  return Math.round(Number(f.autoAmount) * unit.hours)
+}
+
+/** แผงเพิ่ม Request: Date / Device / Device Name / Service / Location / Description / ยืนยันอัตโนมัติ */
 export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps) {
   const [f, setF] = useState(empty)
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
@@ -47,12 +66,15 @@ export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps)
     if (!f.date || !f.cat || !f.deviceId || !f.service.trim() || !f.location.trim()) {
       return toast('กรุณากรอกช่องที่มีเครื่องหมาย * ให้ครบ', 'err')
     }
+    const hours = toHours(f)
+    if (f.autoConfirm && !(hours && hours > 0)) return toast('กรุณาระบุเวลายืนยันอัตโนมัติเป็นตัวเลขมากกว่า 0', 'err')
     const id = await createMyRequest({
       deviceId: f.deviceId,
       date: f.date,
       service: f.service.trim(),
       location: f.location.trim(),
       description: f.description.trim(),
+      autoConfirmHours: hours,
     })
     toast('ส่ง Request เรียบร้อย')
     onDone(id)
@@ -127,6 +149,35 @@ export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps)
         <label className="f-label">Description</label>
         <div className="f-ctl">
           <textarea className="in gray" rows={4} maxLength={500} value={f.description} onChange={(e) => set({ description: e.target.value })} />
+        </div>
+
+        <label className="f-label">ยืนยันงาน</label>
+        <div className="f-ctl auto-confirm">
+          <label className="chk">
+            <input type="checkbox" checked={f.autoConfirm} onChange={(e) => set({ autoConfirm: e.target.checked })} />
+            ยืนยันอัตโนมัติเมื่อส่งงานแล้วผ่านไป
+          </label>
+          {f.autoConfirm && (
+            <div className="auto-row">
+              <input
+                className="in gray"
+                type="number"
+                min={1}
+                inputMode="numeric"
+                value={f.autoAmount}
+                onChange={(e) => set({ autoAmount: e.target.value })}
+                aria-label="จำนวน"
+              />
+              <select className="in gray" value={f.autoUnit} onChange={(e) => set({ autoUnit: e.target.value as typeof f.autoUnit })} aria-label="หน่วย">
+                {AUTO_CONFIRM_UNITS.map((u) => (
+                  <option key={u.key} value={u.key}>
+                    {u.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          <small className="muted">{autoConfirmLabel(toHours(f))} — ระหว่างนี้ Admin ยืนยันหรือส่งกลับแก้ไขได้ตลอด</small>
         </div>
 
         <div className="f-actions">

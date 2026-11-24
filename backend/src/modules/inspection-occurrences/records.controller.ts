@@ -57,9 +57,27 @@ export class RecordsController {
     // TODO
   }
 
-  /** Mark as Completed */
+  /** Mark as Completed (Admin เท่านั้น) */
   @Post(':id/complete')
   markCompleted(@Param('id') id: string) {
+    // TODO
+  }
+
+  /** ช่างส่งงาน -> รอการยืนยัน */
+  @Post(':id/submit')
+  submit(@Param('id') id: string) {
+    // TODO
+  }
+
+  /** Admin ยืนยันงาน -> เสร็จสิ้น */
+  @Post(':id/confirm')
+  confirm(@Param('id') id: string) {
+    // TODO
+  }
+
+  /** Admin ส่งงานกลับให้ช่างแก้ -> กำลังดำเนินการ */
+  @Post(':id/reject')
+  reject(@Param('id') id: string, @Body('note') note?: string) {
     // TODO
   }
 

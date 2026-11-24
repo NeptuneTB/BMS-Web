@@ -25,6 +25,7 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 - `src/components/layout/` — Sidebar, Topbar, NotificationBell, ProfileMenu
 - `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login
 - โฟลเดอร์/ไฟล์ตาม architecture อื่น ๆ (work-orders, equipment, dashboard ฯลฯ) ยังเป็นโครงว่าง — ไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ)
+- สถานะ "รอการยืนยัน": ช่างส่งงานผ่านเมนู More → Admin ยืนยัน / ส่งกลับ; ยืนยันอัตโนมัติตั้งในฟอร์มเพิ่ม Request (เก็บเป็น `autoConfirmHours`) — ข้อมูลจำลองตรวจครบเวลาทุกครั้งที่อ่านรายการ (`sweepAutoConfirm` ใน `mocks/handlers.ts`) ส่วนระบบจริงให้ Worker ทำ
 - สถานะทุกตัวที่แสดงบนหน้าเว็บเป็นภาษาไทย: type ใน `src/types/` ใช้ค่าภาษาไทยโดยตรง (คอมเมนต์ท้ายบรรทัดคือรหัสภาษาอังกฤษของ backend)
 
 ## ตัวแปร .env

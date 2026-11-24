@@ -32,7 +32,9 @@ type DetailPanelProps = {
 export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClose }: DetailPanelProps) {
   const qc = useQueryClient()
   const { user } = useAuth()
-  const canEdit = usePermission().canEdit()
+  const perm = usePermission()
+  const canEdit = perm.canEdit()
+  const canApprove = perm.canApprove()
   const [calendarOpen, setCalendarOpen] = useState(false)
 
   const { data: device, isLoading: loadingDevice } = useQuery({
@@ -115,7 +117,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
         </EmptyState>
       ) : (
         <>
-          <RequestSection key={`req-${r.id}`} record={r} device={d} canEdit={canEdit} onSave={(v) => saveSection('request', v)} />
+          <RequestSection key={`req-${r.id}`} record={r} device={d} canEdit={canEdit} canApprove={canApprove} onSave={(v) => saveSection('request', v)} />
           {d.form !== 'std' && (
             <InspectionSection key={`ins-${r.id}`} form={form} value={r.inspection} canEdit={canEdit} onSave={(v) => saveSection('inspection', v)} />
           )}

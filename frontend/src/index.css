@@ -859,6 +859,19 @@ textarea.in {
   gap: 12px;
   padding-top: 18px;
 }
+.auto-confirm {
+  display: grid;
+  gap: 8px;
+}
+.auto-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+}
+.auto-confirm .chk {
+  font-size: 17px;
+  white-space: normal;
+}
 .form-err {
   color: #c62828;
   font-size: 15px;
@@ -975,6 +988,10 @@ hr.thin {
 .st-progress {
   background: #dbeeff;
   color: #0a5cb0;
+}
+.st-review {
+  background: #f3e3f6;
+  color: #7a1a6b;
 }
 .st-done {
   background: #d9f4e1;
@@ -1415,6 +1432,10 @@ hr.thin {
 .notif.now {
   border-left-color: #f59e0b;
   background: #fffaf0;
+}
+.notif.review {
+  border-left-color: #7a1a6b;
+  background: #fbf3fc;
 }
 .notif.late {
   border-left-color: #d32f2f;

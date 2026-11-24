@@ -43,8 +43,28 @@ export class RecordsService {
     // TODO
   }
 
-  /** Mark as Completed */
+  /** Mark as Completed — เฉพาะ Admin / Super Admin (ช่างต้องใช้ submit) */
   async markCompleted(id: string) {
+    // TODO
+  }
+
+  /** ช่างส่งงาน: สถานะเป็น Pending Confirmation + บันทึก submittedAt + สร้างแจ้งเตือนให้ Admin (ผ่าน Outbox) */
+  async submit(id: string, actorId: string) {
+    // TODO
+  }
+
+  /** Admin ยืนยัน: Pending Confirmation -> Completed + บันทึก confirmedBy / confirmedAt */
+  async confirm(id: string, actorId: string) {
+    // TODO
+  }
+
+  /** Admin ส่งกลับ: Pending Confirmation -> In Progress + ล้าง submittedAt */
+  async reject(id: string, note: string | undefined, actorId: string) {
+    // TODO
+  }
+
+  /** ยืนยันอัตโนมัติ: งานที่ submittedAt + autoConfirmHours <= ตอนนี้ -> Completed (confirmedBy = 'auto') — Worker เรียกเป็นระยะ */
+  async autoConfirmDue(now: Date) {
     // TODO
   }
 

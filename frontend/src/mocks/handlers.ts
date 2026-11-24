@@ -7,6 +7,7 @@
    ===================================================================== */
 import { CATEGORIES } from '../constants/categories'
 import { env } from '../config/env'
+import { isAdminRole } from '../constants/manage'
 import type { User, Role } from '../types/user'
 import type { Attachment, AttachmentKind } from '../types/attachment'
 import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
@@ -193,7 +194,29 @@ function device(id: string): Device | null {
 
 const sortRecs = (arr: MockRecord[]) => arr.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
 
+/** ผู้ใช้ปัจจุบันเป็น Admin / Super Admin ไหม */
+const isAdmin = () => isAdminRole(currentAccount()?.role)
+
+/** ตรวจงานที่ รอการยืนยัน และตั้งยืนยันอัตโนมัติไว้ — ถ้าครบเวลาแล้ว เปลี่ยนเป็น เสร็จสิ้น
+ *  (ระบบจริงจะให้ Worker ทำตามเวลา — ข้อมูลจำลองเลยตรวจทุกครั้งที่อ่านรายการแทน) */
+function sweepAutoConfirm() {
+  const now = Date.now()
+  let changed = false
+  for (const r of db.records) {
+    if (r.status !== 'รอการยืนยัน' || !r.autoConfirmHours || !r.submittedAt) continue
+    const due = r.submittedAt + r.autoConfirmHours * 3600e3
+    if (due <= now) {
+      r.status = 'เสร็จสิ้น'
+      r.confirmedBy = 'auto'
+      r.confirmedAt = due
+      changed = true
+    }
+  }
+  if (changed) save()
+}
+
 function findRecords(f: { deviceId?: string; cat?: string; createdBy?: string } = {}) {
+  sweepAutoConfirm()
   return sortRecs(
     db.records.filter(
       (r) =>
@@ -203,7 +226,10 @@ function findRecords(f: { deviceId?: string; cat?: string; createdBy?: string } 
     ),
   )
 }
-const findRecord = (id: string) => db.records.find((r) => r.id === id)
+const findRecord = (id: string) => {
+  sweepAutoConfirm()
+  return db.records.find((r) => r.id === id)
+}
 
 async function toRecord(r: MockRecord): Promise<MaintenanceRecord> {
   return { ...clone(r), images: await Promise.all(r.images.map(toAttachment)), files: await Promise.all(r.files.map(toAttachment)) }
@@ -381,18 +407,24 @@ export async function getNearestRecord(deviceId: string): Promise<MaintenanceRec
   return toRecord(best)
 }
 
-/** แจ้งเตือน: งานที่ยังไม่เสร็จภายใน 30 วันข้างหน้า + งานที่เลยกำหนดแล้วยังไม่เสร็จ */
+/** แจ้งเตือน: งานที่ยังไม่เสร็จภายใน 30 วันข้างหน้า + งานที่เลยกำหนดแล้วยังไม่เสร็จ
+ *  + งานที่ รอการยืนยัน (แสดงเฉพาะบัญชี Admin / Super Admin และขึ้นก่อนรายการอื่น) */
 function notifications(): NotificationItem[] {
   const t = parseYmd(todayStr()).getTime()
+  const admin = isAdmin()
+  const review: NotificationItem[] = []
   const out: NotificationItem[] = []
   for (const r of findRecords()) {
     const diff = Math.round((parseYmd(r.date).getTime() - t) / 86400000)
-    const open = r.status === 'รอดำเนินการ' || r.status === 'กำลังดำเนินการ'
-    if ((diff >= 0 && diff <= 30 && open) || (diff < 0 && open)) {
-      out.push({ recordId: r.id, date: r.date, diff, status: r.status, service: r.service, device: device(r.deviceId)! })
+    const item = { recordId: r.id, date: r.date, diff, status: r.status, service: r.service, device: device(r.deviceId)! }
+    if (r.status === 'รอการยืนยัน') {
+      if (admin) review.push(item)
+      continue
     }
+    const open = r.status === 'รอดำเนินการ' || r.status === 'กำลังดำเนินการ'
+    if ((diff >= 0 && diff <= 30 && open) || (diff < 0 && open)) out.push(item)
   }
-  return out
+  return [...review, ...out]
 }
 
 export async function getUpcoming(): Promise<NotificationItem[]> {
@@ -420,6 +452,10 @@ export async function createRecord(data: RecordInput): Promise<string | null> {
     files: [],
     createdBy: currentAccount()?.username ?? '',
     createdAt: Date.now(),
+    autoConfirmHours: data.autoConfirmHours || null,
+    submittedAt: null,
+    confirmedBy: null,
+    confirmedAt: null,
   }
   db.records.push(r)
   save()
@@ -430,7 +466,11 @@ export async function updateRecordSection(id: string, section: RecordSection, da
   await delay()
   const r = findRecord(id)
   if (!r) throw new Error('ไม่พบรายการ')
-  if (section === 'request') Object.assign(r, data as Partial<MaintenanceRecord>, { id: r.id })
+  if (section === 'request') {
+    const patch = data as Partial<MaintenanceRecord>
+    if (patch.status && patch.status !== r.status) applyStatus(r, patch.status)
+    Object.assign(r, patch, { id: r.id, status: r.status })
+  }
   else if (section === 'inspection') r.inspection = clone(data as MockRecord['inspection'])
   else if (section === 'service') r.servicePerson = clone(data as SignatureBlock)
   else r.customer = clone(data as SignatureBlock)
@@ -440,11 +480,47 @@ export async function updateRecordSection(id: string, section: RecordSection, da
 export async function duplicateRecord(id: string, date: string): Promise<string | null> {
   const r = findRecord(id)
   if (!r) return null
-  return createRecord({ deviceId: r.deviceId, date, service: r.service, description: r.description, location: r.location })
+  return createRecord({ deviceId: r.deviceId, date, service: r.service, description: r.description, location: r.location, autoConfirmHours: r.autoConfirmHours })
+}
+
+/** เปลี่ยนสถานะตามกฎการยืนยัน: ช่างตั้ง เสร็จสิ้น เองไม่ได้ ต้องส่งเป็น รอการยืนยัน ก่อน */
+function applyStatus(r: MockRecord, to: MaintenanceRecord['status']) {
+  if (to === 'เสร็จสิ้น') {
+    if (!isAdmin()) throw new Error('เฉพาะ Admin ยืนยันงานเป็น เสร็จสิ้น ได้ — ให้ส่งงานเป็น รอการยืนยัน')
+    r.confirmedBy = currentAccount()?.username ?? null
+    r.confirmedAt = Date.now()
+  } else {
+    r.confirmedBy = null
+    r.confirmedAt = null
+  }
+  r.submittedAt = to === 'รอการยืนยัน' ? Date.now() : null
+  r.status = to
+}
+
+async function changeStatus(id: string, to: MaintenanceRecord['status']) {
+  await delay()
+  const r = findRecord(id)
+  if (!r) throw new Error('ไม่พบรายการ')
+  applyStatus(r, to)
+  save()
 }
 
 export async function markCompleted(id: string): Promise<void> {
-  await updateRecordSection(id, 'request', { status: 'เสร็จสิ้น' })
+  await changeStatus(id, 'เสร็จสิ้น')
+}
+
+export async function submitForConfirmation(id: string): Promise<void> {
+  await changeStatus(id, 'รอการยืนยัน')
+}
+
+export async function confirmRecord(id: string): Promise<void> {
+  if (findRecord(id)?.status !== 'รอการยืนยัน') throw new Error('รายการนี้ไม่ได้อยู่ในสถานะ รอการยืนยัน')
+  await changeStatus(id, 'เสร็จสิ้น')
+}
+
+export async function rejectRecord(id: string, _note?: string): Promise<void> {
+  if (!isAdmin()) throw new Error('เฉพาะ Admin ส่งงานกลับได้')
+  await changeStatus(id, 'กำลังดำเนินการ')
 }
 
 export async function exportRecord(id: string, _format: string): Promise<Blob | null> {

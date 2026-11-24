@@ -29,7 +29,8 @@ datasource db {
 // TODO: model InspectionResult         (inspection_results)    approvalStatus + approvedBy/approvedAt (Admin อนุมัติ)
 // TODO: model InspectionResultItem     (inspection_result_items)  passed: Boolean
 // TODO: model ScheduleChangeRequest    (schedule_change_requests)  POSTPONE / SKIP — Technician ขอ, Admin อนุมัติ
-// TODO: model MaintenanceRequest       (maintenance_requests)  Request ตาม mockup (เดิม records): location เป็นข้อความ
+// TODO: model MaintenanceRequest       (maintenance_requests)  Request ตาม mockup (เดิม records): location เป็นข้อความ;
+//       status มี PENDING_CONFIRMATION, autoConfirmHours (null = ปิด), submittedAt, confirmedBy ('auto' = ระบบ), confirmedAt
 
 // ---------- Work Orders ----------
 // TODO: model WorkOrder       (work_orders)      ปิดงานต้องให้ Admin อนุมัติ (closeApprovedBy/At)

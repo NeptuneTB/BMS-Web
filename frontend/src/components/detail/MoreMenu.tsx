@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { deleteRecord, markCompleted } from '../../api/inspections.api'
+import { confirmRecord, deleteRecord, markCompleted, rejectRecord, submitForConfirmation } from '../../api/inspections.api'
 import { usePermission } from '../../hooks/usePermission'
 import { toast } from '../../hooks/useToast'
 import type { Device } from '../../types/device'
@@ -21,7 +21,7 @@ type MoreMenuProps = {
   onDeleted: () => void
 }
 
-/** ปุ่ม More: Print / Export / Mark as Completed / Delete */
+/** ปุ่ม More: Print / Export / ส่งงาน / ยืนยันงาน / ส่งกลับแก้ไข / Mark as Completed / Delete */
 export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreMenuProps) {
   const perm = usePermission()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -39,12 +39,20 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
     downloadBlob(new Blob([JSON.stringify({ device, record }, null, 2)], { type: 'application/json' }), `${record.id}.json`)
   }
 
-  /** Mark as Completed */
-  async function handleMarkCompleted() {
-    await markCompleted(record.id)
-    toast('เปลี่ยนสถานะเป็น เสร็จสิ้น')
-    onChanged()
+  /** เรียก API แล้วแจ้งผล (error เป็น toast สีแดง) */
+  async function run(fn: () => Promise<void>, ok: string) {
+    try {
+      await fn()
+      toast(ok)
+      onChanged()
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'ทำรายการไม่สำเร็จ', 'err')
+    }
   }
+
+  const isAdmin = perm.canApprove()
+  const s = record.status
+  const closed = s === 'เสร็จสิ้น' || s === 'ยกเลิก'
 
   /** Delete (Admin) */
   async function handleDelete() {
@@ -70,7 +78,21 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
       <PopupMenu anchor={anchor} onClose={() => setAnchor(null)}>
         <MenuItem label="Print" onClick={handlePrint} />
         <MenuItem label="Export (.json)" onClick={handleExport} />
-        {perm.canEdit() && record.status !== 'เสร็จสิ้น' && <MenuItem label="Mark as Completed" onClick={handleMarkCompleted} />}
+        {/* ช่าง: ส่งงานให้ Admin ยืนยัน */}
+        {perm.canEdit() && !isAdmin && !closed && s !== 'รอการยืนยัน' && (
+          <MenuItem label="ส่งงาน (รอการยืนยัน)" onClick={() => run(() => submitForConfirmation(record.id), 'ส่งงานแล้ว — รอ Admin ยืนยัน')} />
+        )}
+        {/* Admin: ยืนยัน / ส่งกลับ งานที่ช่างส่งมา */}
+        {isAdmin && s === 'รอการยืนยัน' && (
+          <>
+            <MenuItem label="ยืนยันงาน (เสร็จสิ้น)" onClick={() => run(() => confirmRecord(record.id), 'ยืนยันงานแล้ว — สถานะ เสร็จสิ้น')} />
+            <MenuItem label="ส่งกลับให้ช่างแก้ไข" onClick={() => run(() => rejectRecord(record.id), 'ส่งกลับแล้ว — สถานะ กำลังดำเนินการ')} />
+          </>
+        )}
+        {/* Admin: ปิดงานเองได้ทันที */}
+        {isAdmin && !closed && s !== 'รอการยืนยัน' && (
+          <MenuItem label="Mark as Completed" onClick={() => run(() => markCompleted(record.id), 'เปลี่ยนสถานะเป็น เสร็จสิ้น')} />
+        )}
         {perm.canDelete() && <MenuItem label="Delete this record" danger onClick={() => setConfirmDelete(true)} />}
       </PopupMenu>
       <ConfirmDialog

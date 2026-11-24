@@ -9,7 +9,8 @@ const mock = () => import('../mocks/handlers')
 
 /* ---------- Request / งานตรวจ (เดิม records.api) ---------- */
 /** ข้อมูลตอนสร้างรายการ */
-export type RecordInput = Pick<MaintenanceRecord, 'deviceId' | 'date'> & Partial<Pick<MaintenanceRecord, 'service' | 'location' | 'description'>>
+export type RecordInput = Pick<MaintenanceRecord, 'deviceId' | 'date'> &
+  Partial<Pick<MaintenanceRecord, 'service' | 'location' | 'description' | 'autoConfirmHours'>>
 
 /** รายการ All Requests */
 export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]> {
@@ -59,10 +60,28 @@ export async function duplicateRecord(id: string, date: string): Promise<string 
   return null
 }
 
-/** Mark as Completed */
+/** Mark as Completed — Admin ปิดงานเป็น เสร็จสิ้น ได้ทันที */
 export async function markCompleted(id: string): Promise<void> {
   if (env.useMock) return (await mock()).markCompleted(id)
   // TODO: POST /records/:id/complete
+}
+
+/** ช่างส่งงาน — สถานะเป็น รอการยืนยัน (รอ Admin ยืนยัน หรือยืนยันอัตโนมัติตามเวลาที่ตั้งไว้) */
+export async function submitForConfirmation(id: string): Promise<void> {
+  if (env.useMock) return (await mock()).submitForConfirmation(id)
+  // TODO: POST /records/:id/submit
+}
+
+/** Admin ยืนยันงานที่ รอการยืนยัน — สถานะเป็น เสร็จสิ้น */
+export async function confirmRecord(id: string): Promise<void> {
+  if (env.useMock) return (await mock()).confirmRecord(id)
+  // TODO: POST /records/:id/confirm
+}
+
+/** Admin ส่งงานกลับให้ช่างแก้ — สถานะกลับเป็น กำลังดำเนินการ */
+export async function rejectRecord(id: string, note?: string): Promise<void> {
+  if (env.useMock) return (await mock()).rejectRecord(id, note)
+  // TODO: POST /records/:id/reject
 }
 
 /** Export */
