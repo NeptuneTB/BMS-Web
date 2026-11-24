@@ -951,14 +951,12 @@ GET    /api/v1/attachments/:id/download
 
 ### 11.2 RBAC Roles ตัวอย่าง
 
-- Super Admin: จัดการระบบทั้งหมด
-- Admin: จัดการผู้ใช้และข้อมูลหลักตามขอบเขตที่ได้รับ
-- Engineer: จัดการอุปกรณ์ แผนตรวจ และติดตามผล
-- Technician: ดูงานที่ได้รับมอบหมายและบันทึกผลตรวจ/ซ่อม
-- Manager: ดู Dashboard และอนุมัติตามสิทธิ์
-- Auditor: อ่านข้อมูลและประวัติสำหรับตรวจสอบ
+**ตัดสินแล้ว (ADR-0002):** มี 4 บทบาท — ตารางสิทธิ์เต็มอยู่ที่ `docs/requirements/role-permission-matrix.md`
 
-ชื่อ Role เป็นตัวอย่าง ต้องกำหนด Permission Matrix จริงกับองค์กร
+- Super Admin: ทำได้ทุกอย่างของ Admin + จัดการบัญชี Admin
+- Admin: จัดการบัญชีช่าง/ผู้ใช้ทั่วไป, แจ้งงาน (My Request), ยืนยัน/อนุมัติงาน, ลบรายการ
+- Technician: บันทึกผลตรวจ/ซ่อม และส่งงานให้ Admin ยืนยัน
+- Viewer: ดูข้อมูลอย่างเดียว (ไม่มี My Request)
 
 ### 11.3 Data Scope
 

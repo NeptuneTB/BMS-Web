@@ -39,7 +39,7 @@
 - ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; ตัด Keycloak (ADR-0003); รายละเอียดดู `docs/requirements/open-questions.md`
 - อุปกรณ์ล็อกไว้ตายตัว (รหัส / ชื่อ / หมวด — ไม่มีหน้าเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง
 - ไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความใน Request และ Equipment; แจ้งเตือนมีแค่กระดิ่งบนเว็บ; checklist เป็น true/false; ผลตรวจ, คำขอเลื่อน/ข้ามรอบ และการปิด Work Order ต้องให้ Admin อนุมัติ; งานที่ช่างส่งเป็นสถานะ "รอการยืนยัน" (ช่างตั้ง เสร็จสิ้น เองไม่ได้) Admin ยืนยัน/ส่งกลับ หรือยืนยันอัตโนมัติตามเวลาที่ตั้งตอนสร้าง Request — แจ้งเตือนรายการนี้เห็นเฉพาะ Admin (`docs/database/state-diagrams.md`); สถานะที่แสดงบนเว็บเป็นภาษาไทยทั้งหมด
-- Frontend ใช้บทบาท `SUPER_ADMIN` / `ADMIN` / `TECHNICIAN` / `VIEWER` เหมือน backend; ไฟล์ api ตรงกับโมดูล backend: `users.api` (เดิม accounts), `equipment.api` (เดิม devices), `inspections.api` (เดิม records + my-requests + calendar)
+- Frontend ใช้บทบาท `SUPER_ADMIN` / `ADMIN` / `TECHNICIAN` / `VIEWER` เหมือน backend (ตารางสิทธิ์: `docs/requirements/role-permission-matrix.md` — Viewer ดูอย่างเดียว ไม่มี My Request); ไฟล์ api ตรงกับโมดูล backend: `users.api` (เดิม accounts), `equipment.api` (เดิม devices), `inspections.api` (เดิม records + my-requests + calendar)
 
 ## mockup ↔ architecture (ADR-0002)
 

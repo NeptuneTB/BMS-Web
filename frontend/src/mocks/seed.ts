@@ -219,7 +219,7 @@ const SEED_PLAN: [string, number, number][] = [
   ['chiller-1', 1, 6], ['elec-1', 1, 8], ['chiller-6', 1, 10], ['chiller-7', 1, 10], ['chiller-2', 1, 13], ['elec-2', 1, 15],
   ['chiller-3', 1, 20], ['chiller-4', 1, 20], ['elec-3', 1, 22], ['elec-4', 1, 22], ['chiller-5', 1, 27],
 ]
-// รายการที่ user1 / admin1 เป็นผู้แจ้ง (ให้หน้า My Request มีข้อมูล)
+// รายการที่ user1 / admin1 เป็นผู้แจ้ง (admin1 = Super Admin จึงเห็นในหน้า My Request; Viewer ไม่มีหน้า My Request)
 const USER1_REQUESTS = new Set(['ups-1|0|9', 'battery-1|0|11', 'ups-2|0|20'])
 const ADMIN1_REQUESTS = new Set(['chiller-1|0|13', 'elec-3|0|26', 'chiller-6|1|10'])
 

@@ -13,8 +13,8 @@ export function usePermission() {
     canEdit: () => is('TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'),
     /** Admin + Super Admin ลบได้ */
     canDelete: () => is('ADMIN', 'SUPER_ADMIN'),
-    /** Admin + Super Admin เห็น My Request */
-    canMyRequest: () => is( 'ADMIN', 'SUPER_ADMIN'),
+    /** เฉพาะ Admin + Super Admin เห็น My Request (Viewer ไม่มี) */
+    canMyRequest: () => is('ADMIN', 'SUPER_ADMIN'),
     /** Admin + Super Admin จัดการบัญชี Technician / Viewer */
     canManageStaff: () => is('ADMIN', 'SUPER_ADMIN'),
     /** Super Admin จัดการบัญชี Admin */

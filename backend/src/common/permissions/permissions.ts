@@ -10,7 +10,7 @@ export const Perm = {
   canDelete(user: User | null) {
     // TODO
   },
-  /** Viewer + Admin + Super Admin เห็น My Request */
+  /** เฉพาะ Admin + Super Admin เห็น My Request (Viewer ไม่มี) */
   canMyRequest(user: User | null) {
     // TODO
   },
