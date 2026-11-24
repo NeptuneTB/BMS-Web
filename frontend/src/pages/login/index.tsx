@@ -4,7 +4,6 @@ import Button from '../../components/ui/Button'
 import { ROUTES } from '../../config/routes'
 import { useAuth } from '../../hooks/useAuth'
 import { toast } from '../../hooks/useToast'
-import { fullName } from '../../utils/labels'
 
 /** หน้าเข้าสู่ระบบ */
 export default function LoginPage() {
@@ -44,7 +43,7 @@ export default function LoginPage() {
         <div className="brand">Building management system (BMS)</div>
         <hr className="brand-line" />
         <h1 className="page-title">Login</h1>
-        <p className="page-sub">{user ? `ตอนนี้เข้าสู่ระบบเป็น ${fullName(user)} — เข้าสู่ระบบอีกบัญชีเพื่อสลับ` : 'กรุณาเข้าสู่ระบบเพื่อใช้งาน'}</p>
+        <p className="page-sub">กรุณาเข้าสู่ระบบเพื่อใช้งาน</p>
         <label className="fld">
           Username
           <input ref={userRef} className="in" autoComplete="username" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
