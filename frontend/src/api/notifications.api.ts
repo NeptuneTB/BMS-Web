@@ -1,12 +1,11 @@
 import type { NotificationItem } from '../types/notification'
 import { env } from '../config/env'
-
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
+import { mock } from './mock'
+import { get } from './client'
+import { withThaiStatus } from './status-codes'
 
 /** แจ้งเตือนรวมทั้งหมด (ทุกหมวด / ทุกอุปกรณ์) */
 export async function listNotifications(): Promise<NotificationItem[]> {
   if (env.useMock) return (await mock()).listNotifications()
-  // TODO: GET /notifications
-  return []
+  return (await get<NotificationItem[]>('/notifications')).map(withThaiStatus)
 }

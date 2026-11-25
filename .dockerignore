@@ -1,0 +1,12 @@
+# ไม่ส่งเข้า docker build (เล็กลง + ไม่หลุด secret)
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+backend/uploads
+backend/src/generated
+frontend/src/mocks/assets
+.git
+docs
+*.log

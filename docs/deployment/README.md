@@ -31,6 +31,51 @@
 
 รายละเอียด: `docs/architecture/building-maintenance-system-architecture.md` หัวข้อ 3.6, 9 และ 12
 
+## ที่ทำในโค้ดแล้ว
+
+| ข้อกำหนด | อยู่ที่ |
+|---|---|
+| ล็อกบัญชีชั่วคราวเมื่อล็อกอินผิด (ค่าเริ่มต้น 5 ครั้ง / 15 นาที) + จำกัดต่อ IP | `backend/src/modules/auth/auth.service.ts` (`LOGIN_MAX_FAILURES`, `LOGIN_LOCK_MINUTES`) |
+| Rate limit ล็อกอิน 5 ครั้ง/นาที/IP, API 20 ครั้ง/วินาที/IP | `infrastructure/nginx/nginx.conf` |
+| HTTPS + HSTS + CSP + X-Frame-Options ฯลฯ | `infrastructure/nginx/conf.d/bms.conf` |
+| Session เป็น cookie `HttpOnly; Secure; SameSite=Strict` (หน้าเว็บไม่เห็น token), หมดอายุตาม `JWT_EXPIRES_IN` | `backend/src/modules/auth/session.service.ts` |
+| เพิกถอน session: เปลี่ยน/รีเซ็ตรหัสผ่าน, ระงับบัญชี, เปลี่ยนบทบาท → session เดิมใช้ไม่ได้ทันที | `users.token_version` |
+| รหัสผ่านอย่างน้อย 8 ตัวอักษร (bcrypt) | `PASSWORD_MIN_LENGTH` |
+| Audit log ล็อกอิน / จัดการบัญชี / แก้ไข Request / ไฟล์แนบ | ตาราง `audit_logs` |
+| API ไม่ยอมเริ่มบน production ถ้า `JWT_SECRET` สั้นกว่า 32 ตัว หรือ `COOKIE_SECURE` ไม่ใช่ true | `backend/src/config/app.config.ts` |
+| ไฟล์แนบ: allowlist นามสกุล + ตรวจ magic bytes + จำกัดขนาด, เก็บด้วยชื่อที่ server สร้าง (กัน path traversal) | `attachments.service.ts`, `nfs-storage.service.ts` |
+
+ยังไม่ทำ (ยังไม่ยืนยัน): MFA สำหรับ Admin
+
+## ขั้นตอน deploy (docker compose)
+
+ที่ Server (มี Docker + mount NAS ผ่าน NFS ไว้แล้ว เช่น `/mnt/nas/bms-files`):
+
+```bash
+# 1) ค่าตั้ง
+cp infrastructure/docker/.env.example infrastructure/docker/.env      # POSTGRES_PASSWORD, NAS_PATH, TLS_CERT_DIR
+cp backend/.env.example backend/.env.production                        # แก้ตามด้านล่าง
+#   NODE_ENV=production, COOKIE_SECURE=true, JWT_SECRET=$(openssl rand -hex 32)
+#   DATABASE_URL=postgresql://bms:<POSTGRES_PASSWORD>@postgres:5432/building_maintenance
+#   REDIS_HOST=redis, FILE_STORAGE_ROOT=/data/files, CORS_ORIGIN=https://<โดเมน>
+#   SEED_DEMO_USERS=false (ห้ามเปิดบนเครื่องจริง)
+# แก้ server_name ใน infrastructure/nginx/conf.d/bms.conf เป็นโดเมนจริง
+
+# 2) build + เปิดระบบ
+C="docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env --profile app"
+$C build
+$C up -d postgres redis
+$C run --rm api npm run prisma:deploy                                  # สร้าง/อัปเดตตาราง
+$C run --rm -e SEED_ADMIN_USERNAME=<ชื่อ> -e SEED_ADMIN_PASSWORD='<รหัสผ่านยาว>=12>' api npm run prisma:seed
+$C up -d                                                               # api + worker + web (Nginx :80/:443)
+
+# 3) ตรวจ
+curl -k https://<โดเมน>/api/v1/health
+```
+
+- อัปเดตเวอร์ชัน: `git pull` → `$C build` → `$C run --rm api npm run prisma:deploy` → `$C up -d`
+- seed รันซ้ำได้: เพิ่มอุปกรณ์ที่ยังไม่มี ไม่ทับ Model / S/N / ตำแหน่งที่แก้ไว้ และสร้าง Super Admin เฉพาะตอนยังไม่มีบัญชีเลย
+
 ## ยังต้องทำ
 
-TODO: VM layout, network/VLAN, Nginx, container runtime, CI/CD
+TODO: VM layout, network/VLAN, ต่ออายุใบรับรอง Let's Encrypt อัตโนมัติ, CI/CD

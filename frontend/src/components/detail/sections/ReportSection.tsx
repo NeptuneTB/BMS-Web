@@ -21,7 +21,8 @@ type ReportSectionProps = {
 }
 
 const MAX_MB = 25
-const FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx,.zip'
+/** ตรงกับ allowlist ของ backend (common/validators/file-type.validator.ts) */
+const FILE_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.ppt,.pptx'
 
 /** ส่วน Report: รูป + เอกสาร, + Image / + File, Download all */
 export default function ReportSection({ record: r, canEdit, onChanged }: ReportSectionProps) {
@@ -90,17 +91,48 @@ export default function ReportSection({ record: r, canEdit, onChanged }: ReportS
         extra={
           canEdit && (
             <>
-              <Button icon="plus" onClick={() => imageInput.current?.click()}>Image</Button>
-              <Button icon="plus" onClick={() => fileInput.current?.click()}>File</Button>
+              <Button icon="plus" onClick={() => imageInput.current?.click()}>
+                Image
+              </Button>
+              <Button icon="plus" onClick={() => fileInput.current?.click()}>
+                File
+              </Button>
             </>
           )
         }
       />
-      <input ref={imageInput} type="file" accept="image/*" multiple hidden onChange={(e) => upload('image', e.target.files).then(() => (e.target.value = ''))} />
-      <input ref={fileInput} type="file" accept={FILE_ACCEPT} multiple hidden onChange={(e) => upload('file', e.target.files).then(() => (e.target.value = ''))} />
+      <input
+        ref={imageInput}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => upload('image', e.target.files).then(() => (e.target.value = ''))}
+      />
+      <input
+        ref={fileInput}
+        type="file"
+        accept={FILE_ACCEPT}
+        multiple
+        hidden
+        onChange={(e) => upload('file', e.target.files).then(() => (e.target.value = ''))}
+      />
 
-      <ImageGrid images={r.images} canDelete={canEdit} onView={setViewIndex} onDelete={setToDelete} onDownloadAll={() => downloadAll(r.images, 'images')} />
-      <DocList files={r.files} canDelete={canEdit} onOpen={setOpenDoc} onDownload={downloadOne} onDelete={setToDelete} onDownloadAll={() => downloadAll(r.files, 'files')} />
+      <ImageGrid
+        images={r.images}
+        canDelete={canEdit}
+        onView={setViewIndex}
+        onDelete={setToDelete}
+        onDownloadAll={() => downloadAll(r.images, 'images')}
+      />
+      <DocList
+        files={r.files}
+        canDelete={canEdit}
+        onOpen={setOpenDoc}
+        onDownload={downloadOne}
+        onDelete={setToDelete}
+        onDownloadAll={() => downloadAll(r.files, 'files')}
+      />
 
       <ImageViewer images={r.images} index={viewIndex} onDownload={downloadOne} onClose={() => setViewIndex(null)} />
 
@@ -125,7 +157,14 @@ export default function ReportSection({ record: r, canEdit, onChanged }: ReportS
         )}
       </Modal>
 
-      <ConfirmDialog open={!!toDelete} message={`ลบ "${toDelete?.name}" ?`} okLabel="Delete" danger onConfirm={remove} onCancel={() => setToDelete(null)} />
+      <ConfirmDialog
+        open={!!toDelete}
+        message={`ลบ "${toDelete?.name}" ?`}
+        okLabel="Delete"
+        danger
+        onConfirm={remove}
+        onCancel={() => setToDelete(null)}
+      />
     </section>
   )
 }

@@ -33,9 +33,10 @@
 
 ## สถานะปัจจุบัน
 
-- **Frontend**: หน้าตาม mockup ทำเสร็จแล้ว ใช้ข้อมูลจำลอง (`VITE_USE_MOCK=true`) เพราะ backend ยังไม่พร้อม; หน้าตาม architecture (buildings, work-orders, dashboard ฯลฯ) ยังเป็นโครงว่าง
-- **Backend**: เป็นโครงเปล่าทั้งหมด — method ใน service มีแค่คอมเมนต์ `// TODO`
-- **Database**: `schema.prisma` ยังไม่มี model (มีแค่รายชื่อ model ที่ต้องทำเป็น TODO) ยังไม่มี migration
+- **Frontend**: หน้าตาม mockup ทำเสร็จแล้ว ต่อ backend จริงได้ (`VITE_USE_MOCK=false`) หรือใช้ข้อมูลจำลอง (`true`, ค่าเริ่มต้น); หน้าตาม architecture (work-orders, dashboard ฯลฯ) ยังเป็นโครงว่าง
+- **Backend (ทำแล้ว)**: auth (cookie HttpOnly, ล็อกบัญชีเมื่อล็อกอินผิด), users + profile, equipment (แก้ได้แค่ Model/S/N/ตำแหน่ง), Request (records / my-requests / calendar + รอการยืนยัน / ยืนยันอัตโนมัติ), attachments (ไฟล์บน NAS), notifications (คำนวณตอนเรียก), audit log, health; Worker ยืนยันอัตโนมัติทุก 5 นาที (BullMQ)
+- **Backend (ยังไม่ทำ — รอยืนยันรายละเอียด)**: maintenance-plans, inspection-templates, รอบตรวจ (InspectionOccurrence) + คำขอเลื่อน/ข้ามรอบ + ผลตรวจ checklist, work-orders, equipment-catalog, roles-permissions (ตอนนี้ใช้ตารางสิทธิ์คงที่), settings, reports, dashboard, outbox, ตาราง notifications + กฎแจ้งเตือนแบบตั้งค่าได้ — ไฟล์เป็นโครงและไม่ได้ลงทะเบียนใน `app.module.ts`
+- **Database**: `schema.prisma` มี users, audit_logs, equipment, maintenance_requests, attachments (migration `init`); model ที่ยังไม่ยืนยันเป็น TODO
 - ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; ตัด Keycloak (ADR-0003); รายละเอียดดู `docs/requirements/open-questions.md`
 - อุปกรณ์ล็อกไว้ตายตัว (รหัส / ชื่อ / หมวด — ไม่มีหน้าเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง
 - ไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความใน Request และ Equipment; แจ้งเตือนมีแค่กระดิ่งบนเว็บ; checklist เป็น true/false; ผลตรวจ, คำขอเลื่อน/ข้ามรอบ และการปิด Work Order ต้องให้ Admin อนุมัติ; งานที่ช่างส่งเป็นสถานะ "รอการยืนยัน" (ช่างตั้ง เสร็จสิ้น เองไม่ได้) Admin ยืนยัน/ส่งกลับ หรือยืนยันอัตโนมัติตามเวลาที่ตั้งตอนสร้าง Request — แจ้งเตือนรายการนี้เห็นเฉพาะ Admin (`docs/database/state-diagrams.md`); สถานะที่แสดงบนเว็บเป็นภาษาไทยทั้งหมด
@@ -61,10 +62,17 @@ mockup ต้นฉบับ: `~/Documents/Projects/BMS-mockup.zip`
 npm install                                                          # ที่ root เท่านั้น (ห้ามรันในโฟลเดอร์ย่อย)
 cp infrastructure/docker/.env.example infrastructure/docker/.env   # ใส่รหัสผ่าน
 ./infrastructure/scripts/dev-up.sh                                   # PostgreSQL :5432, Redis :6379
-cp backend/.env.example backend/.env && npm run dev:api              # API :3000 (prefix /api/v1)
+cp backend/.env.example backend/.env                                 # แก้ DATABASE_URL ให้ตรงกับ infrastructure/docker/.env
+npm run prisma:migrate -w backend                                    # สร้างตาราง
+SEED_DEMO_USERS=true npm run prisma:seed -w backend                  # อุปกรณ์ 17 ตัว + บัญชีทดสอบ (admin1/admin1234, tech1/tech1234, user1/user1234 ฯลฯ)
+npm run dev:api                                                      # API :3000 (prefix /api/v1)
 npm run dev:worker                                                   # Worker
-cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173 (proxy /api -> :3000)
+cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173 (proxy /api -> :3000) — ตั้ง VITE_USE_MOCK=false เพื่อต่อ backend จริง
 ```
+
+- เครื่องที่มี PostgreSQL / Redis ติดตั้งอยู่แล้ว: ตั้ง `POSTGRES_PORT` / `REDIS_PORT` ใน `infrastructure/docker/.env` (เช่น 5433) แล้วแก้ `DATABASE_URL` ให้ตรง
+- Prisma Client สร้างไว้ที่ `backend/src/generated/prisma` (ไม่ commit) — `npm run prisma:generate -w backend` หลังแก้ schema (`build` ทำให้เอง)
+- deploy จริง: `docs/deployment/README.md` (docker compose `--profile app`)
 
 - เพิ่มแพ็กเกจ: `npm install <pkg> -w backend` / `-w frontend` (ห้าม `npm install` ในโฟลเดอร์ย่อย จะได้ lockfile แยก)
 - คำสั่งของ backend: `npm run lint -w backend` (oxlint), `npm test -w backend` / `npm run test:e2e -w backend` (Vitest), `npm run prisma:migrate -w backend`, `npm run prisma:seed -w backend`
@@ -85,5 +93,7 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 ## ข้อตกลงในโค้ด
 
 - คอมเมนต์และข้อความบนหน้าจอเป็นภาษาไทย (ชื่อตัวแปร/คำศัพท์เทคนิคเป็นภาษาอังกฤษ)
+- Backend: สถานะ / บทบาทใน API เป็นรหัสภาษาอังกฤษ (`PENDING_CONFIRMATION`, `SUPER_ADMIN`) — หน้าเว็บแปลงเป็นภาษาไทยที่ `frontend/src/api/status-codes.ts`; enum ใน `common/enums` เป็น const object (ให้ seed รันด้วย Node strip-types ได้)
+- Backend: ทุก endpoint ต้องล็อกอิน (global `AuthGuard`) ยกเว้นติด `@Public()`; จำกัดบทบาทด้วย `@Roles(...Perm.xxx)` จาก `common/permissions/permissions.ts`; ตรวจข้อมูลเข้าด้วย DTO + class-validator; การเปลี่ยนแปลงสำคัญบันทึก `AuditLogsService.record()`
 - Backend เป็น ESM: import แบบ relative ต้องลงท้าย `.ts` (tsconfig เปิด `rewriteRelativeImportExtensions` ให้ตอน build แปลงเป็น `.js`), ไม่มี `__dirname` (ใช้ `import.meta.dirname`), mock ในเทสใช้ `vi.fn()`
 - ห้าม commit ไฟล์ `.env` (มีแค่ `.env.example`)

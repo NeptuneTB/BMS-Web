@@ -18,7 +18,7 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 
 ## โครงสร้าง
 
-- `src/api/*.api.ts` — ฟังก์ชันเรียก backend (ยังไม่มี backend จริง: มีคอมเมนต์ `// TODO: METHOD /path` บอก endpoint ที่คาดไว้ ซึ่งเป็นการเดา)
+- `src/api/*.api.ts` — ฟังก์ชันเรียก backend ผ่าน `client.ts` (fetch + cookie ล็อกอิน HttpOnly — หน้าเว็บไม่เก็บ token) หรือข้อมูลจำลองผ่าน `mock.ts`; สถานะจาก backend เป็นรหัสอังกฤษ แปลงเป็นไทยใน `status-codes.ts`; ไฟล์ส่วนที่ยังไม่ยืนยัน (work-orders, maintenance-plans, dashboard ฯลฯ) ยังเป็น TODO
 - `src/mocks/` — API จำลอง (`handlers.ts`), ข้อมูลตั้งต้นจาก mockup (`seed.ts`), รูป/เอกสารตัวอย่าง (`assets/`)
 - `src/app/router/routes.tsx` — เส้นทางทั้งหมด (BrowserRouter, ไม่ใช้ hash route); แผงรายละเอียดอุปกรณ์เปิดด้วย query `?device=&record=` (`devicePath()` ใน `config/routes.ts`)
 - `src/components/detail/` — แผงรายละเอียดด้านขวา (Request / Inspection / Service Person / Customer / Report)
@@ -31,9 +31,10 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 
 ## ตัวแปร .env
 
-- `VITE_USE_MOCK` — ค่าเริ่มต้น `true`: ทุกฟังก์ชันใน `src/api` เรียก `src/mocks/handlers.ts` แทน (ข้อมูลเก็บใน localStorage `bms.mock.db`, ไฟล์อัปโหลดใน IndexedDB). ตั้ง `false` เมื่อต่อ backend จริง แล้วลบ `src/mocks/` ได้
-- `VITE_AUTH_ENABLED` — ค่าเริ่มต้น `false`: ไม่บังคับล็อกอิน/ไม่ตรวจสิทธิ์ (ข้อมูลจำลองใช้ admin1 ซึ่งเป็น Super Admin เป็นผู้ใช้ปัจจุบัน). ตั้ง `true` เพื่อทดสอบสิทธิ์ตามบทบาท
-- บัญชีทดสอบ (mock): `admin1` (Super Admin), `admin2`–`admin3` (Admin) / `admin1234`, `tech1`–`tech4` (Technician) / `tech1234`, `user1`–`user4` (Viewer) / `user1234`
+- `VITE_USE_MOCK` — ค่าเริ่มต้น `true`: ทุกฟังก์ชันใน `src/api` เรียก `src/mocks/handlers.ts` แทน (ข้อมูลเก็บใน localStorage `bms.mock.db`, ไฟล์อัปโหลดใน IndexedDB). ตั้ง `false` = ต่อ backend จริง (build ด้วย `false` จะตัดโค้ดข้อมูลจำลองออกจากไฟล์ที่ deploy)
+- `VITE_AUTH_ENABLED` — ใช้เฉพาะตอนข้อมูลจำลอง: ค่าเริ่มต้น `false` ไม่บังคับล็อกอิน/ไม่ตรวจสิทธิ์ (ใช้ admin1 ซึ่งเป็น Super Admin เป็นผู้ใช้ปัจจุบัน). ต่อ backend จริงบังคับล็อกอินเสมอ
+- รหัสผ่านอย่างน้อย 8 ตัวอักษร (ตรงกับ `PASSWORD_MIN_LENGTH` ของ backend)
+- บัญชีทดสอบ (mock และ backend ที่ seed ด้วย `SEED_DEMO_USERS=true`): `admin1` (Super Admin), `admin2`–`admin3` (Admin) / `admin1234`, `tech1`–`tech4` (Technician) / `tech1234`, `user1`–`user4` (Viewer) / `user1234`
 - ข้อมูลจำลองอยู่ใน localStorage `bms.mock.db.v3` — ถ้าเจอ `v2` เดิมจะย้ายข้อมูลและแปลงบทบาทให้อัตโนมัติ
 
 ## ข้อตกลงที่ตกลงกับผู้ใช้แล้ว

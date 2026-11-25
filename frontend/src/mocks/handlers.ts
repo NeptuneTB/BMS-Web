@@ -289,7 +289,7 @@ export async function createUser(data: UserInput): Promise<string | null> {
   await delay()
   if (!USERNAME_RE.test(data.username ?? '')) throw new Error('Username ต้องยาวอย่างน้อย 3 ตัวอักษร (a-z, 0-9, _ . -)')
   if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
-  if (!data.password || data.password.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร')
+  if (!data.password || data.password.length < 8) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
   const a: MockAccount = {
     id: 'A' + String(db.seq.acc++).padStart(3, '0'),
     username: data.username.trim(),
@@ -332,7 +332,7 @@ export async function activateUser(id: string): Promise<void> {
 
 export async function resetPassword(id: string, newPassword: string): Promise<void> {
   await delay()
-  if (!newPassword || newPassword.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร')
+  if (!newPassword || newPassword.length < 8) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
   const a = findAccount(id)
   if (!a) throw new Error('ไม่พบบัญชี')
   a.password = newPassword
@@ -578,7 +578,7 @@ export async function changePassword(oldPassword: string, newPassword: string): 
   const u = currentAccount()
   if (!u) throw new Error('ยังไม่ได้เข้าสู่ระบบ')
   if (u.password !== oldPassword) throw new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง')
-  if (newPassword.length < 6) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร')
+  if (newPassword.length < 8) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
   u.password = newPassword
   save()
 }

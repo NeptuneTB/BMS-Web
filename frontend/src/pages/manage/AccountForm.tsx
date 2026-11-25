@@ -13,7 +13,16 @@ type AccountFormProps = {
   onClose: () => void
 }
 
-const empty = () => ({ firstName: '', lastName: '', empId: '', jobTitle: '', company: '', username: '', password: '', role: '' as Role | '' })
+const empty = () => ({
+  firstName: '',
+  lastName: '',
+  empId: '',
+  jobTitle: '',
+  company: '',
+  username: '',
+  password: '',
+  role: '' as Role | '',
+})
 
 /** ฟอร์มเพิ่มบัญชี (ชื่อ, รหัสพนักงาน, ตำแหน่ง, บริษัท, Username, Password, บทบาท Admin / Super Admin) */
 export default function AccountForm({ kind, onDone, onClose }: AccountFormProps) {
@@ -26,7 +35,7 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
     if (!f.firstName.trim() || !f.lastName.trim() || !f.username.trim() || !f.password) {
       return toast('กรุณากรอกช่องที่มีเครื่องหมาย * ให้ครบ', 'err')
     }
-    if (f.password.length < 6) return toast('Password อย่างน้อย 6 ตัวอักษร', 'err')
+    if (f.password.length < 8) return toast('Password อย่างน้อย 8 ตัวอักษร', 'err')
     const data: UserInput = {
       // กลุ่ม admin เลือกได้ว่าเป็น Admin หรือ Super Admin (ค่าเริ่มต้น Admin)
       role: f.role || (kind === 'admin' ? 'ADMIN' : MANAGE[kind].roles[0]),
@@ -52,7 +61,11 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
       {t} <b className="req">*</b>
     </span>
   )
-  const text = (label: React.ReactNode, key: Exclude<keyof ReturnType<typeof empty>, 'role'>, extra?: React.InputHTMLAttributes<HTMLInputElement>) => (
+  const text = (
+    label: React.ReactNode,
+    key: Exclude<keyof ReturnType<typeof empty>, 'role'>,
+    extra?: React.InputHTMLAttributes<HTMLInputElement>,
+  ) => (
     <>
       <label className="f-label">{label}</label>
       <div className="f-ctl">
@@ -70,7 +83,7 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
         {text('Job title', 'jobTitle')}
         {text('Company', 'company')}
         {text(req('Username'), 'username', { autoComplete: 'off' })}
-        {text(req('Password'), 'password', { autoComplete: 'off', placeholder: 'อย่างน้อย 6 ตัวอักษร' })}
+        {text(req('Password'), 'password', { autoComplete: 'off', placeholder: 'อย่างน้อย 8 ตัวอักษร' })}
         {kind === 'admin' && (
           <>
             <label className="f-label">{req('Role')}</label>

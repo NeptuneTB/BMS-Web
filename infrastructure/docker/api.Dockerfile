@@ -1,2 +1,33 @@
-# NestJS API
-# TODO: multi-stage build (deps -> build -> runtime), รันด้วย non-root user
+# NestJS API + Worker (image เดียวกัน — Worker รันด้วยคำสั่ง node dist/worker.js)
+# build: docker build -f infrastructure/docker/api.Dockerfile -t bms-api .   (รันที่ root ของ repo)
+
+# ---- 1) ติดตั้งแพ็กเกจทั้งหมด + build ----
+FROM node:26-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY backend/package.json backend/package.json
+COPY frontend/package.json frontend/package.json
+RUN npm ci -w backend --include-workspace-root
+COPY backend backend
+# prisma generate ไม่ต่อ DB จริง แต่ prisma.config.ts ต้องมีค่า DATABASE_URL
+RUN DATABASE_URL=postgresql://build@localhost/build npm run build -w backend
+
+# ---- 2) runtime: เฉพาะแพ็กเกจที่ใช้ตอนรัน ----
+FROM node:26-bookworm-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /app
+COPY package.json package-lock.json ./
+COPY backend/package.json backend/package.json
+COPY frontend/package.json frontend/package.json
+RUN npm ci -w backend --omit=dev && npm cache clean --force
+WORKDIR /app/backend
+COPY --from=build /app/backend/dist ./dist
+# prisma/ + src/ ไว้รัน migration และ seed (npm run prisma:deploy / prisma:seed)
+COPY --from=build /app/backend/prisma ./prisma
+COPY --from=build /app/backend/prisma.config.ts ./prisma.config.ts
+COPY --from=build /app/backend/src ./src
+# ที่เก็บไฟล์แนบ: mount NAS (NFS) ที่ /data/files — FILE_STORAGE_ROOT=/data/files
+RUN mkdir -p /data/files && chown node:node /data/files
+USER node
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
