@@ -1,5 +1,5 @@
 import type { Role } from '../enums/role.enum.ts';
-import type { Permission } from '../permissions/permissions.ts';
+import type { Permission } from '@bms/shared';
 
 /** ผู้ใช้ที่ส่งคำขอ (AuthGuard ใส่ไว้ที่ request.user) */
 export interface AuthUser {

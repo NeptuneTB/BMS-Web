@@ -1,0 +1,23 @@
+{
+  "name": "@bms/shared",
+  "version": "0.0.1",
+  "private": true,
+  "description": "ข้อมูลและกฎที่ใช้ร่วมกันระหว่าง backend และ frontend",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./demo": {
+      "types": "./dist/demo.d.ts",
+      "default": "./dist/demo.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  }
+}

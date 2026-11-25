@@ -1,3 +1,8 @@
+import {
+  MAX_AUTO_CONFIRM_HOURS,
+  MAX_RECURRENCE_INTERVAL,
+  YMD_RE,
+} from '@bms/shared';
 import { Transform } from 'class-transformer';
 import { RecurrenceUnit } from '../../../common/enums/recurrence.enum.ts';
 import {
@@ -13,11 +18,7 @@ import {
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
-export const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
-/** ยืนยันอัตโนมัติได้นานสุด 90 วัน */
-export const MAX_AUTO_CONFIRM_HOURS = 24 * 90;
-/** รอบตรวจ: ทุกกี่หน่วยได้มากสุด */
-export const MAX_RECURRENCE_INTERVAL = 365;
+
 
 /** เพิ่ม Request (Date / Device / Service / Location / Description / ยืนยันอัตโนมัติ) */
 export class CreateRecordDto {

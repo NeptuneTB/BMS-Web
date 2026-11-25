@@ -1,9 +1,10 @@
-import type { Role } from '../enums/role.enum.ts';
+import { ROLES, type Role } from './labels.ts';
 
 /**
  * รายการสิทธิ์ทั้งหมดของระบบ (docs/requirements/role-permission-matrix.md)
  * - ค่าที่ใช้จริงเก็บในตาราง role_permissions — Super Admin ปรับได้ที่หน้า Settings > สิทธิ์ตามบทบาท
  * - `defaults` = ค่าตั้งต้น (ใส่ลงตารางตอน migration และใช้กับข้อมูลจำลองของหน้าเว็บ)
+ * - เพิ่มสิทธิ์ใหม่: เพิ่มที่นี่ + เขียน migration ใส่ค่าตั้งต้นลง role_permissions
  * - `locked` = ปรับไม่ได้ (กันล็อกตัวเองออกจากระบบ)
  * - การดูข้อมูล (อุปกรณ์ / Request / ปฏิทิน / Work Order) ทุกบทบาทที่ล็อกอินทำได้เสมอ ไม่อยู่ในตารางนี้
  */
@@ -97,7 +98,7 @@ export const PERMISSIONS = {
 
 export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
-export const ALL_ROLES: Role[] = ['SUPER_ADMIN', 'ADMIN', 'TECHNICIAN', 'VIEWER'];
+export const ALL_ROLES: readonly Role[] = ROLES;
 
 export const isPermission = (p: string): p is Permission => p in PERMISSIONS;
 export const isLocked = (p: Permission) =>
@@ -111,12 +112,13 @@ export function defaultPermissions(role: Role): Permission[] {
 }
 
 /** บทบาทเป้าหมายที่จัดการบัญชีได้ ตามสิทธิ์ที่มี */
-export function manageableRoles(perms: ReadonlySet<string>): Role[] {
+export function manageableRoles(perms: Iterable<string>): Role[] {
+  const has = new Set(perms);
   return [
-    ...(perms.has('users.manageAdmins')
+    ...(has.has('users.manageAdmins')
       ? (['SUPER_ADMIN', 'ADMIN'] as Role[])
       : []),
-    ...(perms.has('users.manageStaff')
+    ...(has.has('users.manageStaff')
       ? (['TECHNICIAN', 'VIEWER'] as Role[])
       : []),
   ];

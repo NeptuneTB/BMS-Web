@@ -1,8 +1,9 @@
-import type { Recurrence, RecordStatus, RecurrenceUnit } from '../types/record'
+import { RECORD_STATUS_TH, RECURRENCE_UNIT_TH, recurrenceLabel, WO_PRIORITY_TH } from '@bms/shared'
+import type { RecordStatus, RecurrenceUnit } from '../types/record'
 import type { WorkOrderPriority, WorkOrderStatus } from '../types/work-order'
 
 /** สถานะงานทั้งหมด */
-export const STATUSES: RecordStatus[] = ['รอดำเนินการ', 'กำลังดำเนินการ', 'รอการยืนยัน', 'เสร็จสิ้น', 'ยกเลิก', 'ข้ามรอบ']
+export const STATUSES = Object.values(RECORD_STATUS_TH) as RecordStatus[]
 
 /** สถานะที่เฉพาะ Admin / Super Admin ตั้งได้ (ช่างต้องส่งเป็น รอการยืนยัน ก่อน) */
 export const ADMIN_ONLY_STATUSES: RecordStatus[] = ['เสร็จสิ้น', 'ข้ามรอบ']
@@ -32,19 +33,11 @@ export function autoConfirmLabel(hours?: number | null) {
   return hours % 24 === 0 ? `ยืนยันอัตโนมัติหลังส่งงาน ${hours / 24} วัน` : `ยืนยันอัตโนมัติหลังส่งงาน ${hours} ชั่วโมง`
 }
 
-/** หน่วยรอบตรวจ */
-export const RECURRENCE_UNITS: { key: RecurrenceUnit; label: string }[] = [
-  { key: 'DAY', label: 'วัน' },
-  { key: 'WEEK', label: 'สัปดาห์' },
-  { key: 'MONTH', label: 'เดือน' },
-  { key: 'YEAR', label: 'ปี' },
-]
+/** หน่วยรอบตรวจ (ลำดับในช่องเลือก) */
+export const RECURRENCE_UNITS = (Object.keys(RECURRENCE_UNIT_TH) as RecurrenceUnit[]).map((key) => ({ key, label: RECURRENCE_UNIT_TH[key] }))
 
 /** ข้อความรอบตรวจ เช่น "ทุก 3 เดือน" */
-export function recurrenceLabel(r?: Recurrence | null) {
-  if (!r) return 'ไม่มีรอบ (ครั้งเดียว)'
-  return `ทุก ${r.interval} ${RECURRENCE_UNITS.find((u) => u.key === r.unit)?.label ?? r.unit}`
-}
+export { recurrenceLabel }
 
 /* ---------- Work Order ---------- */
 export const WO_STATUS_CLASS: Record<WorkOrderStatus, string> = {
@@ -56,7 +49,7 @@ export const WO_STATUS_CLASS: Record<WorkOrderStatus, string> = {
   ปิดงาน: 'st-done',
   ยกเลิก: 'st-cancel',
 }
-export const WO_PRIORITIES: WorkOrderPriority[] = ['ต่ำ', 'กลาง', 'สูง', 'สำคัญ']
+export const WO_PRIORITIES = Object.values(WO_PRIORITY_TH) as WorkOrderPriority[]
 export const WO_PRIORITY_CLASS: Record<WorkOrderPriority, string> = {
   ต่ำ: 'pr-low',
   กลาง: 'pr-mid',

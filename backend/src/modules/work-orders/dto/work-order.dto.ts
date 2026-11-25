@@ -13,7 +13,7 @@ import {
   WorkOrderPriority,
   WorkOrderStatus,
 } from '../../../common/enums/work-order-status.enum.ts';
-import { YMD_RE } from '../../inspection-occurrences/dto/create-record.dto.ts';
+import { YMD_RE } from '@bms/shared';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;

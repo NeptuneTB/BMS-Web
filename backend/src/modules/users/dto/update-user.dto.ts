@@ -8,7 +8,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { Role } from '../../../common/enums/role.enum.ts';
-import { USERNAME_RE } from './create-user.dto.ts';
+import { USERNAME_HINT, USERNAME_RE } from '@bms/shared';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -17,7 +17,7 @@ const trim = ({ value }: { value: unknown }) =>
 export class UpdateUserDto {
   @IsOptional()
   @Transform(trim)
-  @Matches(USERNAME_RE, { message: 'Username ไม่ถูกต้อง' })
+  @Matches(USERNAME_RE, { message: USERNAME_HINT })
   username?: string;
   @IsOptional()
   @IsIn(Object.values(Role), { message: 'บทบาทไม่ถูกต้อง' })

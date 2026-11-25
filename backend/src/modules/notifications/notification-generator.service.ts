@@ -1,20 +1,19 @@
+import { devLabel, fmtDate } from '@bms/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import type { NotificationType } from '../../common/enums/notification-type.enum.ts';
 import { OPEN_RECORD_STATUSES } from '../../common/enums/record-status.enum.ts';
 import type { Role } from '../../common/enums/role.enum.ts';
 import { parseYmd, todayStr, ymd } from '../../common/utils/date.util.ts';
 import { PrismaService } from '../../database/prisma.service.ts';
-import type { Equipment, Prisma } from '../../generated/prisma/client.ts';
+import type { Prisma } from '../../generated/prisma/client.ts';
 import type { OutboxPayloads } from '../outbox/outbox.events.ts';
 import { NotificationRulesService } from './notification-rules.service.ts';
 
 /** ลบแจ้งเตือนที่อ่านแล้วเมื่อเก่ากว่ากี่วัน */
 const KEEP_READ_DAYS = 90;
 
-const devLabel = (d: Pick<Equipment, 'name' | 'tag'>) =>
-  d.tag ? `${d.name} (${d.tag})` : d.name;
 /** วันที่แบบเดียวกับหน้าเว็บ: DD-MM-YYYY */
-const thDate = (d: Date) => ymd(d).split('-').reverse().join('-');
+const thDate = (d: Date) => fmtDate(ymd(d));
 
 type NewNotification = Omit<
   Prisma.NotificationCreateManyInput,

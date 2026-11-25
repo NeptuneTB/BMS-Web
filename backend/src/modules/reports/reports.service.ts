@@ -8,7 +8,7 @@ import { isYmd, parseYmd, todayStr } from '../../common/utils/date.util.ts';
 import { PrismaService } from '../../database/prisma.service.ts';
 import { AuditLogsService } from '../audit-logs/audit-logs.service.ts';
 import {
-  CAT_LABEL,
+  catLabel,
   devLabel,
   fmtDate,
   fmtDateTime,
@@ -117,7 +117,7 @@ export class ReportsService {
           rows: requests.map((r, i) => [
             String(i + 1),
             fmtDate(r.date),
-            CAT_LABEL[r.device.cat] ?? r.device.cat,
+            catLabel(r.device.cat),
             devLabel(r.device),
             r.service,
             r.location,
@@ -183,7 +183,7 @@ export class ReportsService {
     return {
       title: `รายงานประวัติบำรุงรักษา — ${devLabel(device)}`,
       meta: [
-        ['อุปกรณ์', `${CAT_LABEL[device.cat] ?? device.cat} · ${devLabel(device)} (${device.id})`],
+        ['อุปกรณ์', `${catLabel(device.cat)} · ${devLabel(device)} (${device.id})`],
         ...(device.hasDetail
           ? ([
               ['Model', device.model || '-'],

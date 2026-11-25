@@ -5,9 +5,11 @@
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
+COPY scripts scripts
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
-RUN npm ci -w frontend --include-workspace-root
+COPY packages/shared packages/shared
+RUN npm ci -w frontend -w @bms/shared --include-workspace-root
 COPY frontend frontend
 ENV VITE_USE_MOCK=false VITE_API_URL=/api/v1
 RUN npm run build -w frontend

@@ -6,7 +6,7 @@ import {
   defaultPermissions,
   isPermission,
   type Permission,
-} from '../../common/permissions/permissions.ts';
+} from '@bms/shared';
 import { PrismaService } from '../../database/prisma.service.ts';
 
 /** อ่านแล้วเก็บไว้กี่มิลลิวินาที (API หลายตัว: เปลี่ยนสิทธิ์แล้วตัวอื่นเห็นภายในเวลานี้) */

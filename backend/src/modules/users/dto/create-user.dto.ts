@@ -6,18 +6,16 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { USERNAME_HINT, USERNAME_RE } from '@bms/shared';
 import { Role } from '../../../common/enums/role.enum.ts';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
-export const USERNAME_RE = /^[A-Za-z0-9_.-]{3,50}$/;
 
 /** เพิ่มบัญชีใหม่ (ความยาวรหัสผ่านตรวจใน service ตาม PASSWORD_MIN_LENGTH) */
 export class CreateUserDto {
   @Transform(trim)
-  @Matches(USERNAME_RE, {
-    message: 'Username ต้องยาว 3–50 ตัวอักษร (a-z, 0-9, _ . -)',
-  })
+  @Matches(USERNAME_RE, { message: USERNAME_HINT })
   username: string;
 
   @IsString()

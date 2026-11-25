@@ -1,3 +1,4 @@
+import { MONTH_TH } from '@bms/shared'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listEquipment } from '../../api/equipment.api'
@@ -9,7 +10,6 @@ import { toast } from '../../hooks/useToast'
 import { downloadBlob } from '../../utils/file'
 import { todayStr } from '../../utils/date'
 
-const MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม']
 
 /** ออกรายงาน PDF / Excel: สรุปงานประจำเดือน + ประวัติบำรุงรักษาของอุปกรณ์ */
 export default function Reports() {
@@ -53,7 +53,7 @@ export default function Reports() {
             <label>
               เดือน
               <select className="in" value={month} onChange={(e) => setMonth(Number(e.target.value))}>
-                {MONTHS.map((m, i) => (
+                {MONTH_TH.map((m, i) => (
                   <option key={m} value={i + 1}>
                     {m}
                   </option>

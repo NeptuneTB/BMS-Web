@@ -8,7 +8,7 @@ import {
   isPermission,
   PERMISSIONS,
   type Permission,
-} from '../../common/permissions/permissions.ts';
+} from '@bms/shared';
 import { PrismaService } from '../../database/prisma.service.ts';
 import { AuditLogsService } from '../audit-logs/audit-logs.service.ts';
 import { PermissionsService } from './permissions.service.ts';

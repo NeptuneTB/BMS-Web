@@ -1,3 +1,4 @@
+import { MAX_RECURRENCE_INTERVAL } from '@bms/shared'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listEquipment } from '../../api/equipment.api'
@@ -73,7 +74,7 @@ export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps)
     const hours = toHours(f)
     if (f.autoConfirm && !(hours && hours > 0)) return toast('กรุณาระบุเวลายืนยันอัตโนมัติเป็นตัวเลขมากกว่า 0', 'err')
     const interval = Math.round(Number(f.recurInterval))
-    if (f.recurUnit && !(interval >= 1 && interval <= 365)) return toast('รอบตรวจต้องเป็น 1–365', 'err')
+    if (f.recurUnit && !(interval >= 1 && interval <= MAX_RECURRENCE_INTERVAL)) return toast(`รอบตรวจต้องเป็น 1–${MAX_RECURRENCE_INTERVAL}`, 'err')
     const id = await createMyRequest({
       deviceId: f.deviceId,
       date: f.date,
@@ -174,7 +175,7 @@ export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps)
                 className="in gray"
                 type="number"
                 min={1}
-                max={365}
+                max={MAX_RECURRENCE_INTERVAL}
                 inputMode="numeric"
                 value={f.recurInterval}
                 onChange={(e) => set({ recurInterval: e.target.value })}

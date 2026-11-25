@@ -1,3 +1,4 @@
+import { MAX_RECURRENCE_INTERVAL } from '@bms/shared'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { reviewScheduleChange } from '../../../api/inspections.api'
@@ -111,7 +112,7 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
     const { model, sn, location } = check.data
     // รอบตรวจ: ส่งเฉพาะเมื่อเปลี่ยน (เปลี่ยนแล้วเริ่มนับชุดใหม่จากรายการนี้)
     const interval = Math.round(Number(rec.interval))
-    if (rec.unit && (!interval || interval < 1 || interval > 365)) return toast('รอบตรวจต้องเป็น 1–365', 'err')
+    if (rec.unit && (!interval || interval < 1 || interval > MAX_RECURRENCE_INTERVAL)) return toast(`รอบตรวจต้องเป็น 1–${MAX_RECURRENCE_INTERVAL}`, 'err')
     const recChanged = (rec.unit || null) !== (r.recurrence?.unit ?? null) || (!!rec.unit && interval !== r.recurrence?.interval)
     const recPatch = recChanged ? { recurrenceUnit: rec.unit || null, recurrenceInterval: rec.unit ? interval : null } : {}
     setSaving(true)
@@ -177,7 +178,7 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
                       className="in mini"
                       type="number"
                       min={1}
-                      max={365}
+                      max={MAX_RECURRENCE_INTERVAL}
                       disabled={!rec.unit}
                       value={rec.unit ? rec.interval : ''}
                       onChange={(e) => setRec({ ...rec, interval: e.target.value })}

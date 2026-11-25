@@ -1,7 +1,8 @@
 import type { Permission } from './permission'
 
 /** บทบาทผู้ใช้ (ตรงกับ enum Role ของ backend — ADR-0002) */
-export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'TECHNICIAN' | 'VIEWER'
+export type { Role } from '@bms/shared'
+import type { Role } from '@bms/shared'
 
 /** กลุ่มบัญชีในหน้าจัดการบัญชี: admin = Super Admin + Admin */
 export type ManageKind = 'admin' | 'technician' | 'viewer'

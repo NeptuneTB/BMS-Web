@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { Role } from '../../common/enums/role.enum.ts';
-import { manageableRoles } from '../../common/permissions/permissions.ts';
+import { manageableRoles } from '@bms/shared';
 import {
   hashPassword,
   verifyPassword,

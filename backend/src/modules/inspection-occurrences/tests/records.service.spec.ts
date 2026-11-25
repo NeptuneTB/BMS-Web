@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '../../../common/auth/auth-user.ts';
-import { defaultPermissions } from '../../../common/permissions/permissions.ts';
+import { defaultPermissions } from '@bms/shared';
 import { RecordsService } from '../records.service.ts';
 
 const user = (

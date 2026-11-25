@@ -5,6 +5,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { EQUIPMENT_LIMITS as L, SN_RE } from '@bms/shared';
 import { Transform } from 'class-transformer';
 
 const trim = ({ value }: { value: unknown }) =>
@@ -12,26 +13,28 @@ const trim = ({ value }: { value: unknown }) =>
 
 /**
  * แก้ไขรายละเอียดอุปกรณ์ — แก้ได้แค่ Model / S/N / ตำแหน่ง (รหัส / ชื่อ / หมวด ล็อกไว้)
- * กฎเดียวกับ frontend/src/schemas/equipment.schema.ts
+ * ขีดจำกัดใช้ค่าเดียวกับหน้าเว็บ (EQUIPMENT_LIMITS ใน @bms/shared)
  */
 export class UpdateEquipmentDto {
   @IsOptional()
   @Transform(trim)
   @IsString()
-  @MaxLength(100, { message: 'Model ไม่เกิน 100 ตัวอักษร' })
+  @MaxLength(L.model, { message: `Model ไม่เกิน ${L.model} ตัวอักษร` })
   model?: string;
 
   @IsOptional()
   @Transform(trim)
   @IsString()
-  @MaxLength(60, { message: 'S/N ไม่เกิน 60 ตัวอักษร' })
-  @Matches(/^\S*$/, { message: 'S/N ต้องไม่มีช่องว่าง' })
+  @MaxLength(L.sn, { message: `S/N ไม่เกิน ${L.sn} ตัวอักษร` })
+  @Matches(SN_RE, { message: 'S/N ต้องไม่มีช่องว่าง' })
   sn?: string;
 
   @IsOptional()
   @Transform(trim)
   @IsString()
   @MinLength(1, { message: 'กรุณาระบุตำแหน่ง' })
-  @MaxLength(200, { message: 'ตำแหน่งไม่เกิน 200 ตัวอักษร' })
+  @MaxLength(L.location, {
+    message: `ตำแหน่งไม่เกิน ${L.location} ตัวอักษร`,
+  })
   location?: string;
 }

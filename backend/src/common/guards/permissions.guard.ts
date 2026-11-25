@@ -7,7 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { AuthUser } from '../auth/auth-user.ts';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator.ts';
-import type { Permission } from '../permissions/permissions.ts';
+import type { Permission } from '@bms/shared';
 
 /** ตรวจสิทธิ์ตาม @RequirePermissions() (สิทธิ์ของผู้ใช้ AuthGuard โหลดไว้ใน request.user) */
 @Injectable()

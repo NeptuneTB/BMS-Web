@@ -5,7 +5,7 @@
    - ล้างข้อมูลกลับเป็นชุดเริ่มต้น: เรียก resetMockData() หรือลบ key ใน localStorage
    ฟังก์ชันในไฟล์นี้มีชื่อ/รูปแบบตรงกับ src/api/*.api.ts
    ===================================================================== */
-import { CATEGORIES } from '../constants/categories'
+import { CATEGORIES, USERNAME_HINT, USERNAME_RE } from '@bms/shared'
 import { env } from '../config/env'
 import { isAdminRole } from '../constants/manage'
 import type { User, Role } from '../types/user'
@@ -182,7 +182,6 @@ async function attachmentBlob(a: MockAttachment): Promise<Blob | null> {
 const publicAccount = ({ password: _pw, ...a }: MockAccount): User => ({ ...clone(a), permissions: DEFAULT_PERMISSIONS[a.role] })
 const findAccount = (id: string) => db.accounts.find((a) => a.id === id)
 const byUsername = (u: string) => db.accounts.find((a) => a.username.toLowerCase() === u.trim().toLowerCase())
-const USERNAME_RE = /^[A-Za-z0-9_.-]{3,}$/
 
 function currentAccount(): MockAccount | null {
   const u = ls.get(SESSION_KEY)
@@ -292,7 +291,7 @@ export async function getUser(id: string): Promise<User | null> {
 
 export async function createUser(data: UserInput): Promise<string | null> {
   await delay()
-  if (!USERNAME_RE.test(data.username ?? '')) throw new Error('Username ต้องยาวอย่างน้อย 3 ตัวอักษร (a-z, 0-9, _ . -)')
+  if (!USERNAME_RE.test(data.username ?? '')) throw new Error(USERNAME_HINT)
   if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
   if (!data.password || data.password.length < MIN_PW) throw new Error(`รหัสผ่านต้องยาวอย่างน้อย ${MIN_PW} ตัวอักษร`)
   const a: MockAccount = {
@@ -356,7 +355,7 @@ export async function deleteUser(id: string): Promise<void> {
    equipment.api (เดิม devices)
    ===================================================================== */
 export async function listCategories(): Promise<{ key: DeviceCategory; label: string }[]> {
-  return clone(CATEGORIES)
+  return CATEGORIES.map((c) => ({ ...c }))
 }
 
 export async function listEquipment(cat?: DeviceCategory): Promise<Device[]> {
@@ -381,7 +380,7 @@ export async function getServiceOptions(deviceId: string): Promise<string[]> {
 
 export async function getInspectionForm(formType: FormType): Promise<InspectionField[]> {
   await delay(40)
-  return clone(FORMS[formType] ?? [])
+  return clone([...(FORMS[formType] ?? [])])
 }
 
 /* =====================================================================

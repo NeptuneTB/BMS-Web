@@ -5,9 +5,12 @@
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
+COPY scripts scripts
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
-RUN npm ci -w backend --include-workspace-root
+# แพ็กเกจกลาง @bms/shared — npm ci ที่ root build ให้เอง (postinstall)
+COPY packages/shared packages/shared
+RUN npm ci -w backend -w @bms/shared --include-workspace-root
 COPY backend backend
 # prisma generate ไม่ต่อ DB จริง แต่ prisma.config.ts ต้องมีค่า DATABASE_URL
 RUN DATABASE_URL=postgresql://build@localhost/build npm run build -w backend
@@ -17,9 +20,12 @@ FROM node:26-bookworm-slim AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY scripts scripts
 COPY backend/package.json backend/package.json
 COPY frontend/package.json frontend/package.json
+COPY packages/shared/package.json packages/shared/package.json
 RUN npm ci -w backend --omit=dev && npm cache clean --force
+COPY --from=build /app/packages/shared/dist packages/shared/dist
 WORKDIR /app/backend
 COPY --from=build /app/backend/dist ./dist
 # ฟอนต์ไทยสำหรับรายงาน PDF (Sarabun — OFL)

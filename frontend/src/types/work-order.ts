@@ -1,17 +1,12 @@
+import type { WorkOrderPriorityTh, WorkOrderStatusTh } from '@bms/shared'
 import type { Attachment } from './attachment'
 import type { Device } from './device'
 import type { RecordStatus } from './record'
 import type { Role } from './user'
 
-export type WorkOrderStatus =
-  | 'เปิดงาน'          // OPEN
-  | 'มอบหมายแล้ว'      // ASSIGNED
-  | 'กำลังดำเนินการ'   // IN_PROGRESS
-  | 'พักงาน'           // ON_HOLD
-  | 'รออนุมัติปิดงาน'  // PENDING_CLOSE_APPROVAL (Admin ต้องอนุมัติก่อนปิด)
-  | 'ปิดงาน'           // CLOSED
-  | 'ยกเลิก'           // CANCELLED
-export type WorkOrderPriority = 'ต่ำ' | 'กลาง' | 'สูง' | 'สำคัญ' // LOW | MEDIUM | HIGH | CRITICAL
+/** สถานะ / ความเร่งด่วนเป็นข้อความไทย — รหัสคู่กันดู WO_STATUS_TH / WO_PRIORITY_TH ใน @bms/shared */
+export type WorkOrderStatus = WorkOrderStatusTh
+export type WorkOrderPriority = WorkOrderPriorityTh
 
 export interface PersonRef {
   id: string

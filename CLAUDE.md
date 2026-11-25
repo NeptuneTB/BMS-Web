@@ -14,6 +14,7 @@
 | `frontend/` | React 19 + TypeScript + Vite, react-router-dom 7, TanStack Query 5 |
 | `backend/` | NestJS 12 API (`src/main.ts`) + Background Worker (`src/worker.ts`) แยก process |
 | `backend/prisma/` | Prisma 7 schema / migrations / seed (PostgreSQL) |
+| `packages/shared/` | `@bms/shared` — ข้อมูลและกฎที่ใช้ร่วมกันทั้งสองฝั่ง (ดูหัวข้อด้านล่าง) |
 | `infrastructure/docker/` | Docker Compose (PostgreSQL, Redis) + Dockerfile ของ api / worker / web |
 | `infrastructure/nginx/` | Reverse proxy |
 | `infrastructure/monitoring/` | Prometheus, Grafana, Loki, Alertmanager |
@@ -59,7 +60,7 @@ mockup ต้นฉบับ: `~/Documents/Projects/BMS-mockup.zip`
 
 ## รันตอน dev
 
-เป็น npm workspaces (`frontend`, `backend`): ติดตั้งแพ็กเกจที่ root ครั้งเดียว มี `node_modules/` และ `package-lock.json` ชุดเดียวที่ root
+เป็น npm workspaces (`packages/shared`, `frontend`, `backend`): ติดตั้งแพ็กเกจที่ root ครั้งเดียว มี `node_modules/` และ `package-lock.json` ชุดเดียวที่ root — `npm install` build `@bms/shared` ให้เอง (root postinstall)
 
 ```bash
 npm install                                                          # ที่ root เท่านั้น (ห้ามรันในโฟลเดอร์ย่อย)
@@ -74,6 +75,7 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 ```
 
 - เครื่องที่มี PostgreSQL / Redis ติดตั้งอยู่แล้ว: ตั้ง `POSTGRES_PORT` / `REDIS_PORT` ใน `infrastructure/docker/.env` (เช่น 5433) แล้วแก้ `DATABASE_URL` ให้ตรง
+- `@bms/shared` ใช้ผ่าน `dist/` ที่ build แล้ว: `npm run dev:*` build ให้ก่อนรัน, แก้ shared ระหว่างรัน dev ให้เปิด `npm run dev:shared` (tsc --watch) ไว้อีก terminal
 - Prisma Client สร้างไว้ที่ `backend/src/generated/prisma` (ไม่ commit) — `npm run prisma:generate -w backend` หลังแก้ schema (`build` ทำให้เอง)
 - deploy จริง: `docs/deployment/README.md` (docker compose `--profile app`)
 
@@ -95,8 +97,14 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 
 ## ข้อตกลงในโค้ด
 
+- ของที่ทั้งสองฝั่งต้องตรงกันอยู่ใน `packages/shared/src` ที่เดียว — ห้ามคัดลอกไปไว้ฝั่งใดฝั่งหนึ่ง:
+  - `devices.ts` ชนิดข้อมูลอุปกรณ์ / แบบฟอร์มตรวจ, `DEVICES` 17 ตัว, `FORMS`, `serviceOptions`, `CATEGORIES`, `catLabel`, `devLabel`
+  - `labels.ts` ข้อความไทยของสถานะ Request / Work Order / ความเร่งด่วน / หน่วยรอบตรวจ / บทบาท / เดือน, `fmtDate`
+  - `permissions.ts` รายการสิทธิ์ + ค่าตั้งต้น, `validation.ts` กฎตรวจข้อมูล (Username, Model/S/N/ตำแหน่ง, วันที่, ขีดจำกัด)
+  - `demo.ts` บัญชีทดสอบ — import จาก `@bms/shared/demo` เท่านั้น (ใช้ได้แค่ seed และ `frontend/src/mocks`)
+  - shared ต้องไม่มี dependency และไม่ใช้ API ของ Node / เบราว์เซอร์; ของที่ขึ้นกับฝั่งใดฝั่งหนึ่งไม่ต้องย้าย เช่น วันที่ (backend ใช้ UTC กับคอลัมน์ @db.Date, frontend ใช้เวลาของเครื่อง), token / รหัสผ่าน, ไฟล์ / zip
 - คอมเมนต์และข้อความบนหน้าจอเป็นภาษาไทย (ชื่อตัวแปร/คำศัพท์เทคนิคเป็นภาษาอังกฤษ)
-- Backend: สถานะ / บทบาทใน API เป็นรหัสภาษาอังกฤษ (`PENDING_CONFIRMATION`, `SUPER_ADMIN`) — หน้าเว็บแปลงเป็นภาษาไทยที่ `frontend/src/api/status-codes.ts`; enum ใน `common/enums` เป็น const object (ให้ seed รันด้วย Node strip-types ได้)
+- Backend: สถานะ / บทบาทใน API เป็นรหัสภาษาอังกฤษ (`PENDING_CONFIRMATION`, `SUPER_ADMIN`) — หน้าเว็บแปลงเป็นภาษาไทยที่ `frontend/src/api/status-codes.ts` (ข้อความจาก `@bms/shared`); enum ใน `common/enums` เป็น const object (ให้ seed รันด้วย Node strip-types ได้)
 - Backend: ทุก endpoint ต้องล็อกอิน (global `AuthGuard`) ยกเว้นติด `@Public()`; จำกัดสิทธิ์ด้วย `@RequirePermissions('records.edit', ...)` (มีข้อใดข้อหนึ่ง) — รหัสสิทธิ์ทั้งหมดอยู่ใน `common/permissions/permissions.ts` (เพิ่มสิทธิ์ใหม่ต้องเขียน migration ใส่ค่าตั้งต้นลง `role_permissions`), ใน service ใช้ `can(actor, 'xxx')`; ห้ามเช็กบทบาทตรง ๆ; ตรวจข้อมูลเข้าด้วย DTO + class-validator; การเปลี่ยนแปลงสำคัญบันทึก `AuditLogsService.record()`; งานต่อเนื่อง (แจ้งเตือน / สร้างรอบถัดไป) เขียน `OutboxService.add(tx, ...)` ใน `$transaction` เดียวกับข้อมูล แล้วให้ Worker ทำ (handler ต้อง idempotent)
 - Backend เป็น ESM: import แบบ relative ต้องลงท้าย `.ts` (tsconfig เปิด `rewriteRelativeImportExtensions` ให้ตอน build แปลงเป็น `.js`), ไม่มี `__dirname` (ใช้ `import.meta.dirname`), mock ในเทสใช้ `vi.fn()`
 - ห้าม commit ไฟล์ `.env` (มีแค่ `.env.example`)

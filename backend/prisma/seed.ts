@@ -10,8 +10,8 @@
 import bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.ts';
-import { DEVICES } from '../src/modules/equipment/data/equipment.data.ts';
-import { DEMO_ACCOUNTS } from './data/demo-accounts.ts';
+import { DEVICES } from '@bms/shared';
+import { DEMO_ACCOUNTS } from '@bms/shared/demo';
 
 try {
   process.loadEnvFile('.env');

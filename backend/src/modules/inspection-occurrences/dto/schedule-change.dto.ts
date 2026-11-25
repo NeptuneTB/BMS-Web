@@ -9,7 +9,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { ScheduleChangeType } from '../../../common/enums/approval.enum.ts';
-import { YMD_RE } from './create-record.dto.ts';
+import { YMD_RE } from '@bms/shared';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;

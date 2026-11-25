@@ -1,16 +1,12 @@
+import type { RecordStatusTh, RecurrenceUnit } from '@bms/shared'
 import type { Attachment } from './attachment'
 import type { Device, InspectionValue } from './device'
 
-export type RecordStatus =
-  | 'รอดำเนินการ'    // PENDING
-  | 'กำลังดำเนินการ' // IN_PROGRESS
-  | 'รอการยืนยัน'    // PENDING_CONFIRMATION (ช่างส่งงานแล้ว รอ Admin ยืนยัน)
-  | 'เสร็จสิ้น'      // COMPLETED
-  | 'ยกเลิก'         // CANCELLED
-  | 'ข้ามรอบ'        // SKIPPED (Admin อนุมัติคำขอข้ามรอบ)
+/** สถานะงานเป็นข้อความไทย (รอดำเนินการ / กำลังดำเนินการ / รอการยืนยัน / เสร็จสิ้น / ยกเลิก / ข้ามรอบ) — รหัสคู่กันดู RECORD_STATUS_TH ใน @bms/shared */
+export type RecordStatus = RecordStatusTh
 
-/** หน่วยรอบตรวจ */
-export type RecurrenceUnit = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
+/** หน่วยรอบตรวจ DAY / WEEK / MONTH / YEAR */
+export type { RecurrenceUnit }
 
 /** รอบตรวจ: ทุก interval × unit (นับจากวันที่กำหนด ไม่ใช่วันที่ทำเสร็จ) */
 export interface Recurrence {

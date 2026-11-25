@@ -16,7 +16,7 @@ import {
   MAX_AUTO_CONFIRM_HOURS,
   MAX_RECURRENCE_INTERVAL,
   YMD_RE,
-} from './create-record.dto.ts';
+} from '@bms/shared';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;

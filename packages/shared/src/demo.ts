@@ -1,5 +1,5 @@
 /**
- * บัญชีทดสอบสำหรับเครื่องพัฒนาเท่านั้น (ชุดเดียวกับ frontend/src/mocks/seed.ts)
+ * บัญชีทดสอบสำหรับเครื่องพัฒนาเท่านั้น (ใช้ทั้ง backend/prisma/seed.ts และข้อมูลจำลองของหน้าเว็บ) — แยก entry `@bms/shared/demo` ไม่ให้หลุดเข้าโค้ดที่ deploy
  * ใส่ลงฐานข้อมูลเมื่อรัน seed ด้วย SEED_DEMO_USERS=true — ห้ามใช้บนเครื่องจริง (รหัสผ่านเดาง่าย และเว็บเปิดสู่ Internet)
  */
 export const DEMO_ACCOUNTS = [

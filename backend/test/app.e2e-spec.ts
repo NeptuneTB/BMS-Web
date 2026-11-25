@@ -57,7 +57,7 @@ describe('BMS API (e2e)', () => {
   it('รหัสผ่านผิด = 401', () =>
     request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ username: 'user2', password: 'wrong' })
+      .send({ username: 'no-such-user', password: 'wrong' }) // บัญชีที่ไม่มี: รันซ้ำได้ไม่โดนล็อกบัญชี
       .expect(401));
 
   it('สิทธิ์ตามบทบาท: Viewer ดู Work Order / Dashboard ได้ แต่เปิดงาน / ตั้งสิทธิ์ไม่ได้', async () => {

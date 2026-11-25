@@ -24,7 +24,8 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 - `src/components/detail/` — แผงรายละเอียดด้านขวา (Request / Inspection / Service Person / Customer / Report)
 - `src/components/layout/` — Sidebar, Topbar, NotificationBell, ProfileMenu
 - `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login + dashboard, work-orders, schedule-changes, reports, settings (ไม่มี mockup — ใช้ class ใน `index.css` ส่วน "หน้าใหม่": `tabs`, `stat-grid`, `simple-table`, `report-card`, `timeline`)
-- อุปกรณ์ล็อกไว้ตายตัว (ไม่มีฟอร์มเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง — กฎตรวจอยู่ใน `schemas/equipment.schema.ts`
+- อุปกรณ์ล็อกไว้ตายตัว (ไม่มีฟอร์มเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง — กฎตรวจอยู่ใน `schemas/equipment.schema.ts` (ขีดจำกัดจาก `@bms/shared`)
+- ข้อมูลอุปกรณ์ / แบบฟอร์มตรวจ / ข้อความสถานะ / สิทธิ์ / บัญชีทดสอบของข้อมูลจำลอง มาจาก `@bms/shared` (ชุดเดียวกับ backend) — `mocks/seed.ts` มีแค่ข้อมูล Request ตัวอย่าง
 - ยังไม่มีหน้า maintenance-plans / inspection-templates / ผลตรวจ checklist / audit-logs (รอยืนยัน — ไม่มีไฟล์โครง) และไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ), ไม่มีหน้าศูนย์แจ้งเตือน (ใช้กระดิ่ง)
 - สิทธิ์: `usePermission()` อ่านจาก `user.permissions` ที่ backend ส่งมา (Super Admin ปรับได้ที่ ตั้งค่า > สิทธิ์ตามบทบาท) — ข้อมูลจำลองใช้ `DEFAULT_PERMISSIONS` ใน `types/permission.ts`; ห้ามเช็กบทบาทตรง ๆ เพื่อซ่อนปุ่ม
 - ไฟล์แนบใช้ `components/detail/AttachmentsSection.tsx` ร่วมกัน (Request = ReportSection, Work Order)

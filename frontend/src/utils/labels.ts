@@ -1,16 +1,7 @@
-import { CATEGORIES } from '../constants/categories'
 import type { User } from '../types/user'
-import type { Device } from '../types/device'
 
-/** ชื่อหมวดจาก key */
-export function catLabel(key: string) {
-  return CATEGORIES.find((c) => c.key === key)?.label ?? key
-}
-
-/** ชื่อแสดงผลอุปกรณ์ (ต่อ tag ถ้ามีชื่อซ้ำ) */
-export function devLabel(d: Device) {
-  return d.tag ? `${d.name} [${d.tag}]` : d.name
-}
+/** ชื่อหมวด / ชื่ออุปกรณ์ — ชุดเดียวกับรายงานของ backend (@bms/shared) */
+export { catLabel, devLabel } from '@bms/shared'
 
 /** ข้อความบทบาท */
 export function roleLabel(u: User | null) {

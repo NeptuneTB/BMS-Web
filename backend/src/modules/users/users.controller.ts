@@ -15,7 +15,7 @@ import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { Role } from '../../common/enums/role.enum.ts';
-import { manageableRoles } from '../../common/permissions/permissions.ts';
+import { manageableRoles } from '@bms/shared';
 import { ResetPasswordDto } from './dto/change-password.dto.ts';
 import { CreateUserDto } from './dto/create-user.dto.ts';
 import { UpdateUserDto } from './dto/update-user.dto.ts';

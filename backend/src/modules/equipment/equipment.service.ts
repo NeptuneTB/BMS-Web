@@ -9,9 +9,7 @@ import {
   FormType,
 } from '../../common/enums/device-category.enum.ts';
 import { AuditLogsService } from '../audit-logs/audit-logs.service.ts';
-import { CATEGORIES } from './data/categories.data.ts';
-import { FORMS } from './data/forms/index.ts';
-import { serviceOptions } from './data/service-options.data.ts';
+import { CATEGORIES, FORMS, serviceOptions } from '@bms/shared';
 import type { UpdateEquipmentDto } from './dto/update-equipment.dto.ts';
 import { EquipmentRepository } from './equipment.repository.ts';
 
