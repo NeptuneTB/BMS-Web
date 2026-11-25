@@ -1,0 +1,7 @@
+# ติดตั้ง: sudo cp infrastructure/database/backup/bms-backup.cron /etc/cron.d/bms-backup  (แก้ path / user ให้ตรงเครื่อง)
+# backup ทุกวัน 02:30 (เวลาเครื่อง) — log ต่อท้ายไฟล์, ตรวจผลทุกเช้า 08:00
+SHELL=/bin/bash
+BACKUP_DIR=/srv/backup/bms
+FILES_BACKUP_DIR=/srv/backup/bms-files
+30 2 * * * bms /opt/bms/infrastructure/database/backup/backup.sh >> /var/log/bms-backup.log 2>&1
+0 8 * * * bms /opt/bms/infrastructure/database/backup/check-backup.sh >> /var/log/bms-backup.log 2>&1

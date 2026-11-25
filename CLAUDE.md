@@ -18,7 +18,7 @@
 | `infrastructure/docker/` | Docker Compose (PostgreSQL, Redis) + Dockerfile ของ api / worker / web |
 | `infrastructure/nginx/` | Reverse proxy |
 | `infrastructure/monitoring/` | Prometheus, Grafana, Loki, Alertmanager |
-| `infrastructure/database/` | init SQL + สคริปต์ backup / restore |
+| `infrastructure/database/` | สคริปต์ backup / restore / check-backup + ตัวอย่าง cron (`docs/runbooks/`) |
 | `docs/` | architecture + ADR, requirements (role-permission matrix, acceptance criteria, open questions), database (ERD, data dictionary, state diagrams), api, security, deployment, runbooks |
 
 ### Backend (`backend/src/`)

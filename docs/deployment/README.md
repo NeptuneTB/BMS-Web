@@ -27,7 +27,7 @@
 ## ที่เก็บไฟล์ (NAS)
 
 - Mount NAS เข้ากับเครื่อง API / Worker ผ่าน NFS แล้วตั้ง `FILE_STORAGE_PROVIDER=nfs` และ `FILE_STORAGE_ROOT=<path ที่ mount>`
-- Backup ไฟล์บน NAS แยกจาก Backup ฐานข้อมูล (Snapshot + สำเนาแยกชุด) ตาม RPO 24 ชม. / RTO 4 ชม.
+- Backup ไฟล์บน NAS แยกจาก Backup ฐานข้อมูล (Snapshot + สำเนาแยกชุด) ตาม RPO 24 ชม. / RTO 4 ชม. — ดูหัวข้อ Backup ด้านล่าง
 
 รายละเอียด: `docs/architecture/building-maintenance-system-architecture.md` หัวข้อ 3.6, 9 และ 12
 
@@ -80,6 +80,32 @@ curl -k https://<โดเมน>/api/v1/health
 - ตรวจ outbox: `SELECT status, count(*) FROM outbox_events GROUP BY status;` — มี `FAILED` = ดู `last_error`
 - หน้าเอกสาร API (Swagger) ปิดบน production — ถ้าต้องเปิดชั่วคราวให้ตั้ง `SWAGGER_ENABLED=true` (เปิดดูได้โดยไม่ต้องล็อกอิน แต่เรียก API จริงต้องล็อกอิน) และ CSP ของ Nginx อาจต้องผ่อนให้หน้า Swagger
 - รายงาน PDF ใช้ฟอนต์ Sarabun ใน `backend/assets/fonts` (คัดลอกเข้า image แล้ว)
+
+## Backup (RPO 24 ชม. / RTO 4 ชม.)
+
+สคริปต์อยู่ที่ `infrastructure/database/backup/` — ใช้ docker compose ชุดเดียวกับระบบ (อ่านค่าจาก `infrastructure/docker/.env`)
+
+| สคริปต์ | ทำอะไร |
+|---|---|
+| `backup.sh` | pg_dump ฐานข้อมูล → `$BACKUP_DIR/db/bms-<เวลา UTC>.dump` (+ `.sha256`, ตรวจว่าอ่านได้), snapshot ไฟล์แนบบน NAS → `$FILES_BACKUP_DIR/<เวลา>/` (rsync + hard link), ลบของเก่ากว่า `BACKUP_RETENTION_DAYS` (14) |
+| `check-backup.sh` | backup ล่าสุดต้องไม่เก่ากว่า 26 ชม. (exit 1 = ไม่ผ่าน — ใช้กับ monitoring ได้) |
+| `restore.sh --verify <ไฟล์>` | ทดสอบ restore ลงฐานข้อมูลชั่วคราว นับแถว แล้วลบ (ไม่แตะฐานข้อมูลจริง) |
+| `restore.sh --yes <ไฟล์>` | restore ทับฐานข้อมูลจริง (หยุด api / worker ระหว่างทำ) — `docs/runbooks/database-restore.md` |
+
+ติดตั้งบน Server:
+
+```bash
+sudo mkdir -p /srv/backup/bms /srv/backup/bms-files && sudo chown bms: /srv/backup/bms*   # ควรเป็นดิสก์ / เครื่องแยกจากฐานข้อมูล
+sudo cp infrastructure/database/backup/bms-backup.cron /etc/cron.d/bms-backup              # แก้ path / user ในไฟล์ให้ตรงเครื่อง
+BACKUP_DIR=/srv/backup/bms FILES_BACKUP_DIR=/srv/backup/bms-files infrastructure/database/backup/backup.sh   # รันครั้งแรกเอง
+infrastructure/database/backup/restore.sh --verify /srv/backup/bms/db/<ไฟล์ล่าสุด>.dump
+```
+
+- user ที่รัน cron ต้องใช้ `docker` ได้ และอ่านไฟล์บน NAS ได้
+- ไม่ backup Redis (เป็นแค่ queue — งานค้างอยู่ใน `outbox_events`)
+- ไฟล์ backup มี hash รหัสผ่าน: สคริปต์ตั้งสิทธิ์ให้อ่านได้เฉพาะเจ้าของ — ถ้าคัดลอกออกนอก Server ให้เข้ารหัส
+- คัดลอก backup ออกนอกห้อง Server อย่างน้อยสัปดาห์ละครั้ง และซ้อม `--verify` ทุกเดือน
+- เหตุขัดข้อง: `docs/runbooks/README.md`
 
 ## ยังต้องทำ
 
