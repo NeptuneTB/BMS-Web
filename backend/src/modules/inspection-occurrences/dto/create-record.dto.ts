@@ -1,5 +1,7 @@
 import { Transform } from 'class-transformer';
+import { RecurrenceUnit } from '../../../common/enums/recurrence.enum.ts';
 import {
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -14,6 +16,8 @@ const trim = ({ value }: { value: unknown }) =>
 export const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** ยืนยันอัตโนมัติได้นานสุด 90 วัน */
 export const MAX_AUTO_CONFIRM_HOURS = 24 * 90;
+/** รอบตรวจ: ทุกกี่หน่วยได้มากสุด */
+export const MAX_RECURRENCE_INTERVAL = 365;
 
 /** เพิ่ม Request (Date / Device / Service / Location / Description / ยืนยันอัตโนมัติ) */
 export class CreateRecordDto {
@@ -36,4 +40,15 @@ export class CreateRecordDto {
   @Min(0)
   @Max(MAX_AUTO_CONFIRM_HOURS, { message: 'ยืนยันอัตโนมัติได้ไม่เกิน 90 วัน' })
   autoConfirmHours?: number | null;
+  /** รอบตรวจ: หน่วย (ไม่ส่ง / null = ไม่มีรอบ) — ใช้คู่กับ recurrenceInterval */
+  @IsOptional()
+  @IsIn([...Object.values(RecurrenceUnit), null], {
+    message: 'หน่วยรอบตรวจต้องเป็น DAY / WEEK / MONTH / YEAR',
+  })
+  recurrenceUnit?: RecurrenceUnit | null;
+  @IsOptional()
+  @IsInt({ message: 'รอบตรวจต้องเป็นจำนวนเต็ม' })
+  @Min(1, { message: 'รอบตรวจต้องอย่างน้อย 1' })
+  @Max(MAX_RECURRENCE_INTERVAL, { message: 'รอบตรวจไม่เกิน 365 หน่วย' })
+  recurrenceInterval?: number | null;
 }

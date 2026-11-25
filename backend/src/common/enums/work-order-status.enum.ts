@@ -1,17 +1,23 @@
-/** สถานะ Work Order */
+/** สถานะ Work Order (docs/database/state-diagrams.md) */
 export const WorkOrderStatus = {
   Open: 'OPEN',
-  Triaged: 'TRIAGED',
   Assigned: 'ASSIGNED',
   InProgress: 'IN_PROGRESS',
   OnHold: 'ON_HOLD',
-  Completed: 'COMPLETED',
-  Verified: 'VERIFIED',
-  PendingCloseApproval: 'PENDING_CLOSE_APPROVAL', // ขอปิดงาน รอ Admin อนุมัติ
+  PendingCloseApproval: 'PENDING_CLOSE_APPROVAL', // ช่างขอปิดงาน รอ Admin อนุมัติ
   Closed: 'CLOSED',
   Cancelled: 'CANCELLED',
 } as const;
 export type WorkOrderStatus = (typeof WorkOrderStatus)[keyof typeof WorkOrderStatus];
+
+/** สถานะที่ยังไม่จบ */
+export const OPEN_WORK_ORDER_STATUSES: WorkOrderStatus[] = [
+  WorkOrderStatus.Open,
+  WorkOrderStatus.Assigned,
+  WorkOrderStatus.InProgress,
+  WorkOrderStatus.OnHold,
+  WorkOrderStatus.PendingCloseApproval,
+];
 
 /** ความเร่งด่วน */
 export const WorkOrderPriority = {

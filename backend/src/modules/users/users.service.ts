@@ -217,7 +217,7 @@ export class UsersService {
 
   /** Admin จัดการได้แค่ Technician / Viewer — บัญชี Admin / Super Admin ต้องเป็น Super Admin */
   assertCanManage(actor: AuthUser, targetRole: Role) {
-    if (!manageableRoles(actor.role).includes(targetRole))
+    if (!manageableRoles(new Set(actor.permissions)).includes(targetRole))
       throw new ForbiddenException('คุณไม่มีสิทธิ์จัดการบัญชีบทบาทนี้');
   }
 

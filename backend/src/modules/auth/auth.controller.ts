@@ -14,6 +14,7 @@ import { Public } from '../../common/decorators/public.decorator.ts';
 import { toPublicUser } from '../users/users.repository.ts';
 import { AuthService } from './auth.service.ts';
 import { LoginDto } from './dto/login.dto.ts';
+import { PermissionsService } from '../roles-permissions/permissions.service.ts';
 import { SessionService } from './session.service.ts';
 
 /** POST /auth/login, /auth/logout, GET /auth/me */
@@ -22,6 +23,7 @@ export class AuthController {
   constructor(
     private readonly service: AuthService,
     private readonly session: SessionService,
+    private readonly perms: PermissionsService,
   ) {}
 
   /** เข้าสู่ระบบ — ตั้ง cookie HttpOnly แล้วคืนบัญชี */
@@ -39,7 +41,10 @@ export class AuthController {
       req.ip ?? null,
     );
     this.session.issue(res, u.id, u.tokenVersion, req);
-    return toPublicUser(u);
+    return {
+      ...toPublicUser(u),
+      permissions: await this.perms.forRole(u.role),
+    };
   }
 
   /** ออกจากระบบ (ลบ cookie) */
@@ -59,6 +64,9 @@ export class AuthController {
   @Public()
   @Get('me')
   async me(@CurrentUser() user: AuthUser | undefined) {
-    return user ? this.service.me(user.id) : null;
+    if (!user) return null;
+    const u = await this.service.me(user.id);
+    // สิทธิ์ตามบทบาท — หน้าเว็บใช้ซ่อน/แสดงเมนู (backend ตรวจซ้ำทุกครั้ง)
+    return u ? { ...u, permissions: user.permissions } : null;
   }
 }

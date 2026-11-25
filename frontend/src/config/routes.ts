@@ -23,6 +23,7 @@ export const ROUTES = {
   inspectionTemplates: '/inspection-templates',
   inspections: '/inspections',
   workOrders: '/work-orders',
+  scheduleChanges: '/schedule-changes',
   reports: '/reports',
   notifications: '/notifications',
   auditLogs: '/audit-logs',
@@ -38,4 +39,9 @@ export function devicePath(cat: DeviceCategory, deviceId?: string, recordId?: st
   if (recordId) q.set('record', recordId)
   const s = q.toString()
   return `/${cat}${s ? `?${s}` : ''}`
+}
+
+/** path หน้า Work Order + เปิดแผงรายละเอียด (?id=) */
+export function workOrderPath(id?: string) {
+  return id ? `/work-orders?id=${encodeURIComponent(id)}` : '/work-orders'
 }

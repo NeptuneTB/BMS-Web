@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  isAllowedExtension,
+  extOf,
   matchesFileSignature,
   mimeForName,
 } from './file-type.validator.ts';
@@ -9,7 +9,9 @@ describe('file-type.validator', () => {
   it('allowlist ตามนามสกุล', () => {
     expect(mimeForName('รายงาน.PDF')).toBe('application/pdf');
     expect(mimeForName('a.xlsx')).toContain('spreadsheetml');
-    expect(isAllowedExtension('virus.exe')).toBe(false);
+    expect(mimeForName('virus.exe')).toBeNull();
+    expect(mimeForName('งาน.ZIP')).toBe('application/zip');
+    expect(extOf('README')).toBe('');
     expect(mimeForName('page.html')).toBeNull();
     expect(mimeForName('a.svg')).toBeNull();
   });
@@ -33,5 +35,11 @@ describe('file-type.validator', () => {
     expect(
       matchesFileSignature(Buffer.from([0x41, 0x00, 0x42]), 'text/plain'),
     ).toBe(false);
+    expect(
+      matchesFileSignature(Buffer.from('PK\x03\x04'), 'application/zip'),
+    ).toBe(true);
+    expect(matchesFileSignature(Buffer.from('MZ'), 'application/zip')).toBe(
+      false,
+    );
   });
 });

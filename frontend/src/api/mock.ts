@@ -6,3 +6,7 @@ export const mock = () =>
   import.meta.env.VITE_USE_MOCK === 'false'
     ? Promise.reject(new Error('ปิดข้อมูลจำลองแล้ว (VITE_USE_MOCK=false)'))
     : import('../mocks/handlers')
+
+/** ฟีเจอร์ที่ไม่มีในข้อมูลจำลอง (Work Order / Dashboard / รายงาน / คำขอเลื่อน-ข้ามรอบ / Settings) */
+export const realBackendOnly = <T>(): Promise<T> =>
+  Promise.reject(new Error('ฟีเจอร์นี้ใช้ได้เมื่อต่อ backend จริง (ตั้ง VITE_USE_MOCK=false)'))

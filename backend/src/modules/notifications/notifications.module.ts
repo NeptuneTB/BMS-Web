@@ -1,25 +1,20 @@
 import { Module } from '@nestjs/common';
-import { AutoConfirmService } from '../inspection-occurrences/auto-confirm.service.ts';
-import { NotificationDeliveryService } from './notification-delivery.service.ts';
+import { NotificationGeneratorService } from './notification-generator.service.ts';
 import { NotificationRulesService } from './notification-rules.service.ts';
-import { NotificationsController } from './notifications.controller.ts';
-import { NotificationsRepository } from './notifications.repository.ts';
+import {
+  NotificationRulesController,
+  NotificationsController,
+} from './notifications.controller.ts';
 import { NotificationsService } from './notifications.service.ts';
 
-/** กระดิ่งแจ้งเตือน — NotificationRules / Delivery / Repository (ตาราง notifications + กฎตั้งค่าได้) ยังไม่ยืนยัน: เป็นโครงไว้ */
+/** กระดิ่งแจ้งเตือน (ตาราง notifications) + กฎแจ้งเตือนที่ตั้งได้ — Worker ใช้ NotificationGeneratorService สร้างแจ้งเตือน */
 @Module({
-  controllers: [NotificationsController],
+  controllers: [NotificationsController, NotificationRulesController],
   providers: [
     NotificationsService,
-    NotificationsRepository,
     NotificationRulesService,
-    NotificationDeliveryService,
-    AutoConfirmService,
+    NotificationGeneratorService,
   ],
-  exports: [
-    NotificationsService,
-    NotificationRulesService,
-    NotificationDeliveryService,
-  ],
+  exports: [NotificationRulesService, NotificationGeneratorService],
 })
 export class NotificationsModule {}

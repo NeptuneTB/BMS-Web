@@ -1,83 +1,164 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import type { AuthUser } from '../../common/auth/auth-user.ts';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
+import {
+  AssignWorkOrderDto,
+  CloseWorkOrderDto,
+  CreateWorkOrderDto,
+  UpdateWorkOrderDto,
+  WorkOrderFilterDto,
+  WorkOrderNoteDto,
+} from './dto/work-order.dto.ts';
 import { WorkOrdersService } from './work-orders.service.ts';
-import { CreateWorkOrdersDto } from './dto/create-work-orders.dto.ts';
-import { UpdateWorkOrdersDto } from './dto/update-work-orders.dto.ts';
-import { QueryWorkOrdersDto } from './dto/query-work-orders.dto.ts';
 
-/** แจ้งซ่อม / Work Order / มอบหมาย / ติดตามสถานะ — /work-orders */
+/** Work Order — ดูได้ทุกบทบาท, เปลี่ยนแปลงตามสิทธิ์ workOrders.* */
 @Controller('work-orders')
 export class WorkOrdersController {
   constructor(private readonly service: WorkOrdersService) {}
 
-  /** รายการ */
+  /** รายการ (?status=OPEN,ASSIGNED&equipmentId=&requestId=&assignedTo=me&q=) */
   @Get()
-  findAll(@Query() query: QueryWorkOrdersDto) {
-    // TODO
+  findAll(@Query() f: WorkOrderFilterDto, @CurrentUser() user: AuthUser) {
+    return this.service.findAll(f, user);
   }
 
-  /** รายละเอียด */
+  /** ผู้ที่มอบหมายงานให้ได้ */
+  @Get('assignees')
+  @RequirePermissions('workOrders.manage')
+  assignees() {
+    return this.service.assignees();
+  }
+
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    // TODO
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.findOne(id);
   }
 
-  /** สร้าง */
+  /** เปิด Work Order — คืน { id, code } */
   @Post()
-  create(@Body() dto: CreateWorkOrdersDto) {
-    // TODO
+  @RequirePermissions('workOrders.create')
+  create(@Body() dto: CreateWorkOrderDto, @CurrentUser() user: AuthUser) {
+    return this.service.create(dto, user);
   }
 
-  /** แก้ไข */
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
+  @RequirePermissions('workOrders.create', 'workOrders.manage')
+  @HttpCode(204)
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateWorkOrderDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.update(id, dto, user);
   }
 
-  /** ลบ */
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    // TODO
-  }
-
-  /** เปลี่ยนสถานะ */
-  @Post(':id/status')
-  changeStatus(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
-  }
-
-  /** มอบหมาย */
   @Post(':id/assign')
-  assign(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
+  @RequirePermissions('workOrders.manage')
+  @HttpCode(204)
+  assign(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AssignWorkOrderDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.assign(id, dto.assignedToId, user);
   }
 
-  /** เพิ่ม task */
-  @Post(':id/tasks')
-  addTask(@Param('id') id: string, @Body() dto: CreateWorkOrdersDto) {
-    // TODO
+  /** เริ่มงาน (งานที่ยังไม่มีคนรับ = รับงานเอง) */
+  @Post(':id/start')
+  @RequirePermissions('workOrders.work', 'workOrders.manage')
+  @HttpCode(204)
+  start(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.service.act(id, 'start', {}, user);
   }
 
-  /** บันทึกการซ่อม */
-  @Post(':id/notes')
-  addRepairNote(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
+  @Post(':id/hold')
+  @RequirePermissions('workOrders.work', 'workOrders.manage')
+  @HttpCode(204)
+  hold(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WorkOrderNoteDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.act(id, 'hold', dto, user);
   }
 
-  /** ตรวจรับงาน */
-  @Post(':id/verify')
-  verify(@Param('id') id: string) {
-    // TODO
+  /** ขอปิดงาน (ผลการซ่อม) → รอ Admin อนุมัติ */
+  @Post(':id/request-close')
+  @RequirePermissions('workOrders.work', 'workOrders.manage')
+  @HttpCode(204)
+  requestClose(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseWorkOrderDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.act(id, 'request-close', dto, user);
   }
 
-  /** ปิดงาน */
+  @Post(':id/approve-close')
+  @RequirePermissions('workOrders.manage')
+  @HttpCode(204)
+  approveClose(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WorkOrderNoteDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.act(id, 'approve-close', dto, user);
+  }
+
+  @Post(':id/reject-close')
+  @RequirePermissions('workOrders.manage')
+  @HttpCode(204)
+  rejectClose(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WorkOrderNoteDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.act(id, 'reject-close', dto, user);
+  }
+
+  /** Admin ปิดงานเองทันที (ต้องมีผลการซ่อม) */
   @Post(':id/close')
-  close(@Param('id') id: string) {
-    // TODO
+  @RequirePermissions('workOrders.manage')
+  @HttpCode(204)
+  close(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseWorkOrderDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.act(id, 'close', dto, user);
   }
 
-  /** ประวัติซ่อม */
-  @Get('history/:equipmentId')
-  history(@Param('equipmentId') equipmentId: string) {
-    // TODO
+  @Post(':id/cancel')
+  @RequirePermissions('workOrders.manage')
+  @HttpCode(204)
+  cancel(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WorkOrderNoteDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.act(id, 'cancel', dto, user);
+  }
+
+  /** บันทึกความคืบหน้า */
+  @Post(':id/comments')
+  @RequirePermissions('workOrders.work', 'workOrders.create', 'workOrders.manage')
+  @HttpCode(204)
+  comment(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WorkOrderNoteDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.comment(id, dto.note ?? '', user);
   }
 }

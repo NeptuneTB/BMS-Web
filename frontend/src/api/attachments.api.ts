@@ -14,13 +14,11 @@ export async function listAttachments(recordId: string, kind?: AttachmentKind): 
   return (await get<Attachment[]>(`/records/${recordId}/attachments`, { kind })).map((a) => withUrl(recordId, a))
 }
 
-/** + Image / + File */
-export async function uploadAttachment(recordId: string, kind: AttachmentKind, file: File): Promise<void> {
-  if (env.useMock) return (await mock()).uploadAttachment(recordId, kind, file)
+/** อัปโหลดไปที่ path — รูปย่อก่อนส่ง (ประหยัดพื้นที่ NAS / เน็ต) ย่อไม่ได้ใช้ไฟล์เดิม */
+export async function uploadTo(base: string, kind: AttachmentKind, file: File): Promise<void> {
   let blob: Blob = file
   let name = file.name
   if (kind === 'image') {
-    // ย่อรูปก่อนส่ง (ประหยัดพื้นที่ NAS / เน็ต) — ย่อไม่ได้ใช้ไฟล์เดิม
     try {
       blob = await downscaleImage(file)
       name = name.replace(/\.[^.]+$/, '') + '.jpg'
@@ -28,7 +26,13 @@ export async function uploadAttachment(recordId: string, kind: AttachmentKind, f
       /* ใช้ไฟล์เดิม */
     }
   }
-  await upload(`/records/${recordId}/attachments/${kind}`, blob, name)
+  await upload(`${base}/attachments/${kind}`, blob, name)
+}
+
+/** + Image / + File */
+export async function uploadAttachment(recordId: string, kind: AttachmentKind, file: File): Promise<void> {
+  if (env.useMock) return (await mock()).uploadAttachment(recordId, kind, file)
+  await uploadTo(`/records/${recordId}`, kind, file)
 }
 
 /** View / Open / Download — คืนไฟล์เป็น Blob */

@@ -14,6 +14,7 @@ import Modal from '../../components/ui/Modal'
 import PopupMenu from '../../components/ui/PopupMenu'
 import { isAdminRole, MANAGE, ROLE_NAME } from '../../constants/manage'
 import { useAuth } from '../../hooks/useAuth'
+import { useClientConfig } from '../../hooks/useClientConfig'
 import { toast } from '../../hooks/useToast'
 import type { ManageKind, Role, User } from '../../types/user'
 import { fullName } from '../../utils/labels'
@@ -36,6 +37,7 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
   const [pwOpen, setPwOpen] = useState(false)
   const [newPw, setNewPw] = useState('')
+  const { passwordMinLength: minPw } = useClientConfig()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const { data: a, isLoading } = useQuery({
@@ -77,7 +79,7 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
 
   /** รีเซ็ตรหัสผ่าน */
   async function handleResetPassword() {
-    if (newPw.length < 8) return toast('รหัสผ่านอย่างน้อย 8 ตัวอักษร', 'err')
+    if (newPw.length < minPw) return toast(`รหัสผ่านอย่างน้อย ${minPw} ตัวอักษร`, 'err')
     await run(async () => {
       await resetPassword(accountId, newPw)
       setPwOpen(false)
@@ -237,7 +239,7 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
                 className="in"
                 type="text"
                 autoComplete="off"
-                placeholder="รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
+                placeholder={`รหัสผ่านใหม่ (อย่างน้อย ${minPw} ตัวอักษร)`}
                 value={newPw}
                 onChange={(e) => setNewPw(e.target.value)}
               />

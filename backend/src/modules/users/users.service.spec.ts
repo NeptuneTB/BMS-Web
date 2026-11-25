@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
+import { defaultPermissions } from '../../common/permissions/permissions.ts';
 import { UsersService } from './users.service.ts';
 
 const actor = (role: AuthUser['role']): AuthUser => ({
@@ -7,6 +8,7 @@ const actor = (role: AuthUser['role']): AuthUser => ({
   username: 'me',
   role,
   tokenVersion: 0,
+  permissions: defaultPermissions(role),
 });
 const row = (over: object = {}) => ({
   id: 'u1',
@@ -68,7 +70,7 @@ describe('UsersService — สิทธิ์จัดการบัญชี',
 
   it('รหัสผ่านสั้นเกินไม่ได้', () => {
     const { svc } = setup();
-    expect(() => svc.assertPasswordPolicy('1234567')).toThrow(/อย่างน้อย 8/);
+    expect(() => svc.assertPasswordPolicy('12345')).toThrow(/อย่างน้อย 6/);
     expect(() => svc.assertPasswordPolicy('12345678')).not.toThrow();
   });
 

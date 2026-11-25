@@ -76,7 +76,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
       toast('บันทึกข้อมูลแล้ว')
       reload()
     } catch (e) {
-      toast('บันทึกไม่สำเร็จ', 'err')
+      toast(e instanceof Error && e.message ? e.message : 'บันทึกไม่สำเร็จ', 'err')
       throw e
     }
   }
@@ -117,7 +117,16 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
         </EmptyState>
       ) : (
         <>
-          <RequestSection key={`req-${r.id}`} record={r} device={d} canEdit={canEdit} canApprove={canApprove} onSave={(v) => saveSection('request', v)} />
+          <RequestSection
+            key={`req-${r.id}`}
+            record={r}
+            device={d}
+            canEdit={canEdit}
+            canApprove={canApprove}
+            canReviewSchedule={perm.canReviewSchedule()}
+            onChanged={reload}
+            onSave={(v) => saveSection('request', v)}
+          />
           {d.form !== 'std' && (
             <InspectionSection key={`ins-${r.id}`} form={form} value={r.inspection} canEdit={canEdit} onSave={(v) => saveSection('inspection', v)} />
           )}

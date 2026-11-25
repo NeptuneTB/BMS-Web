@@ -13,9 +13,9 @@ import {
 } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
-import { Roles } from '../../common/decorators/roles.decorator.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { Role } from '../../common/enums/role.enum.ts';
-import { manageableRoles, Perm } from '../../common/permissions/permissions.ts';
+import { manageableRoles } from '../../common/permissions/permissions.ts';
 import { ResetPasswordDto } from './dto/change-password.dto.ts';
 import { CreateUserDto } from './dto/create-user.dto.ts';
 import { UpdateUserDto } from './dto/update-user.dto.ts';
@@ -23,14 +23,14 @@ import { UsersService } from './users.service.ts';
 
 /** จัดการบัญชี (Admin: Technician / Viewer, Super Admin: ทุกบทบาท) */
 @Controller('users')
-@Roles(...Perm.canManageStaff)
+@RequirePermissions('users.manageStaff', 'users.manageAdmins')
 export class UsersController {
   constructor(private readonly service: UsersService) {}
 
   /** รายการบัญชี (?roles=TECHNICIAN,VIEWER) — เห็นเฉพาะบทบาทที่ตัวเองจัดการได้ */
   @Get()
   findAll(@CurrentUser() user: AuthUser, @Query('roles') roles?: string) {
-    const allowed = manageableRoles(user.role);
+    const allowed = manageableRoles(new Set(user.permissions));
     const wanted = roles
       ? roles
           .split(',')
@@ -48,7 +48,7 @@ export class UsersController {
     @CurrentUser() user: AuthUser,
   ) {
     const u = await this.service.findById(id);
-    if (!manageableRoles(user.role).includes(u.role))
+    if (!manageableRoles(new Set(user.permissions)).includes(u.role))
       throw new ForbiddenException('คุณไม่มีสิทธิ์ดูบัญชีนี้');
     return u;
   }

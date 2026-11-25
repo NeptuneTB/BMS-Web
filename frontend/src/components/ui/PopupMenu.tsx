@@ -17,13 +17,17 @@ export default function PopupMenu({ anchor, onClose, children, className = '', a
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   useEscape(!!anchor, onClose)
 
-  // วางเมนูใต้ปุ่ม และกันล้นจอ
+  // วางเมนูใต้ปุ่ม (ไม่พอก็ขึ้นด้านบน) และกันล้นจอ
   useLayoutEffect(() => {
     if (!anchor || !ref.current) return
     const r = anchor.getBoundingClientRect()
     const w = ref.current.offsetWidth
+    const h = ref.current.offsetHeight
     const left = align === 'right' ? r.right - w : r.left
-    setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(left, window.innerWidth - w - 8)) })
+    // ด้านล่างไม่พอแต่ด้านบนพอ → เปิดขึ้นด้านบนปุ่ม
+    const below = r.bottom + 6
+    const top = below + h > window.innerHeight - 8 && r.top - 6 - h >= 8 ? r.top - 6 - h : below
+    setPos({ top, left: Math.max(8, Math.min(left, window.innerWidth - w - 8)) })
   }, [anchor, align])
 
   // คลิกนอกเมนูแล้วปิด

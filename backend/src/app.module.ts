@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './common/guards/auth.guard.ts';
-import { RolesGuard } from './common/guards/roles.guard.ts';
+import { PermissionsGuard } from './common/guards/permissions.guard.ts';
 import { createObserveModule } from '@nestjs/observe';
 import { DatabaseModule } from './database/database.module.ts';
 import { FileStorageModule } from './integrations/file-storage/file-storage.module.ts';
@@ -14,14 +14,15 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 // import { MaintenancePlansModule } from './modules/maintenance-plans/maintenance-plans.module.ts';
 // import { InspectionTemplatesModule } from './modules/inspection-templates/inspection-templates.module.ts';
 import { InspectionOccurrencesModule } from './modules/inspection-occurrences/inspection-occurrences.module.ts';
-// import { WorkOrdersModule } from './modules/work-orders/work-orders.module.ts';
-// import { RolesPermissionsModule } from './modules/roles-permissions/roles-permissions.module.ts';
+import { WorkOrdersModule } from './modules/work-orders/work-orders.module.ts';
+import { RolesPermissionsModule } from './modules/roles-permissions/roles-permissions.module.ts';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module.ts';
 // import { SettingsModule } from './modules/settings/settings.module.ts';
-// import { ReportsModule } from './modules/reports/reports.module.ts';
-// import { DashboardModule } from './modules/dashboard/dashboard.module.ts';
+import { ReportsModule } from './modules/reports/reports.module.ts';
+import { DashboardModule } from './modules/dashboard/dashboard.module.ts';
 import { HealthModule } from './modules/health/health.module.ts';
-// import { OutboxModule } from './modules/outbox/outbox.module.ts';
+import { ClientConfigModule } from './modules/client-config/client-config.module.ts';
+import { OutboxModule } from './modules/outbox/outbox.module.ts';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -47,14 +48,19 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     InspectionOccurrencesModule,
     AuditLogsModule,
     HealthModule,
+    ClientConfigModule,
+    RolesPermissionsModule,
+    OutboxModule,
+    WorkOrdersModule,
+    DashboardModule,
+    ReportsModule,
     // ---- ยังไม่ยืนยันรายละเอียด (โครงไว้ ยังไม่เปิดใช้) ----
-    // EquipmentCatalogModule, MaintenancePlansModule, InspectionTemplatesModule, WorkOrdersModule,
-    // RolesPermissionsModule (สิทธิ์ใช้ตารางคงที่ใน common/permissions), SettingsModule, ReportsModule, DashboardModule, OutboxModule
+    // EquipmentCatalogModule, MaintenancePlansModule, InspectionTemplatesModule, SettingsModule
   ],
   providers: [
-    // ทุก endpoint ต้องล็อกอิน (ยกเว้น @Public) แล้วตรวจบทบาทตาม @Roles
+    // ทุก endpoint ต้องล็อกอิน (ยกเว้น @Public) แล้วตรวจสิทธิ์ตาม @RequirePermissions
     { provide: APP_GUARD, useClass: AuthGuard },
-    { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
 })
 export class AppModule {}

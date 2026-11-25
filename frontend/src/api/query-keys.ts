@@ -1,6 +1,7 @@
 /** key กลางของ TanStack Query (กัน key ชนกัน / invalidate ง่าย) */
 export const queryKeys = {
   me: ['me'] as const,
+  clientConfig: ['client-config'] as const,
   users: ['users'] as const,
   equipment: ['equipment'] as const,
   inspectionForms: ['inspection-forms'] as const,

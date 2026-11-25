@@ -3,20 +3,28 @@ import type {
   Attachment,
   Equipment as EquipmentRow,
   MaintenanceRequest,
+  ScheduleChangeRequest,
   User,
+  WorkOrder,
 } from '../../generated/prisma/client.ts';
 import { toDevice } from '../equipment/equipment.repository.ts';
 import type {
   AttachmentInfo,
   MaintenanceRecord,
   RecordSummary,
+  ScheduleChangeInfo,
   SignatureBlock,
 } from './entities/record.entity.ts';
 
 /** แถว Request พร้อมข้อมูลที่ต้อง join */
+export type ScheduleChangeRow = ScheduleChangeRequest & {
+  requestedBy: Pick<User, 'username'>;
+};
 export type RequestFull = MaintenanceRequest & {
   createdBy: Pick<User, 'username'>;
   attachments: Attachment[];
+  scheduleChanges: ScheduleChangeRow[];
+  workOrders: Pick<WorkOrder, 'id' | 'code' | 'title' | 'status'>[];
 };
 export type RequestWithDevice = MaintenanceRequest & { device: EquipmentRow };
 
@@ -24,6 +32,16 @@ export type RequestWithDevice = MaintenanceRequest & { device: EquipmentRow };
 export const FULL_INCLUDE = {
   createdBy: { select: { username: true } },
   attachments: { orderBy: { createdAt: 'asc' } },
+  // คำขอเลื่อน / ข้ามรอบ ที่รออนุมัติ (มีได้ทีละ 1)
+  scheduleChanges: {
+    where: { status: 'PENDING' },
+    include: { requestedBy: { select: { username: true } } },
+    take: 1,
+  },
+  workOrders: {
+    select: { id: true, code: true, title: true, status: true },
+    orderBy: { createdAt: 'asc' },
+  },
 } as const;
 
 const ms = (d: Date | null) => (d ? d.getTime() : null);
@@ -70,6 +88,34 @@ export function toRecord(r: RequestFull): MaintenanceRecord {
     submittedAt: ms(r.submittedAt),
     confirmedBy: r.confirmedBy,
     confirmedAt: ms(r.confirmedAt),
+    recurrence:
+      r.recurrenceUnit && r.recurrenceInterval
+        ? { unit: r.recurrenceUnit, interval: r.recurrenceInterval }
+        : null,
+    seriesSeq: r.seriesSeq,
+    plannedDate: r.plannedDate ? ymd(r.plannedDate) : null,
+    pendingChange: r.scheduleChanges[0]
+      ? toScheduleChange(r.scheduleChanges[0])
+      : null,
+    workOrders: r.workOrders,
+  };
+}
+
+/** แถวคำขอเลื่อน / ข้ามรอบ -> รูปแบบหน้าเว็บ */
+export function toScheduleChange(c: ScheduleChangeRow): ScheduleChangeInfo {
+  return {
+    id: c.id,
+    requestId: c.requestId,
+    type: c.type,
+    fromDate: ymd(c.fromDate),
+    toDate: c.toDate ? ymd(c.toDate) : null,
+    reason: c.reason,
+    status: c.status,
+    requestedBy: c.requestedBy.username,
+    reviewedBy: c.reviewedBy,
+    reviewedAt: ms(c.reviewedAt),
+    reviewNote: c.reviewNote,
+    createdAt: c.createdAt.getTime(),
   };
 }
 

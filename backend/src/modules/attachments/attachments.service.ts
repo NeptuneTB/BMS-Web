@@ -1,13 +1,15 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import type { AuthUser } from '../../common/auth/auth-user.ts';
+import { can, type AuthUser } from '../../common/auth/auth-user.ts';
 import {
-  IMAGE_MIMES,
+  extOf,
+  IMAGE_EXTENSIONS,
   matchesFileSignature,
   mimeForName,
 } from '../../common/validators/file-type.validator.ts';
@@ -22,7 +24,10 @@ import {
 } from '../../integrations/file-storage/file-storage.interface.ts';
 import { buildStorageKey } from '../../integrations/file-storage/storage-key.util.ts';
 import { AuditLogsService } from '../audit-logs/audit-logs.service.ts';
-import { AttachmentsRepository } from './attachments.repository.ts';
+import {
+  AttachmentsRepository,
+  type AttachmentOwner,
+} from './attachments.repository.ts';
 import type { AttachmentDto } from './entities/attachment.entity.ts';
 
 export type UploadedFileLike = {
@@ -48,7 +53,7 @@ const toDto = (a: Attachment): AttachmentDto => ({
   size: a.sizeBytes,
 });
 
-/** ไฟล์แนบของ Request: metadata ใน PostgreSQL, ตัวไฟล์บน NAS (ADR-0004) */
+/** ไฟล์แนบของ Request / Work Order: metadata ใน PostgreSQL, ตัวไฟล์บน NAS (ADR-0004) */
 @Injectable()
 export class AttachmentsService {
   private readonly logger = new Logger('Attachments');
@@ -59,16 +64,14 @@ export class AttachmentsService {
     @Inject(FILE_STORAGE) private readonly storage: FileStorageService,
   ) {}
 
-  async list(requestId: string, kind?: string) {
-    await this.assertRequest(requestId);
-    return (await this.repo.findByRequest(requestId, parseKind(kind))).map(
-      toDto,
-    );
+  async list(owner: AttachmentOwner, kind?: string) {
+    await this.assertOwner(owner);
+    return (await this.repo.findByOwner(owner, parseKind(kind))).map(toDto);
   }
 
   /** อัปโหลด: ตรวจนามสกุล (allowlist) + magic bytes + ขนาด → เขียนลง NAS → บันทึก metadata */
   async upload(
-    requestId: string,
+    owner: AttachmentOwner,
     kindParam: string,
     file: UploadedFileLike | undefined,
     actor: AuthUser,
@@ -76,22 +79,27 @@ export class AttachmentsService {
     const kind = parseKind(kindParam);
     if (!kind) throw new BadRequestException('ต้องระบุชนิดไฟล์แนบ');
     if (!file?.buffer?.length) throw new BadRequestException('ไม่พบไฟล์');
-    await this.assertRequest(requestId);
+    await this.assertCanWrite(owner, actor);
     if (file.size > appConfig.maxUploadMb * 1024 * 1024)
       throw new BadRequestException(`ไฟล์ต้องไม่เกิน ${appConfig.maxUploadMb} MB`);
     const name = sanitizeName(file.originalname);
+    const ext = extOf(name);
+    // รูป: เฉพาะชนิดที่แสดงในแกลเลอรีได้ / ไฟล์: ตาม UPLOAD_FILE_EXTENSIONS ใน .env
+    const allowed =
+      kind === 'IMAGE' ? IMAGE_EXTENSIONS : appConfig.uploadFileExtensions;
     const mime = mimeForName(name);
-    if (!mime)
+    if (!mime || !allowed.includes(ext))
       throw new BadRequestException(
-        'ไม่รองรับไฟล์ชนิดนี้ (รองรับ JPG / PNG / WEBP / PDF / Word / Excel / PowerPoint / CSV / TXT)',
+        `${kind === 'IMAGE' ? 'รูปภาพ' : 'ไฟล์'}ต้องเป็นนามสกุล ${allowed.map((e) => '.' + e).join(' ')}`,
       );
-    if (kind === 'IMAGE' && !IMAGE_MIMES.includes(mime))
-      throw new BadRequestException('รูปภาพต้องเป็น JPG / PNG / WEBP');
     if (!matchesFileSignature(file.buffer, mime))
       throw new BadRequestException('เนื้อไฟล์ไม่ตรงกับนามสกุลไฟล์');
 
-    const ext = name.toLowerCase().split('.').pop() ?? '';
-    const key = buildStorageKey('requests', requestId, ext);
+    const key = buildStorageKey(
+      owner.type === 'request' ? 'requests' : 'work-orders',
+      owner.id,
+      ext,
+    );
     const stored = await this.storage.putObject({
       key,
       body: file.buffer,
@@ -99,7 +107,9 @@ export class AttachmentsService {
     });
     try {
       const a = await this.repo.create({
-        requestId,
+        ...(owner.type === 'request'
+          ? { requestId: owner.id }
+          : { workOrderId: owner.id }),
         kind,
         originalName: name,
         mimeType: mime,
@@ -111,8 +121,8 @@ export class AttachmentsService {
       await this.audit.record({
         actor: actor.username,
         action: 'attachment.upload',
-        entityType: 'request',
-        entityId: requestId,
+        entityType: owner.type,
+        entityId: owner.id,
         detail: { attachmentId: a.id, name, size: stored.size },
       });
       return toDto(a);
@@ -123,8 +133,8 @@ export class AttachmentsService {
   }
 
   /** เปิดไฟล์เป็น stream */
-  async open(requestId: string, attachmentId: string) {
-    const a = await this.repo.findOne(requestId, attachmentId);
+  async open(owner: AttachmentOwner, attachmentId: string) {
+    const a = await this.repo.findOne(owner, attachmentId);
     if (!a) throw new NotFoundException('ไม่พบไฟล์แนบ');
     try {
       return {
@@ -137,8 +147,9 @@ export class AttachmentsService {
     }
   }
 
-  async remove(requestId: string, attachmentId: string, actor: AuthUser) {
-    const a = await this.repo.findOne(requestId, attachmentId);
+  async remove(owner: AttachmentOwner, attachmentId: string, actor: AuthUser) {
+    await this.assertCanWrite(owner, actor);
+    const a = await this.repo.findOne(owner, attachmentId);
     if (!a) return;
     await this.repo.delete(a.id);
     await this.storage
@@ -149,15 +160,33 @@ export class AttachmentsService {
     await this.audit.record({
       actor: actor.username,
       action: 'attachment.delete',
-      entityType: 'request',
-      entityId: requestId,
+      entityType: owner.type,
+      entityId: owner.id,
       detail: { attachmentId, name: a.originalName },
     });
   }
 
-  private async assertRequest(requestId: string) {
-    if (!(await this.repo.requestExists(requestId)))
-      throw new NotFoundException('ไม่พบรายการ');
+  private async assertOwner(owner: AttachmentOwner) {
+    const o = await this.repo.findOwner(owner);
+    if (!o)
+      throw new NotFoundException(
+        owner.type === 'request' ? 'ไม่พบรายการ' : 'ไม่พบ Work Order',
+      );
+    return o;
+  }
+
+  /** Work Order: แนบ / ลบไฟล์ได้เฉพาะผู้รับมอบหมาย ผู้เปิดงาน หรือผู้มีสิทธิ์จัดการ (Request ตรวจสิทธิ์ที่ controller แล้ว) */
+  private async assertCanWrite(owner: AttachmentOwner, actor: AuthUser) {
+    const o = await this.assertOwner(owner);
+    if (
+      owner.type === 'work-order' &&
+      !can(actor, 'workOrders.manage') &&
+      o.assignedToId !== actor.id &&
+      o.createdById !== actor.id
+    )
+      throw new ForbiddenException(
+        'แนบไฟล์ได้เฉพาะผู้รับมอบหมาย ผู้เปิดงาน หรือ Admin',
+      );
   }
 }
 

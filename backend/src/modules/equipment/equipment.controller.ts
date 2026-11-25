@@ -1,8 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
-import { Roles } from '../../common/decorators/roles.decorator.ts';
-import { Perm } from '../../common/permissions/permissions.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { UpdateEquipmentDto } from './dto/update-equipment.dto.ts';
 import { EquipmentService } from './equipment.service.ts';
 
@@ -43,7 +42,7 @@ export class EquipmentController {
 
   /** แก้ไข Model / S/N / ตำแหน่ง */
   @Patch(':id')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   update(
     @Param('id') id: string,
     @Body() dto: UpdateEquipmentDto,

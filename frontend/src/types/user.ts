@@ -1,3 +1,5 @@
+import type { Permission } from './permission'
+
 /** บทบาทผู้ใช้ (ตรงกับ enum Role ของ backend — ADR-0002) */
 export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'TECHNICIAN' | 'VIEWER'
 
@@ -16,4 +18,6 @@ export interface User {
   company: string
   avatar: string
   active: boolean
+  /** สิทธิ์ของบทบาท (จาก backend ตอนล็อกอิน / auth/me) */
+  permissions?: Permission[]
 }

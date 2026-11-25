@@ -1,9 +1,8 @@
-/** ชนิดรอบตรวจ — ผู้สร้างเลือกเองต่อแผน; รอบถัดไปนับจากวันที่กำหนดไว้เสมอ (ไม่นับจากวันที่ตรวจเสร็จ) */
-export const RecurrenceType = {
-  EveryNDays: 'EVERY_N_DAYS',
-  Weekly: 'WEEKLY',
-  Monthly: 'MONTHLY',
-  Yearly: 'YEARLY',
-  Custom: 'CUSTOM',
+/** หน่วยของรอบตรวจ — ผู้สร้างเลือกตอนสร้าง Request; รอบถัดไปนับจากวันที่กำหนดไว้เสมอ (ไม่นับจากวันที่ตรวจเสร็จ) */
+export const RecurrenceUnit = {
+  Day: 'DAY',
+  Week: 'WEEK',
+  Month: 'MONTH',
+  Year: 'YEAR',
 } as const;
-export type RecurrenceType = (typeof RecurrenceType)[keyof typeof RecurrenceType];
+export type RecurrenceUnit = (typeof RecurrenceUnit)[keyof typeof RecurrenceUnit];

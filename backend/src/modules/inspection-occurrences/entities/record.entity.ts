@@ -1,4 +1,5 @@
 import type { RecordStatus } from '../../../common/enums/record-status.enum.ts';
+import type { RecurrenceUnit } from '../../../common/enums/recurrence.enum.ts';
 import type { Equipment } from '../../equipment/entities/equipment.entity.ts';
 
 /** ผู้ลงนาม (Service Person / Customer) */
@@ -37,6 +38,16 @@ export interface MaintenanceRecord {
   submittedAt: number | null; // เวลาที่ช่างส่งงาน (เข้าสถานะ รอการยืนยัน)
   confirmedBy: string | null; // ผู้ยืนยัน — 'auto' = ระบบยืนยันอัตโนมัติ
   confirmedAt: number | null;
+  /** รอบตรวจ (null = ไม่มีรอบ) — รอบถัดไปสร้างเมื่อรายการนี้ เสร็จสิ้น / ข้ามรอบ */
+  recurrence: { unit: RecurrenceUnit; interval: number } | null;
+  /** รอบที่เท่าไรในชุด (0 = รอบแรก) */
+  seriesSeq: number | null;
+  /** วันที่ตามรอบก่อนเลื่อน (YYYY-MM-DD) */
+  plannedDate: string | null;
+  /** คำขอเลื่อน / ข้ามรอบ ที่รออนุมัติ */
+  pendingChange: ScheduleChangeInfo | null;
+  /** Work Order ที่เปิดจากรายการนี้ */
+  workOrders: { id: string; code: string; title: string; status: string }[];
 }
 
 /** รายการแบบย่อ + อุปกรณ์ (Home / My Request / ปฏิทิน) */
@@ -57,4 +68,20 @@ export interface NotificationItem {
   status: RecordStatus;
   service: string;
   device: Equipment;
+}
+
+/** คำขอเลื่อน / ข้ามรอบ */
+export interface ScheduleChangeInfo {
+  id: string;
+  requestId: string;
+  type: 'POSTPONE' | 'SKIP';
+  fromDate: string;
+  toDate: string | null;
+  reason: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  requestedBy: string;
+  reviewedBy: string | null;
+  reviewedAt: number | null;
+  reviewNote: string;
+  createdAt: number;
 }

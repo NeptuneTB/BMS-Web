@@ -59,4 +59,26 @@ describe('BMS API (e2e)', () => {
       .post('/api/v1/auth/login')
       .send({ username: 'user2', password: 'wrong' })
       .expect(401));
+
+  it('สิทธิ์ตามบทบาท: Viewer ดู Work Order / Dashboard ได้ แต่เปิดงาน / ตั้งสิทธิ์ไม่ได้', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ username: 'user3', password: 'user1234' })
+      .expect(200);
+    const cookie = res.headers['set-cookie'] as unknown as string[];
+    expect(res.body.permissions).toEqual(['dashboard.view', 'reports.export']);
+    const http = request(app.getHttpServer());
+    await http.get('/api/v1/work-orders').set('Cookie', cookie).expect(200);
+    await http.get('/api/v1/dashboard').set('Cookie', cookie).expect(200);
+    await http
+      .post('/api/v1/work-orders')
+      .set('Cookie', cookie)
+      .send({ equipmentId: 'ups-1', title: 'x' })
+      .expect(403);
+    await http.get('/api/v1/roles-permissions').set('Cookie', cookie).expect(403);
+    await http
+      .get('/api/v1/reports/monthly?year=2026&month=13&format=pdf')
+      .set('Cookie', cookie)
+      .expect(400);
+  });
 });

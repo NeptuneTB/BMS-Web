@@ -22,6 +22,7 @@ import Reports from '../../pages/reports'
 import Settings from '../../pages/settings'
 import Ups from '../../pages/ups'
 import WorkOrders from '../../pages/work-orders'
+import ScheduleChanges from '../../pages/schedule-changes'
 import ProtectedRoute from './ProtectedRoute'
 
 /** ตาราง route ทั้งหมด: Login อยู่นอก layout, หน้าอื่นอยู่ใน Sidebar + Topbar */
@@ -49,17 +50,19 @@ export function AppRoutes() {
         <Route path={ROUTES.manageUser} element={<ProtectedRoute permission="canManageStaff"><ManageUser /></ProtectedRoute>} />
         <Route path={ROUTES.manageAdmin} element={<ProtectedRoute permission="canManageAdmins"><ManageAdmin /></ProtectedRoute>} />
 
-        {/* ---- ตาม architecture (ยังเป็นโครง) ---- */}
-        <Route path={ROUTES.dashboard} element={<Dashboard />} />
+        {/* ---- งาน / ระบบ ---- */}
+        <Route path={ROUTES.dashboard} element={<ProtectedRoute permission="canViewDashboard"><Dashboard /></ProtectedRoute>} />
+        <Route path={ROUTES.workOrders} element={<WorkOrders />} />
+        <Route path={ROUTES.scheduleChanges} element={<ProtectedRoute permission="canReviewSchedule"><ScheduleChanges /></ProtectedRoute>} />
+        <Route path={ROUTES.reports} element={<ProtectedRoute permission="canExportReports"><Reports /></ProtectedRoute>} />
+        <Route path={ROUTES.settings} element={<ProtectedRoute permission="canSettings"><Settings /></ProtectedRoute>} />
+        {/* ---- ตาม architecture (ยังไม่ยืนยัน — โครงว่าง) ---- */}
         <Route path={ROUTES.equipment} element={<EquipmentList />} />
         <Route path={ROUTES.maintenancePlans} element={<MaintenancePlans />} />
         <Route path={ROUTES.inspectionTemplates} element={<InspectionTemplates />} />
         <Route path={ROUTES.inspections} element={<Inspections />} />
-        <Route path={ROUTES.workOrders} element={<WorkOrders />} />
-        <Route path={ROUTES.reports} element={<Reports />} />
         <Route path={ROUTES.notifications} element={<Notifications />} />
         <Route path={ROUTES.auditLogs} element={<AuditLogs />} />
-        <Route path={ROUTES.settings} element={<Settings />} />
       </Route>
 
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

@@ -1,31 +1,53 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '../../../common/auth/auth-user.ts';
+import { defaultPermissions } from '../../../common/permissions/permissions.ts';
 import { RecordsService } from '../records.service.ts';
 
 const user = (
   role: AuthUser['role'],
   username = role.toLowerCase(),
-): AuthUser => ({ id: `id-${username}`, username, role, tokenVersion: 0 });
+): AuthUser => ({
+  id: `id-${username}`,
+  username,
+  role,
+  tokenVersion: 0,
+  permissions: defaultPermissions(role),
+});
 const admin = user('ADMIN', 'admin2');
 const tech = user('TECHNICIAN', 'tech1');
 const viewer = user('VIEWER', 'user1');
 
 function setup(row: { status: string } | null = { status: 'PENDING' }) {
   const repo = {
-    findById: vi.fn().mockResolvedValue(row && { id: 'r1', ...row }),
+    findById: vi.fn().mockResolvedValue(
+      row && { id: 'r1', date: new Date('2026-01-01T00:00:00Z'), ...row },
+    ),
     updateIfStatus: vi.fn().mockResolvedValue(1),
     update: vi.fn().mockResolvedValue({}),
   };
   const audit = { record: vi.fn() };
   const autoConfirm = { sweep: vi.fn() };
+  // transaction จำลอง: เรียก callback ด้วย tx ตัวเดียวกัน
+  const tx = {
+    maintenanceRequest: {
+      updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      update: vi.fn().mockResolvedValue({}),
+    },
+  };
+  const prisma = {
+    $transaction: vi.fn((fn: (t: typeof tx) => unknown) => fn(tx)),
+  };
+  const outbox = { add: vi.fn() };
   const svc = new RecordsService(
     repo as never,
     {} as never,
     autoConfirm as never,
+    prisma as never,
+    outbox as never,
     audit as never,
     {} as never,
   );
-  return { svc, repo, audit };
+  return { svc, repo, audit, tx, outbox };
 }
 
 describe('RecordsService — การเปลี่ยนสถานะ / การยืนยัน', () => {
@@ -69,28 +91,55 @@ describe('RecordsService — การเปลี่ยนสถานะ / ก
 
     const b = setup({ status: 'PENDING_CONFIRMATION' });
     await b.svc.confirm('r1', admin);
-    expect(b.repo.updateIfStatus).toHaveBeenCalledWith(
-      'r1',
-      'PENDING_CONFIRMATION',
-      expect.objectContaining({ status: 'COMPLETED', confirmedBy: 'admin2' }),
+    expect(b.tx.maintenanceRequest.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'PENDING_CONFIRMATION' },
+      data: expect.objectContaining({
+        status: 'COMPLETED',
+        confirmedBy: 'admin2',
+      }),
+    });
+    // ปิดรอบ → เขียน outbox ให้ Worker สร้างรอบถัดไป
+    expect(b.outbox.add).toHaveBeenCalledWith(
+      b.tx,
+      'request.round-closed',
+      { requestId: 'r1' },
     );
     expect(b.audit.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'request.confirm' }),
     );
 
     const c = setup({ status: 'PENDING_CONFIRMATION' });
-    c.repo.updateIfStatus.mockResolvedValue(0); // ระบบยืนยันอัตโนมัติไปก่อนแล้ว
+    c.tx.maintenanceRequest.updateMany.mockResolvedValue({ count: 0 }); // ระบบยืนยันอัตโนมัติไปก่อนแล้ว
     await expect(c.svc.confirm('r1', admin)).rejects.toThrow(/เปลี่ยนไปแล้ว/);
   });
 
   it('reject -> กลับเป็น กำลังดำเนินการ', async () => {
-    const { svc, repo } = setup({ status: 'PENDING_CONFIRMATION' });
+    const { svc, tx, outbox } = setup({ status: 'PENDING_CONFIRMATION' });
     await svc.reject('r1', 'แก้รูป', admin);
-    expect(repo.updateIfStatus).toHaveBeenCalledWith(
-      'r1',
-      'PENDING_CONFIRMATION',
-      expect.objectContaining({ status: 'IN_PROGRESS', submittedAt: null }),
+    expect(tx.maintenanceRequest.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'PENDING_CONFIRMATION' },
+      data: expect.objectContaining({ status: 'IN_PROGRESS', submittedAt: null }),
+    });
+    expect(outbox.add).not.toHaveBeenCalled();
+  });
+
+  it('ช่างข้ามรอบเองไม่ได้ / เปลี่ยนวันที่เองไม่ได้', async () => {
+    const { svc } = setup({ status: 'PENDING' });
+    expect(() => svc.statusChange('PENDING', 'SKIPPED', tech)).toThrow(
+      /ขอข้ามรอบ/,
     );
+    await expect(
+      svc.updateRequestSection('r1', { date: '2030-01-01' }, tech),
+    ).rejects.toThrow(/ขอเลื่อนรอบ/);
+  });
+
+  it('ส่งงาน → outbox request.submitted (แจ้งเตือน Admin)', async () => {
+    const { svc, outbox, tx } = setup({ status: 'IN_PROGRESS' });
+    await svc.submit('r1', tech);
+    expect(outbox.add).toHaveBeenCalledWith(tx, 'request.submitted', {
+      requestId: 'r1',
+      actor: 'tech1',
+    });
   });
 
   it('submit ได้เฉพาะ รอดำเนินการ / กำลังดำเนินการ', async () => {

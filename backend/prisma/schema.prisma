@@ -49,6 +49,68 @@ enum RecordStatus {
   PENDING_CONFIRMATION
   COMPLETED
   CANCELLED
+  /// ข้ามรอบ (Admin อนุมัติคำขอข้ามรอบ)
+  SKIPPED
+}
+
+/// หน่วยของรอบตรวจ (ทุก N วัน / สัปดาห์ / เดือน / ปี — นับจากวันที่กำหนด ไม่ใช่วันที่ทำเสร็จ)
+enum RecurrenceUnit {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+/// คำขอเปลี่ยนรอบ: เลื่อนวัน / ข้ามรอบ
+enum ScheduleChangeType {
+  POSTPONE
+  SKIP
+}
+
+/// สถานะคำขอที่ต้องให้ Admin อนุมัติ
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// สถานะ Work Order (docs/database/state-diagrams.md)
+enum WorkOrderStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  ON_HOLD
+  PENDING_CLOSE_APPROVAL
+  CLOSED
+  CANCELLED
+}
+
+enum WorkOrderPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+/// ชนิดแจ้งเตือน (กระดิ่ง) — กฎของแต่ละชนิดตั้งได้ที่ notification_rules
+enum NotificationType {
+  DUE_SOON
+  OVERDUE
+  PENDING_CONFIRMATION
+  SCHEDULE_CHANGE_REQUESTED
+  SCHEDULE_CHANGE_REVIEWED
+  WORK_ORDER_ASSIGNED
+  WORK_ORDER_CLOSE_REQUESTED
+  WORK_ORDER_REVIEWED
+}
+
+enum OutboxStatus {
+  /// รอส่งเข้า queue
+  PENDING
+  /// ส่งเข้า queue แล้ว (BullMQ ทำต่อพร้อม retry)
+  DISPATCHED
+  /// ทำไม่สำเร็จจนหมดจำนวนครั้งที่ลองใหม่
+  FAILED
 }
 
 enum AttachmentKind {
@@ -81,8 +143,12 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  requests    MaintenanceRequest[]
-  attachments Attachment[]
+  requests           MaintenanceRequest[]
+  attachments        Attachment[]
+  scheduleChanges    ScheduleChangeRequest[]
+  workOrdersCreated  WorkOrder[]             @relation("WorkOrderCreatedBy")
+  workOrdersAssigned WorkOrder[]             @relation("WorkOrderAssignedTo")
+  notifications      Notification[]
 
   @@map("users")
 }
@@ -124,7 +190,8 @@ model Equipment {
   sortOrder Int            @default(0) @map("sort_order")
   updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
-  requests MaintenanceRequest[]
+  requests   MaintenanceRequest[]
+  workOrders WorkOrder[]
 
   @@index([cat, sortOrder])
   @@map("equipment")
@@ -160,8 +227,26 @@ model MaintenanceRequest {
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz
 
-  attachments Attachment[]
+  // ---- รอบตรวจ (Request ที่ตั้งรอบไว้ — รอบถัดไปสร้างเมื่อรอบนี้ เสร็จสิ้น / ข้ามรอบ) ----
+  /// ทุกกี่หน่วย (null = ไม่มีรอบ)
+  recurrenceUnit     RecurrenceUnit? @map("recurrence_unit")
+  recurrenceInterval Int?            @map("recurrence_interval")
+  /// ชุดรอบตรวจเดียวกัน
+  seriesId           String?         @map("series_id") @db.Uuid
+  /// รอบที่เท่าไรในชุด (0 = รอบแรก)
+  seriesSeq          Int?            @map("series_seq")
+  /// วันที่ของรอบแรกในชุด — รอบที่ n = seriesStart + n × รอบ (ไม่ไหลตามการเลื่อน / เดือนสั้น)
+  seriesStart        DateTime?       @map("series_start") @db.Date
+  /// วันที่ตามรอบก่อนเลื่อน (date = วันที่จริงหลังเลื่อน)
+  plannedDate        DateTime?       @map("planned_date") @db.Date
 
+  attachments     Attachment[]
+  scheduleChanges ScheduleChangeRequest[]
+  workOrders      WorkOrder[]
+  notifications   Notification[]
+
+  /// กันสร้างรอบซ้ำ (Worker / outbox ทำซ้ำได้โดยไม่เกิดรายการซ้ำ)
+  @@unique([seriesId, seriesSeq])
   @@index([deviceId, date])
   @@index([date])
   @@index([status, submittedAt])
@@ -171,28 +256,171 @@ model MaintenanceRequest {
 
 // ---------- Supporting ----------
 
-/// ข้อมูลไฟล์แนบ (ตัวไฟล์อยู่บน NAS ที่ storage_key)
+/// คำขอเลื่อน / ข้ามรอบ — ช่างส่ง, Admin อนุมัติ (มีคำขอที่รออนุมัติได้ทีละ 1 รายการต่อ Request)
+model ScheduleChangeRequest {
+  id            String             @id @default(uuid()) @db.Uuid
+  requestId     String             @map("request_id") @db.Uuid
+  request       MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type          ScheduleChangeType
+  /// วันที่ของรอบตอนยื่นคำขอ
+  fromDate      DateTime           @map("from_date") @db.Date
+  /// วันที่ใหม่ (เฉพาะ POSTPONE)
+  toDate        DateTime?          @map("to_date") @db.Date
+  reason        String
+  status        ApprovalStatus     @default(PENDING)
+  requestedById String             @map("requested_by_id") @db.Uuid
+  requestedBy   User               @relation(fields: [requestedById], references: [id])
+  /// username ผู้อนุมัติ / ปฏิเสธ
+  reviewedBy    String?            @map("reviewed_by")
+  reviewedAt    DateTime?          @map("reviewed_at") @db.Timestamptz
+  reviewNote    String             @default("") @map("review_note")
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([requestId])
+  @@index([status, createdAt])
+  @@map("schedule_change_requests")
+}
+
+// ---------- Work Order ----------
+
+/// ใบสั่งงานซ่อม — ปิดงานต้องให้ Admin อนุมัติ
+model WorkOrder {
+  id           String              @id @default(uuid()) @db.Uuid
+  /// เลขที่ เช่น WO-2026-0001
+  code         String              @unique
+  equipmentId  String              @map("equipment_id")
+  equipment    Equipment           @relation(fields: [equipmentId], references: [id])
+  /// Request ที่พบปัญหา (ถ้ามี)
+  requestId    String?             @map("request_id") @db.Uuid
+  request      MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  title        String
+  description  String              @default("")
+  priority     WorkOrderPriority   @default(MEDIUM)
+  status       WorkOrderStatus     @default(OPEN)
+  assignedToId String?             @map("assigned_to_id") @db.Uuid
+  assignedTo   User?               @relation("WorkOrderAssignedTo", fields: [assignedToId], references: [id])
+  /// กำหนดเสร็จ (ไม่มีเวลา)
+  dueDate      DateTime?           @map("due_date") @db.Date
+  /// ผลการซ่อม (ช่างกรอกตอนขอปิดงาน)
+  repairNotes  String              @default("") @map("repair_notes")
+  closedBy     String?             @map("closed_by")
+  closedAt     DateTime?           @map("closed_at") @db.Timestamptz
+  createdById  String              @map("created_by_id") @db.Uuid
+  createdBy    User                @relation("WorkOrderCreatedBy", fields: [createdById], references: [id])
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+
+  events        WorkOrderEvent[]
+  attachments   Attachment[]
+  notifications Notification[]
+
+  @@index([status, priority])
+  @@index([equipmentId, createdAt])
+  @@index([assignedToId, status])
+  @@map("work_orders")
+}
+
+/// ประวัติของ Work Order (สร้าง / มอบหมาย / เปลี่ยนสถานะ + หมายเหตุ) = repair history
+model WorkOrderEvent {
+  id          BigInt           @id @default(autoincrement())
+  workOrderId String           @map("work_order_id") @db.Uuid
+  workOrder   WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  actor       String?
+  action      String
+  fromStatus  WorkOrderStatus? @map("from_status")
+  toStatus    WorkOrderStatus? @map("to_status")
+  note        String           @default("")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([workOrderId, createdAt])
+  @@map("work_order_events")
+}
+
+// ---------- Notification / Outbox / Roles ----------
+
+/// แจ้งเตือนในกระดิ่ง (ต่อผู้ใช้) — dedupe_key กันแจ้งซ้ำ
+model Notification {
+  id          String              @id @default(uuid()) @db.Uuid
+  userId      String              @map("user_id") @db.Uuid
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        NotificationType
+  title       String
+  body        String              @default("")
+  requestId   String?             @map("request_id") @db.Uuid
+  request     MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  workOrderId String?             @map("work_order_id") @db.Uuid
+  workOrder   WorkOrder?          @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  dedupeKey   String              @map("dedupe_key")
+  readAt      DateTime?           @map("read_at") @db.Timestamptz
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, createdAt])
+  @@index([requestId])
+  @@map("notifications")
+}
+
+/// กฎแจ้งเตือนที่ Admin ตั้งได้ (หนึ่งแถวต่อชนิด)
+model NotificationRule {
+  type           NotificationType @id
+  enabled        Boolean          @default(true)
+  /// DUE_SOON: เตือนล่วงหน้ากี่วัน เช่น [7, 3, 1, 0]
+  daysBefore     Int[]            @default([]) @map("days_before")
+  /// บทบาทที่ได้รับ (ชนิดที่ส่งถึงผู้เกี่ยวข้องโดยตรง เช่น ผู้รับมอบหมาย ไม่ใช้ค่านี้)
+  recipientRoles Role[]           @default([]) @map("recipient_roles")
+  updatedBy      String?          @map("updated_by")
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("notification_rules")
+}
+
+/// Outbox: บันทึกเหตุการณ์ใน transaction เดียวกับข้อมูลธุรกิจ แล้ว Worker ส่งเข้า BullMQ (ADR-0001, architecture 8.4)
+model OutboxEvent {
+  id           BigInt       @id @default(autoincrement())
+  type         String
+  payload      Json
+  status       OutboxStatus @default(PENDING)
+  attempts     Int          @default(0)
+  lastError    String?      @map("last_error")
+  availableAt  DateTime     @default(now()) @map("available_at") @db.Timestamptz
+  dispatchedAt DateTime?    @map("dispatched_at") @db.Timestamptz
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([status, availableAt])
+  @@map("outbox_events")
+}
+
+/// สิทธิ์ของแต่ละบทบาท (ตั้งได้ที่หน้า Settings) — รายการสิทธิ์ทั้งหมดอยู่ใน common/permissions/permissions.ts
+model RolePermission {
+  role       Role
+  permission String
+
+  @@id([role, permission])
+  @@map("role_permissions")
+}
+
+/// ข้อมูลไฟล์แนบ (ตัวไฟล์อยู่บน NAS ที่ storage_key) — เป็นของ Request หรือ Work Order อย่างใดอย่างหนึ่ง
 model Attachment {
-  id             String             @id @default(uuid()) @db.Uuid
-  requestId      String             @map("request_id") @db.Uuid
-  request        MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  id             String              @id @default(uuid()) @db.Uuid
+  requestId      String?             @map("request_id") @db.Uuid
+  request        MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  workOrderId    String?             @map("work_order_id") @db.Uuid
+  workOrder      WorkOrder?          @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
   kind           AttachmentKind
-  originalName   String             @map("original_name")
-  mimeType       String             @map("mime_type")
-  sizeBytes      Int                @map("size_bytes")
-  storageKey     String             @unique @map("storage_key")
-  checksumSha256 String             @map("checksum_sha256")
-  uploadedById   String             @map("uploaded_by_id") @db.Uuid
-  uploadedBy     User               @relation(fields: [uploadedById], references: [id])
-  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  originalName   String              @map("original_name")
+  mimeType       String              @map("mime_type")
+  sizeBytes      Int                 @map("size_bytes")
+  storageKey     String              @unique @map("storage_key")
+  checksumSha256 String              @map("checksum_sha256")
+  uploadedById   String              @map("uploaded_by_id") @db.Uuid
+  uploadedBy     User                @relation(fields: [uploadedById], references: [id])
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([requestId, kind])
+  @@index([workOrderId, kind])
   @@map("attachments")
 }
 
 // ---------- ยังไม่ยืนยันรายละเอียด (ยังไม่สร้าง) ----------
-// TODO: MaintenancePlan / InspectionTemplate / InspectionTemplateItem / InspectionOccurrence (@@unique([maintenancePlanId, scheduledAt]))
-// TODO: InspectionResult / InspectionResultItem (passed: Boolean) / ScheduleChangeRequest (POSTPONE / SKIP)
-// TODO: WorkOrder / WorkOrderTask / RepairHistory (ปิดงานต้องให้ Admin อนุมัติ)
-// TODO: Notification / NotificationLog / OutboxEvent / SystemSetting
-// หมายเหตุ: แจ้งเตือนในกระดิ่งตอนนี้คำนวณจาก maintenance_requests ตอนเรียก (ไม่มีตาราง)
+// TODO: MaintenancePlan / InspectionTemplate / InspectionTemplateItem (ตอนนี้รอบตรวจตั้งที่ Request เอง)
+// TODO: InspectionResult / InspectionResultItem (passed: Boolean) / SystemSetting

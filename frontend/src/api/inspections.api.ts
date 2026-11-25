@@ -1,9 +1,10 @@
 /** รอบตรวจ + Request / งานตรวจ / My Request / ปฏิทิน (backend: โมดูล inspection-occurrences — เดิม records + calendar) */
-import type { MaintenanceRecord, RecordSection } from '../types/record'
+import type { Device } from '../types/device'
+import type { MaintenanceRecord, RecordSection, RecurrenceUnit, ScheduleChange } from '../types/record'
 import type { NotificationItem } from '../types/notification'
 import type { RecordSummary } from '../types/record'
 import { env } from '../config/env'
-import { mock } from './mock'
+import { mock, realBackendOnly } from './mock'
 import { download, get, HttpError, patch, post, del } from './client'
 import { attachmentUrl } from './attachments.api'
 import { statusToCode, withThaiStatus } from './status-codes'
@@ -27,7 +28,11 @@ async function orNull<T>(p: Promise<T>): Promise<T | null> {
 /* ---------- Request / งานตรวจ (เดิม records.api) ---------- */
 /** ข้อมูลตอนสร้างรายการ */
 export type RecordInput = Pick<MaintenanceRecord, 'deviceId' | 'date'> &
-  Partial<Pick<MaintenanceRecord, 'service' | 'location' | 'description' | 'autoConfirmHours'>>
+  Partial<Pick<MaintenanceRecord, 'service' | 'location' | 'description' | 'autoConfirmHours'>> & {
+    /** รอบตรวจ (ไม่ส่ง = ไม่มีรอบ) */
+    recurrenceUnit?: RecurrenceUnit | null
+    recurrenceInterval?: number | null
+  }
 
 /** รายการ All Requests */
 export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]> {
@@ -141,53 +146,29 @@ export async function getCalendarDay(date: string, deviceId?: string): Promise<R
   return (await get<RecordSummary[]>(`/calendar/${date}`, { deviceId })).map(withThaiStatus)
 }
 
-/* ---------- รอบตรวจ (ตาม architecture — ยังไม่ทำ) ---------- */
-/** รอบตรวจ */
-export function listOccurrences(query?: unknown) {
-  // TODO
+/* ---------- คำขอเลื่อน / ข้ามรอบ ---------- */
+/** ประวัติคำขอของรายการ */
+export async function listScheduleChanges(recordId: string): Promise<ScheduleChange[]> {
+  if (env.useMock) return []
+  return get<ScheduleChange[]>(`/records/${recordId}/schedule-changes`)
 }
 
-/** รายละเอียด */
-export function getOccurrence(id: string) {
-  // TODO
+/** คำขอทั้งหมด (?status=) พร้อมอุปกรณ์ — หน้ารออนุมัติ */
+export async function listAllScheduleChanges(status?: ScheduleChange['status']): Promise<ScheduleChangeWithDevice[]> {
+  if (env.useMock) return realBackendOnly()
+  return get<ScheduleChangeWithDevice[]>('/schedule-changes', { status })
 }
 
-/** มอบหมาย */
-export function assignOccurrence(id: string, userId: string) {
-  // TODO
+/** ยื่นคำขอเลื่อน / ข้ามรอบ (ผู้มีสิทธิ์อนุมัติยื่นเอง = อนุมัติทันที) */
+export async function requestScheduleChange(recordId: string, data: { type: ScheduleChange['type']; toDate?: string; reason: string }): Promise<ScheduleChange> {
+  if (env.useMock) return realBackendOnly()
+  return post<ScheduleChange>(`/records/${recordId}/schedule-changes`, data)
 }
 
-/** เริ่มตรวจ */
-export function startOccurrence(id: string) {
-  // TODO
+/** อนุมัติ / ปฏิเสธคำขอ */
+export async function reviewScheduleChange(id: string, approve: boolean, note?: string): Promise<ScheduleChange> {
+  if (env.useMock) return realBackendOnly()
+  return post<ScheduleChange>(`/schedule-changes/${id}/${approve ? 'approve' : 'reject'}`, { note })
 }
 
-/** บันทึกผล */
-export function saveResult(id: string, data: unknown) {
-  // TODO
-}
-
-/** ส่งผลตรวจ (สถานะเป็น รออนุมัติ) */
-export function completeOccurrence(id: string) {
-  // TODO
-}
-
-/** Technician ขอเลื่อนกำหนด — รอ Admin อนุมัติ */
-export function requestReschedule(id: string, date: string, reason: string) {
-  // TODO: POST /inspection-occurrences/:id/schedule-change-requests { type: POSTPONE }
-}
-
-/** Technician ขอข้ามรอบ — รอ Admin อนุมัติ */
-export function requestSkip(id: string, reason: string) {
-  // TODO: POST /inspection-occurrences/:id/schedule-change-requests { type: SKIP }
-}
-
-/** Admin อนุมัติ / ไม่อนุมัติ คำขอเลื่อน-ข้ามรอบ */
-export function decideScheduleChange(requestId: string, approve: boolean, note?: string) {
-  // TODO: POST /schedule-change-requests/:id/approve | /reject
-}
-
-/** Admin อนุมัติ / ไม่อนุมัติ ผลตรวจ */
-export function decideResult(id: string, approve: boolean, note?: string) {
-  // TODO: POST /inspection-occurrences/:id/result/approve | /reject
-}
+export type ScheduleChangeWithDevice = ScheduleChange & { requestDate: string; device: Device }

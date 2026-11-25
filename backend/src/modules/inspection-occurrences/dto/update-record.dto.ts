@@ -11,7 +11,12 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { RecordStatus } from '../../../common/enums/record-status.enum.ts';
-import { MAX_AUTO_CONFIRM_HOURS, YMD_RE } from './create-record.dto.ts';
+import { RecurrenceUnit } from '../../../common/enums/recurrence.enum.ts';
+import {
+  MAX_AUTO_CONFIRM_HOURS,
+  MAX_RECURRENCE_INTERVAL,
+  YMD_RE,
+} from './create-record.dto.ts';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -41,6 +46,18 @@ export class UpdateRequestSectionDto {
   @Min(0)
   @Max(MAX_AUTO_CONFIRM_HOURS, { message: 'ยืนยันอัตโนมัติได้ไม่เกิน 90 วัน' })
   autoConfirmHours?: number | null;
+  /** รอบตรวจ (null = ยกเลิกรอบ) — เปลี่ยนรอบแล้วเริ่มนับชุดใหม่จากรายการนี้ */
+  @IsOptional()
+  @IsIn([...Object.values(RecurrenceUnit), null], {
+    message: 'หน่วยรอบตรวจต้องเป็น DAY / WEEK / MONTH / YEAR',
+  })
+  recurrenceUnit?: RecurrenceUnit | null;
+  @IsOptional()
+  @ValidateIf((_o, v) => v !== null)
+  @IsInt({ message: 'รอบตรวจต้องเป็นจำนวนเต็ม' })
+  @Min(1, { message: 'รอบตรวจต้องอย่างน้อย 1' })
+  @Max(MAX_RECURRENCE_INTERVAL, { message: 'รอบตรวจไม่เกิน 365 หน่วย' })
+  recurrenceInterval?: number | null;
 }
 
 /** ผู้ลงนาม (Service Person / Customer) */

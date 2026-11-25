@@ -14,18 +14,43 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
-import { Roles } from '../../common/decorators/roles.decorator.ts';
-import { Perm } from '../../common/permissions/permissions.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { appConfig } from '../../config/app.config.ts';
+import type { AttachmentOwner } from './attachments.repository.ts';
 import {
   AttachmentsService,
   type UploadedFileLike,
 } from './attachments.service.ts';
 
-/** ไฟล์แนบของรายการ (ดูได้ทุกบทบาท — อัปโหลด/ลบ ต้องมีสิทธิ์แก้ไข) */
+const uploadInterceptor = () =>
+  UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: appConfig.maxUploadMb * 1024 * 1024, files: 1 },
+    }),
+  );
+
+/** ส่งไฟล์เป็น stream — รูป / PDF เปิดในเบราว์เซอร์ได้ ที่เหลือดาวน์โหลด */
+async function streamOf(
+  service: AttachmentsService,
+  owner: AttachmentOwner,
+  attachmentId: string,
+) {
+  const { meta, stream } = await service.open(owner, attachmentId);
+  const inline =
+    meta.mimeType.startsWith('image/') || meta.mimeType === 'application/pdf';
+  return new StreamableFile(stream, {
+    type: meta.mimeType,
+    length: meta.sizeBytes,
+    disposition: `${inline ? 'inline' : 'attachment'}; filename="file"; filename*=UTF-8''${encodeURIComponent(meta.originalName)}`,
+  });
+}
+
+/** ไฟล์แนบของ Request (ดูได้ทุกบทบาท — อัปโหลด/ลบ ต้องมีสิทธิ์แก้ไข) */
 @Controller('records/:recordId/attachments')
 export class AttachmentsController {
   constructor(private readonly service: AttachmentsService) {}
+
+  private owner = (id: string): AttachmentOwner => ({ type: 'request', id });
 
   /** รายการไฟล์แนบ (?kind=image|file) */
   @Get()
@@ -33,51 +58,90 @@ export class AttachmentsController {
     @Param('recordId', ParseUUIDPipe) recordId: string,
     @Query('kind') kind?: string,
   ) {
-    return this.service.list(recordId, kind);
+    return this.service.list(this.owner(recordId), kind);
   }
 
   /** อัปโหลด (multipart field "file", kind = image | file) */
   @Post(':kind')
-  @Roles(...Perm.canEdit)
-  @UseInterceptors(
-    FileInterceptor('file', {
-      limits: { fileSize: appConfig.maxUploadMb * 1024 * 1024, files: 1 },
-    }),
-  )
+  @RequirePermissions('records.edit')
+  @uploadInterceptor()
   upload(
     @Param('recordId', ParseUUIDPipe) recordId: string,
     @Param('kind') kind: string,
     @UploadedFile() file: UploadedFileLike | undefined,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.service.upload(recordId, kind, file, user);
+    return this.service.upload(this.owner(recordId), kind, file, user);
   }
 
   /** View / Open / Download */
   @Get(':attachmentId')
-  async download(
+  download(
     @Param('recordId', ParseUUIDPipe) recordId: string,
     @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
   ) {
-    const { meta, stream } = await this.service.open(recordId, attachmentId);
-    const inline =
-      meta.mimeType.startsWith('image/') || meta.mimeType === 'application/pdf';
-    return new StreamableFile(stream, {
-      type: meta.mimeType,
-      length: meta.sizeBytes,
-      disposition: `${inline ? 'inline' : 'attachment'}; filename="file"; filename*=UTF-8''${encodeURIComponent(meta.originalName)}`,
-    });
+    return streamOf(this.service, this.owner(recordId), attachmentId);
   }
 
   /** ลบไฟล์แนบ */
   @Delete(':attachmentId')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   @HttpCode(204)
   remove(
     @Param('recordId', ParseUUIDPipe) recordId: string,
     @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.service.remove(recordId, attachmentId, user);
+    return this.service.remove(this.owner(recordId), attachmentId, user);
+  }
+}
+
+/** ไฟล์แนบของ Work Order (ดูได้ทุกบทบาท — แนบ/ลบ: ผู้รับมอบหมาย ผู้เปิดงาน หรือผู้มีสิทธิ์จัดการ) */
+@Controller('work-orders/:workOrderId/attachments')
+export class WorkOrderAttachmentsController {
+  constructor(private readonly service: AttachmentsService) {}
+
+  private owner = (id: string): AttachmentOwner => ({
+    type: 'work-order',
+    id,
+  });
+
+  @Get()
+  list(
+    @Param('workOrderId', ParseUUIDPipe) id: string,
+    @Query('kind') kind?: string,
+  ) {
+    return this.service.list(this.owner(id), kind);
+  }
+
+  @Post(':kind')
+  @RequirePermissions('workOrders.work', 'workOrders.manage')
+  @uploadInterceptor()
+  upload(
+    @Param('workOrderId', ParseUUIDPipe) id: string,
+    @Param('kind') kind: string,
+    @UploadedFile() file: UploadedFileLike | undefined,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.upload(this.owner(id), kind, file, user);
+  }
+
+  @Get(':attachmentId')
+  download(
+    @Param('workOrderId', ParseUUIDPipe) id: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
+  ) {
+    return streamOf(this.service, this.owner(id), attachmentId);
+  }
+
+  @Delete(':attachmentId')
+  @RequirePermissions('workOrders.work', 'workOrders.manage')
+  @HttpCode(204)
+  remove(
+    @Param('workOrderId', ParseUUIDPipe) id: string,
+    @Param('attachmentId', ParseUUIDPipe) attachmentId: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.remove(this.owner(id), attachmentId, user);
   }
 }

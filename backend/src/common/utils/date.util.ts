@@ -40,3 +40,21 @@ export function isYmd(s: unknown): s is string {
     ymd(parseYmd(s)) === s
   );
 }
+
+/**
+ * บวกช่วงเวลาให้วันที่ (@db.Date, UTC) — เดือน/ปี: ถ้าวันที่ไม่มีในเดือนปลายทางใช้วันสุดท้ายของเดือน (31 ม.ค. + 1 เดือน = 28/29 ก.พ.)
+ * ใช้คำนวณจากวันแรกของชุดเสมอ (start + n × รอบ) จึงไม่ไหลเมื่อผ่านเดือนสั้น
+ */
+export function addInterval(
+  start: Date,
+  unit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR',
+  n: number,
+): Date {
+  if (unit === 'DAY' || unit === 'WEEK')
+    return new Date(start.getTime() + n * (unit === 'WEEK' ? 7 : 1) * 86400000);
+  const months = unit === 'YEAR' ? n * 12 : n;
+  const y = start.getUTCFullYear();
+  const m = start.getUTCMonth() + months;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(start.getUTCDate(), last)));
+}

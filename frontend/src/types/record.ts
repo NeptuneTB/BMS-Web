@@ -7,6 +7,33 @@ export type RecordStatus =
   | 'รอการยืนยัน'    // PENDING_CONFIRMATION (ช่างส่งงานแล้ว รอ Admin ยืนยัน)
   | 'เสร็จสิ้น'      // COMPLETED
   | 'ยกเลิก'         // CANCELLED
+  | 'ข้ามรอบ'        // SKIPPED (Admin อนุมัติคำขอข้ามรอบ)
+
+/** หน่วยรอบตรวจ */
+export type RecurrenceUnit = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
+
+/** รอบตรวจ: ทุก interval × unit (นับจากวันที่กำหนด ไม่ใช่วันที่ทำเสร็จ) */
+export interface Recurrence {
+  unit: RecurrenceUnit
+  interval: number
+}
+
+/** คำขอเลื่อน / ข้ามรอบ */
+export interface ScheduleChange {
+  id: string
+  requestId: string
+  type: 'POSTPONE' | 'SKIP'
+  fromDate: string
+  /** วันที่ใหม่ (เฉพาะ POSTPONE) */
+  toDate: string | null
+  reason: string
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  requestedBy: string
+  reviewedBy: string | null
+  reviewedAt: number | null
+  reviewNote: string
+  createdAt: number
+}
 
 /** ผู้ลงนาม */
 export interface SignatureBlock {
@@ -42,6 +69,16 @@ export interface MaintenanceRecord {
   /** ผู้ยืนยัน (username) — 'auto' = ระบบยืนยันอัตโนมัติ */
   confirmedBy?: string | null
   confirmedAt?: number | null
+  /** รอบตรวจ (null = ไม่มีรอบ) — รอบถัดไปสร้างอัตโนมัติเมื่อรายการนี้ เสร็จสิ้น / ข้ามรอบ */
+  recurrence?: Recurrence | null
+  /** รอบที่เท่าไรในชุด (0 = รอบแรก) */
+  seriesSeq?: number | null
+  /** วันที่ตามรอบก่อนเลื่อน */
+  plannedDate?: string | null
+  /** คำขอเลื่อน / ข้ามรอบที่รออนุมัติ */
+  pendingChange?: ScheduleChange | null
+  /** Work Order ที่เปิดจากรายการนี้ (status เป็นรหัส) */
+  workOrders?: { id: string; code: string; title: string; status: string }[]
 }
 
 /** รายการแบบย่อ + อุปกรณ์ (ใช้ใน Home / My Request / ปฏิทิน) */

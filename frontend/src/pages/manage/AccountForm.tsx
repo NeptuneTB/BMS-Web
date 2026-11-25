@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createUser, type UserInput } from '../../api/users.api'
 import SlidePanel from '../../components/detail/SlidePanel'
 import Button from '../../components/ui/Button'
+import { useClientConfig } from '../../hooks/useClientConfig'
 import { toast } from '../../hooks/useToast'
 import { MANAGE } from '../../constants/manage'
 import type { ManageKind, Role } from '../../types/user'
@@ -27,6 +28,7 @@ const empty = () => ({
 /** ฟอร์มเพิ่มบัญชี (ชื่อ, รหัสพนักงาน, ตำแหน่ง, บริษัท, Username, Password, บทบาท Admin / Super Admin) */
 export default function AccountForm({ kind, onDone, onClose }: AccountFormProps) {
   const [f, setF] = useState(empty)
+  const { passwordMinLength: minPw } = useClientConfig()
   const set = (patch: Partial<ReturnType<typeof empty>>) => setF((p) => ({ ...p, ...patch }))
 
   /** บันทึก */
@@ -35,7 +37,7 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
     if (!f.firstName.trim() || !f.lastName.trim() || !f.username.trim() || !f.password) {
       return toast('กรุณากรอกช่องที่มีเครื่องหมาย * ให้ครบ', 'err')
     }
-    if (f.password.length < 8) return toast('Password อย่างน้อย 8 ตัวอักษร', 'err')
+    if (f.password.length < minPw) return toast(`Password อย่างน้อย ${minPw} ตัวอักษร`, 'err')
     const data: UserInput = {
       // กลุ่ม admin เลือกได้ว่าเป็น Admin หรือ Super Admin (ค่าเริ่มต้น Admin)
       role: f.role || (kind === 'admin' ? 'ADMIN' : MANAGE[kind].roles[0]),
@@ -83,7 +85,7 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
         {text('Job title', 'jobTitle')}
         {text('Company', 'company')}
         {text(req('Username'), 'username', { autoComplete: 'off' })}
-        {text(req('Password'), 'password', { autoComplete: 'off', placeholder: 'อย่างน้อย 8 ตัวอักษร' })}
+        {text(req('Password'), 'password', { autoComplete: 'off', placeholder: `อย่างน้อย ${minPw} ตัวอักษร` })}
         {kind === 'admin' && (
           <>
             <label className="f-label">{req('Role')}</label>

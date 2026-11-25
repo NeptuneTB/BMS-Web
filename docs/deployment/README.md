@@ -40,7 +40,8 @@
 | HTTPS + HSTS + CSP + X-Frame-Options ฯลฯ | `infrastructure/nginx/conf.d/bms.conf` |
 | Session เป็น cookie `HttpOnly; Secure; SameSite=Strict` (หน้าเว็บไม่เห็น token), หมดอายุตาม `JWT_EXPIRES_IN` | `backend/src/modules/auth/session.service.ts` |
 | เพิกถอน session: เปลี่ยน/รีเซ็ตรหัสผ่าน, ระงับบัญชี, เปลี่ยนบทบาท → session เดิมใช้ไม่ได้ทันที | `users.token_version` |
-| รหัสผ่านอย่างน้อย 8 ตัวอักษร (bcrypt) | `PASSWORD_MIN_LENGTH` |
+| รหัสผ่านอย่างน้อย 6 ตัวอักษร (bcrypt) | `PASSWORD_MIN_LENGTH` |
+| นามสกุลไฟล์แนบที่อัปโหลดได้ (ค่าเริ่มต้นรวม .zip) + ตรวจเนื้อไฟล์ | `UPLOAD_FILE_EXTENSIONS`, `MAX_UPLOAD_MB` |
 | Audit log ล็อกอิน / จัดการบัญชี / แก้ไข Request / ไฟล์แนบ | ตาราง `audit_logs` |
 | API ไม่ยอมเริ่มบน production ถ้า `JWT_SECRET` สั้นกว่า 32 ตัว หรือ `COOKIE_SECURE` ไม่ใช่ true | `backend/src/config/app.config.ts` |
 | ไฟล์แนบ: allowlist นามสกุล + ตรวจ magic bytes + จำกัดขนาด, เก็บด้วยชื่อที่ server สร้าง (กัน path traversal) | `attachments.service.ts`, `nfs-storage.service.ts` |
@@ -75,6 +76,9 @@ curl -k https://<โดเมน>/api/v1/health
 
 - อัปเดตเวอร์ชัน: `git pull` → `$C build` → `$C run --rm api npm run prisma:deploy` → `$C up -d`
 - seed รันซ้ำได้: เพิ่มอุปกรณ์ที่ยังไม่มี ไม่ทับ Model / S/N / ตำแหน่งที่แก้ไว้ และสร้าง Super Admin เฉพาะตอนยังไม่มีบัญชีเลย
+- **ต้องรัน Worker เสมอ** — ถ้า Worker หยุด: แจ้งเตือนในกระดิ่งไม่เพิ่ม, รอบตรวจถัดไปไม่ถูกสร้าง (event รอในตาราง `outbox_events` สถานะ `PENDING` แล้วทำต่อเองเมื่อ Worker กลับมา) — ยืนยันอัตโนมัติยังทำงานเพราะ API เช็กตอนอ่านข้อมูล
+- ตรวจ outbox: `SELECT status, count(*) FROM outbox_events GROUP BY status;` — มี `FAILED` = ดู `last_error`
+- รายงาน PDF ใช้ฟอนต์ Sarabun ใน `backend/assets/fonts` (คัดลอกเข้า image แล้ว)
 
 ## ยังต้องทำ
 

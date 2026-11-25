@@ -21,18 +21,25 @@ export class AutoConfirmService {
   /** ยืนยันงานที่ครบเวลา — คืนจำนวนที่ยืนยัน */
   async confirmDue(): Promise<number> {
     this.lastRun = Date.now();
+    // ยืนยัน + เขียน outbox (สร้างรอบถัดไป) ในคำสั่งเดียว = transaction เดียว
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
-      UPDATE maintenance_requests
-         SET status = 'COMPLETED',
-             confirmed_by = 'auto',
-             confirmed_at = submitted_at + make_interval(hours => auto_confirm_hours),
-             updated_at = now()
-       WHERE status = 'PENDING_CONFIRMATION'
-         AND auto_confirm_hours IS NOT NULL
-         AND auto_confirm_hours > 0
-         AND submitted_at IS NOT NULL
-         AND submitted_at + make_interval(hours => auto_confirm_hours) <= now()
-      RETURNING id`;
+      WITH done AS (
+        UPDATE maintenance_requests
+           SET status = 'COMPLETED',
+               confirmed_by = 'auto',
+               confirmed_at = submitted_at + make_interval(hours => auto_confirm_hours),
+               updated_at = now()
+         WHERE status = 'PENDING_CONFIRMATION'
+           AND auto_confirm_hours IS NOT NULL
+           AND auto_confirm_hours > 0
+           AND submitted_at IS NOT NULL
+           AND submitted_at + make_interval(hours => auto_confirm_hours) <= now()
+        RETURNING id
+      ), events AS (
+        INSERT INTO outbox_events (type, payload)
+        SELECT 'request.round-closed', jsonb_build_object('requestId', id) FROM done
+      )
+      SELECT id::text AS id FROM done`;
     for (const r of rows)
       await this.audit.record({
         actor: null,

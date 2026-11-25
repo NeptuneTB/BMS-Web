@@ -7,10 +7,23 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { isAdminRole, type AuthUser } from '../../common/auth/auth-user.ts';
-import { RecordStatus } from '../../common/enums/record-status.enum.ts';
-import { Role } from '../../common/enums/role.enum.ts';
-import { isYmd, parseYmd, todayStr } from '../../common/utils/date.util.ts';
+import { randomUUID } from 'node:crypto';
+import { can, type AuthUser } from '../../common/auth/auth-user.ts';
+import {
+  CLOSED_ROUND_STATUSES,
+  OPEN_RECORD_STATUSES,
+  RecordStatus,
+} from '../../common/enums/record-status.enum.ts';
+import type { RecurrenceUnit } from '../../common/enums/recurrence.enum.ts';
+import {
+  isYmd,
+  parseYmd,
+  todayStr,
+  ymd,
+} from '../../common/utils/date.util.ts';
+import { PrismaService } from '../../database/prisma.service.ts';
+import { toDevice } from '../equipment/equipment.repository.ts';
+import { OutboxService } from '../outbox/outbox.service.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import {
   FILE_STORAGE,
@@ -24,7 +37,10 @@ import type {
   SignatureBlockDto,
   UpdateRequestSectionDto,
 } from './dto/update-record.dto.ts';
-import type { MaintenanceRecord } from './entities/record.entity.ts';
+import type {
+  MaintenanceRecord,
+  NotificationItem,
+} from './entities/record.entity.ts';
 import { emptySig, toRecord, toSummary } from './record.mapper.ts';
 import { RecordsRepository } from './records.repository.ts';
 
@@ -46,6 +62,8 @@ export class RecordsService {
     private readonly repo: RecordsRepository,
     private readonly equipment: EquipmentRepository,
     private readonly autoConfirm: AutoConfirmService,
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxService,
     private readonly audit: AuditLogsService,
     @Inject(FILE_STORAGE) private readonly storage: FileStorageService,
   ) {}
@@ -96,6 +114,33 @@ export class RecordsService {
     return (await this.repo.findWithDevice(where)).map(toSummary);
   }
 
+  /** งานที่ยังไม่เสร็จภายใน 30 วันข้างหน้า (Home) — ผู้มีสิทธิ์ยืนยันเห็นงาน รอการยืนยัน ด้วย (ขึ้นก่อน) */
+  async upcoming(user: AuthUser): Promise<NotificationItem[]> {
+    await this.autoConfirm.sweep();
+    const today = parseYmd(todayStr());
+    const until = new Date(today.getTime() + 30 * 86400000);
+    const rows = await this.repo.findWithDevice({
+      OR: [
+        { status: { in: OPEN_RECORD_STATUSES }, date: { gte: today, lte: until } },
+        ...(can(user, 'records.approve')
+          ? [{ status: RecordStatus.PendingConfirmation }]
+          : []),
+      ],
+    });
+    const items = rows.map(
+      (r): NotificationItem => ({
+        recordId: r.id,
+        date: ymd(r.date),
+        diff: Math.round((r.date.getTime() - today.getTime()) / 86400000),
+        status: r.status,
+        service: r.service,
+        device: toDevice(r.device),
+      }),
+    );
+    const review = items.filter((i) => i.status === RecordStatus.PendingConfirmation);
+    return [...review, ...items.filter((i) => !review.includes(i))];
+  }
+
   /** ไฟล์ JSON ของรายการ + อุปกรณ์ (Export) */
   async exportJson(id: string) {
     const r = await this.findOne(id);
@@ -110,9 +155,11 @@ export class RecordsService {
     if (!isYmd(dto.date)) throw new BadRequestException('วันที่ไม่ถูกต้อง');
     const dev = await this.equipment.findById(dto.deviceId);
     if (!dev) throw new BadRequestException('ไม่พบอุปกรณ์');
+    const date = parseYmd(dto.date);
     const r = await this.repo.create({
+      ...seriesFields(date, dto.recurrenceUnit, dto.recurrenceInterval),
       deviceId: dto.deviceId,
-      date: parseYmd(dto.date),
+      date,
       service: dto.service ?? '',
       description: dto.description ?? '',
       location: dto.location || dev.location,
@@ -127,7 +174,15 @@ export class RecordsService {
       action: 'request.create',
       entityType: 'request',
       entityId: r.id,
-      detail: { deviceId: dto.deviceId, date: dto.date },
+      detail: {
+        deviceId: dto.deviceId,
+        date: dto.date,
+        ...(dto.recurrenceUnit
+          ? {
+              recurrence: `${dto.recurrenceInterval ?? 1} ${dto.recurrenceUnit}`,
+            }
+          : {}),
+      },
     });
     return { id: r.id };
   }
@@ -158,6 +213,15 @@ export class RecordsService {
     const r = await this.getRow(id);
     if (dto.date !== undefined && !isYmd(dto.date))
       throw new BadRequestException('วันที่ไม่ถูกต้อง');
+    // เปลี่ยนวันที่ตรง ๆ ได้เฉพาะผู้มีสิทธิ์ยืนยันงาน — ช่างต้องส่งคำขอเลื่อนรอบให้ Admin อนุมัติ
+    if (
+      dto.date !== undefined &&
+      dto.date !== ymd(r.date) &&
+      !can(actor, 'records.approve')
+    )
+      throw new ForbiddenException(
+        'เปลี่ยนวันที่เองไม่ได้ — ใช้เมนู "ขอเลื่อนรอบ" ให้ Admin อนุมัติ',
+      );
     const data: Prisma.MaintenanceRequestUncheckedUpdateInput = {
       ...(dto.date !== undefined ? { date: parseYmd(dto.date) } : {}),
       ...(dto.service !== undefined ? { service: dto.service } : {}),
@@ -169,9 +233,38 @@ export class RecordsService {
         ? { autoConfirmHours: dto.autoConfirmHours || null }
         : {}),
     };
-    if (dto.status && dto.status !== r.status)
-      Object.assign(data, this.statusChange(r.status, dto.status, actor));
-    await this.repo.update(id, data);
+    // เปลี่ยนรอบ → เริ่มชุดใหม่จากรายการนี้ (รอบถัดไปนับจากวันที่ของรายการนี้)
+    const recurrenceChanged =
+      dto.recurrenceUnit !== undefined &&
+      (dto.recurrenceUnit !== r.recurrenceUnit ||
+        (dto.recurrenceUnit !== null &&
+          (dto.recurrenceInterval ?? 1) !== r.recurrenceInterval));
+    if (recurrenceChanged)
+      Object.assign(
+        data,
+        seriesFields(
+          dto.date !== undefined ? parseYmd(dto.date) : r.date,
+          dto.recurrenceUnit,
+          dto.recurrenceInterval,
+        ),
+      );
+    const statusChanged = !!dto.status && dto.status !== r.status;
+    if (statusChanged)
+      Object.assign(data, this.statusChange(r.status, dto.status!, actor));
+    await this.prisma.$transaction(async (tx) => {
+      if (statusChanged) {
+        // เปลี่ยนเฉพาะเมื่อสถานะยังเป็นค่าเดิม (กันชนกับยืนยันอัตโนมัติ / คนอื่น)
+        const n = await tx.maintenanceRequest.updateMany({
+          where: { id, status: r.status },
+          data: data as Prisma.MaintenanceRequestUncheckedUpdateManyInput,
+        });
+        if (!n.count)
+          throw new ConflictException('สถานะของรายการเปลี่ยนไปแล้ว กรุณาโหลดใหม่');
+        await this.emitStatusEvents(tx, id, dto.status!, actor);
+      } else {
+        await tx.maintenanceRequest.update({ where: { id }, data });
+      }
+    });
     await this.audit.record({
       actor: actor.username,
       action: 'request.update',
@@ -324,17 +417,26 @@ export class RecordsService {
     to: RecordStatus,
     actor: AuthUser,
   ): Prisma.MaintenanceRequestUncheckedUpdateManyInput {
-    const admin = isAdminRole(actor.role);
-    if (to === RecordStatus.Completed && !admin)
+    const approver = can(actor, 'records.approve');
+    if (to === RecordStatus.Completed && !approver)
       throw new ForbiddenException(
         'เฉพาะ Admin ยืนยันงานเป็น เสร็จสิ้น ได้ — ให้ส่งงานเป็น รอการยืนยัน',
       );
-    if (from === RecordStatus.Completed && !admin)
-      throw new ForbiddenException('งานที่ เสร็จสิ้น แล้ว เปลี่ยนสถานะได้เฉพาะ Admin');
+    if (to === RecordStatus.Skipped && !approver)
+      throw new ForbiddenException(
+        'ข้ามรอบเองไม่ได้ — ใช้เมนู "ขอข้ามรอบ" ให้ Admin อนุมัติ',
+      );
+    if (
+      (from === RecordStatus.Completed || from === RecordStatus.Skipped) &&
+      !approver
+    )
+      throw new ForbiddenException(
+        'งานที่ เสร็จสิ้น / ข้ามรอบ แล้ว เปลี่ยนสถานะได้เฉพาะ Admin',
+      );
     if (
       to === RecordStatus.PendingConfirmation &&
-      actor.role !== Role.Technician &&
-      !admin
+      !can(actor, 'records.submit') &&
+      !approver
     )
       throw new ForbiddenException('ไม่มีสิทธิ์ส่งงาน');
     const now = new Date();
@@ -354,13 +456,15 @@ export class RecordsService {
     action: string,
     extra?: object,
   ) {
-    const changed = await this.repo.updateIfStatus(
-      id,
-      from,
-      this.statusChange(from, to, actor),
-    );
-    if (!changed)
-      throw new ConflictException('สถานะของรายการเปลี่ยนไปแล้ว กรุณาโหลดใหม่');
+    await this.prisma.$transaction(async (tx) => {
+      const n = await tx.maintenanceRequest.updateMany({
+        where: { id, status: from },
+        data: this.statusChange(from, to, actor),
+      });
+      if (!n.count)
+        throw new ConflictException('สถานะของรายการเปลี่ยนไปแล้ว กรุณาโหลดใหม่');
+      await this.emitStatusEvents(tx, id, to, actor);
+    });
     await this.audit.record({
       actor: actor.username,
       action,
@@ -368,6 +472,22 @@ export class RecordsService {
       entityId: id,
       detail: { from, to, ...extra },
     });
+  }
+
+  /** event ต่อเนื่องหลังเปลี่ยนสถานะ (เขียนใน transaction เดียวกัน) */
+  private async emitStatusEvents(
+    tx: Prisma.TransactionClient,
+    id: string,
+    to: RecordStatus,
+    actor: AuthUser,
+  ) {
+    if (to === RecordStatus.PendingConfirmation)
+      await this.outbox.add(tx, 'request.submitted', {
+        requestId: id,
+        actor: actor.username,
+      });
+    if (CLOSED_ROUND_STATUSES.includes(to))
+      await this.outbox.add(tx, 'request.round-closed', { requestId: id });
   }
 
   private async getRow(id: string) {
@@ -405,4 +525,36 @@ export class RecordsService {
     }
     return data as Prisma.InputJsonObject;
   }
+}
+
+/** ข้อมูลชุดรอบตรวจของรายการแรกในชุด (ไม่มีรอบ = ล้างค่า) */
+export function seriesFields(
+  date: Date,
+  unit: RecurrenceUnit | null | undefined,
+  interval: number | null | undefined,
+): {
+  recurrenceUnit: RecurrenceUnit | null;
+  recurrenceInterval: number | null;
+  seriesId: string | null;
+  seriesSeq: number | null;
+  seriesStart: Date | null;
+  plannedDate: Date | null;
+} {
+  if (!unit)
+    return {
+      recurrenceUnit: null,
+      recurrenceInterval: null,
+      seriesId: null,
+      seriesSeq: null,
+      seriesStart: null,
+      plannedDate: null,
+    };
+  return {
+    recurrenceUnit: unit,
+    recurrenceInterval: interval ?? 1,
+    seriesId: randomUUID(),
+    seriesSeq: 0,
+    seriesStart: date,
+    plannedDate: date,
+  };
 }

@@ -23,17 +23,20 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 - `src/app/router/routes.tsx` — เส้นทางทั้งหมด (BrowserRouter, ไม่ใช้ hash route); แผงรายละเอียดอุปกรณ์เปิดด้วย query `?device=&record=` (`devicePath()` ใน `config/routes.ts`)
 - `src/components/detail/` — แผงรายละเอียดด้านขวา (Request / Inspection / Service Person / Customer / Report)
 - `src/components/layout/` — Sidebar, Topbar, NotificationBell, ProfileMenu
-- `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login
+- `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login + dashboard, work-orders, schedule-changes, reports, settings (ไม่มี mockup — ใช้ class ใน `index.css` ส่วน "หน้าใหม่": `tabs`, `stat-grid`, `simple-table`, `report-card`, `timeline`)
 - อุปกรณ์ล็อกไว้ตายตัว (ไม่มีฟอร์มเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง — กฎตรวจอยู่ใน `schemas/equipment.schema.ts`
-- โฟลเดอร์/ไฟล์ตาม architecture อื่น ๆ (work-orders, equipment, dashboard ฯลฯ) ยังเป็นโครงว่าง — ไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ)
+- โฟลเดอร์/ไฟล์ตาม architecture ที่ยังไม่ยืนยัน (equipment, maintenance-plans, inspection-templates, inspections, notifications, audit-logs) ยังเป็นโครงว่าง — ไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ)
+- สิทธิ์: `usePermission()` อ่านจาก `user.permissions` ที่ backend ส่งมา (Super Admin ปรับได้ที่ ตั้งค่า > สิทธิ์ตามบทบาท) — ข้อมูลจำลองใช้ `DEFAULT_PERMISSIONS` ใน `types/permission.ts`; ห้ามเช็กบทบาทตรง ๆ เพื่อซ่อนปุ่ม
+- ไฟล์แนบใช้ `components/detail/AttachmentsSection.tsx` ร่วมกัน (Request = ReportSection, Work Order)
+- ฟีเจอร์ที่ไม่มีในข้อมูลจำลอง (Work Order / Dashboard / รายงาน / คำขอเลื่อน-ข้ามรอบ / Settings) เรียก `realBackendOnly()` ใน `api/mock.ts` — หน้าแสดงข้อความให้ต่อ backend จริง
 - สถานะ "รอการยืนยัน": ช่างส่งงานผ่านเมนู More → Admin ยืนยัน / ส่งกลับ; ยืนยันอัตโนมัติตั้งในฟอร์มเพิ่ม Request (เก็บเป็น `autoConfirmHours`) — ข้อมูลจำลองตรวจครบเวลาทุกครั้งที่อ่านรายการ (`sweepAutoConfirm` ใน `mocks/handlers.ts`) ส่วนระบบจริงให้ Worker ทำ
-- สถานะทุกตัวที่แสดงบนหน้าเว็บเป็นภาษาไทย: type ใน `src/types/` ใช้ค่าภาษาไทยโดยตรง (คอมเมนต์ท้ายบรรทัดคือรหัสภาษาอังกฤษของ backend)
+- สถานะทุกตัวที่แสดงบนหน้าเว็บเป็นภาษาไทย: type ใน `src/types/` ใช้ค่าภาษาไทยโดยตรง (คอมเมนต์ท้ายบรรทัดคือรหัสภาษาอังกฤษของ backend) — แปลงที่ `api/status-codes.ts` (Request + Work Order สถานะ / ความเร่งด่วน)
 
 ## ตัวแปร .env
 
 - `VITE_USE_MOCK` — ค่าเริ่มต้น `true`: ทุกฟังก์ชันใน `src/api` เรียก `src/mocks/handlers.ts` แทน (ข้อมูลเก็บใน localStorage `bms.mock.db`, ไฟล์อัปโหลดใน IndexedDB). ตั้ง `false` = ต่อ backend จริง (build ด้วย `false` จะตัดโค้ดข้อมูลจำลองออกจากไฟล์ที่ deploy)
 - `VITE_AUTH_ENABLED` — ใช้เฉพาะตอนข้อมูลจำลอง: ค่าเริ่มต้น `false` ไม่บังคับล็อกอิน/ไม่ตรวจสิทธิ์ (ใช้ admin1 ซึ่งเป็น Super Admin เป็นผู้ใช้ปัจจุบัน). ต่อ backend จริงบังคับล็อกอินเสมอ
-- รหัสผ่านอย่างน้อย 8 ตัวอักษร (ตรงกับ `PASSWORD_MIN_LENGTH` ของ backend)
+- รหัสผ่านขั้นต่ำ / ขนาดและนามสกุลไฟล์แนบ ตั้งที่ `.env` ของ backend (`PASSWORD_MIN_LENGTH`, `MAX_UPLOAD_MB`, `UPLOAD_FILE_EXTENSIONS`) — หน้าเว็บอ่านผ่าน `useClientConfig()` (`GET /client-config`); ข้อมูลจำลองใช้ค่าเริ่มต้นใน `api/client-config.api.ts` (รหัสผ่าน 6 ตัวอักษร)
 - บัญชีทดสอบ (mock และ backend ที่ seed ด้วย `SEED_DEMO_USERS=true`): `admin1` (Super Admin), `admin2`–`admin3` (Admin) / `admin1234`, `tech1`–`tech4` (Technician) / `tech1234`, `user1`–`user4` (Viewer) / `user1234`
 - ข้อมูลจำลองอยู่ใน localStorage `bms.mock.db.v3` — ถ้าเจอ `v2` เดิมจะย้ายข้อมูลและแปลงบทบาทให้อัตโนมัติ
 

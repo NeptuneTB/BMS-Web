@@ -1,14 +1,13 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
-import { Roles } from '../../common/decorators/roles.decorator.ts';
-import { Perm } from '../../common/permissions/permissions.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { CreateRecordDto } from './dto/create-record.dto.ts';
 import { RecordsService } from './records.service.ts';
 
 /** หน้า My Request (เฉพาะ Admin / Super Admin) */
 @Controller('my-requests')
-@Roles(...Perm.canMyRequest)
+@RequirePermissions('records.myRequest')
 export class MyRequestsController {
   constructor(private readonly service: RecordsService) {}
 

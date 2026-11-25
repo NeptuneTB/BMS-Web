@@ -13,10 +13,7 @@ import {
 } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
-import { Roles } from '../../common/decorators/roles.decorator.ts';
-import { Role } from '../../common/enums/role.enum.ts';
-import { Perm } from '../../common/permissions/permissions.ts';
-import { NotificationsService } from '../notifications/notifications.service.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { CreateRecordDto } from './dto/create-record.dto.ts';
 import { RecordFilterDto } from './dto/record-filter.dto.ts';
 import {
@@ -32,7 +29,6 @@ import { RecordsService } from './records.service.ts';
 export class RecordsController {
   constructor(
     private readonly service: RecordsService,
-    private readonly notifications: NotificationsService,
   ) {}
 
   /** รายการ (?deviceId=&cat=) */
@@ -44,7 +40,7 @@ export class RecordsController {
   /** งานที่กำลังจะมาถึง (Home) */
   @Get('upcoming')
   async upcoming(@CurrentUser() user: AuthUser) {
-    return (await this.notifications.list(user)).filter((n) => n.diff >= 0);
+    return this.service.upcoming(user);
   }
 
   /** รายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ */
@@ -61,14 +57,14 @@ export class RecordsController {
 
   /** เพิ่มรายการ — คืน { id } */
   @Post()
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   create(@Body() dto: CreateRecordDto, @CurrentUser() user: AuthUser) {
     return this.service.create(dto, user);
   }
 
   /** Edit ส่วน Request */
   @Patch(':id/request')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   @HttpCode(204)
   updateRequest(
     @Param('id', ParseUUIDPipe) id: string,
@@ -80,7 +76,7 @@ export class RecordsController {
 
   /** Edit ส่วน Inspection Details */
   @Patch(':id/inspection')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   @HttpCode(204)
   updateInspection(
     @Param('id', ParseUUIDPipe) id: string,
@@ -92,7 +88,7 @@ export class RecordsController {
 
   /** Edit ส่วน Service Person */
   @Patch(':id/service')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   @HttpCode(204)
   updateServicePerson(
     @Param('id', ParseUUIDPipe) id: string,
@@ -104,7 +100,7 @@ export class RecordsController {
 
   /** Edit ส่วน Customer */
   @Patch(':id/customer')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   @HttpCode(204)
   updateCustomer(
     @Param('id', ParseUUIDPipe) id: string,
@@ -116,7 +112,7 @@ export class RecordsController {
 
   /** Duplicate เป็นวันใหม่ — คืน { id } */
   @Post(':id/duplicate')
-  @Roles(...Perm.canEdit)
+  @RequirePermissions('records.edit')
   duplicate(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DuplicateRecordDto,
@@ -127,7 +123,7 @@ export class RecordsController {
 
   /** Mark as Completed (Admin) */
   @Post(':id/complete')
-  @Roles(...Perm.canApprove)
+  @RequirePermissions('records.approve')
   @HttpCode(204)
   markCompleted(
     @Param('id', ParseUUIDPipe) id: string,
@@ -138,7 +134,7 @@ export class RecordsController {
 
   /** ช่างส่งงาน -> รอการยืนยัน */
   @Post(':id/submit')
-  @Roles(Role.Technician)
+  @RequirePermissions('records.submit')
   @HttpCode(204)
   submit(
     @Param('id', ParseUUIDPipe) id: string,
@@ -149,7 +145,7 @@ export class RecordsController {
 
   /** Admin ยืนยันงาน -> เสร็จสิ้น */
   @Post(':id/confirm')
-  @Roles(...Perm.canApprove)
+  @RequirePermissions('records.approve')
   @HttpCode(204)
   confirm(
     @Param('id', ParseUUIDPipe) id: string,
@@ -160,7 +156,7 @@ export class RecordsController {
 
   /** Admin ส่งงานกลับให้ช่างแก้ -> กำลังดำเนินการ */
   @Post(':id/reject')
-  @Roles(...Perm.canApprove)
+  @RequirePermissions('records.approve')
   @HttpCode(204)
   reject(
     @Param('id', ParseUUIDPipe) id: string,
@@ -182,7 +178,7 @@ export class RecordsController {
 
   /** Delete (Admin) */
   @Delete(':id')
-  @Roles(...Perm.canDelete)
+  @RequirePermissions('records.delete')
   @HttpCode(204)
   remove(
     @Param('id', ParseUUIDPipe) id: string,

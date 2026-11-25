@@ -8,6 +8,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { appConfig } from '../../config/app.config.ts';
 import { PrismaService } from '../../database/prisma.service.ts';
+import { PermissionsService } from '../../modules/roles-permissions/permissions.service.ts';
 import type { AuthUser } from '../auth/auth-user.ts';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.ts';
 import { readCookie, verifyToken } from '../utils/token.util.ts';
@@ -21,6 +22,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
+    private readonly perms: PermissionsService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -60,6 +62,7 @@ export class AuthGuard implements CanActivate {
       username: u.username,
       role: u.role,
       tokenVersion: u.tokenVersion,
+      permissions: await this.perms.forRole(u.role),
     };
   }
 }

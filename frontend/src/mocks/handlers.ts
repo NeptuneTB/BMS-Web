@@ -11,13 +11,18 @@ import { isAdminRole } from '../constants/manage'
 import type { User, Role } from '../types/user'
 import type { Attachment, AttachmentKind } from '../types/attachment'
 import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
-import type { NotificationItem } from '../types/notification'
+import type { BellNotification, NotificationItem, NotificationList } from '../types/notification'
+import { DEFAULT_PERMISSIONS } from '../types/permission'
 import type { MaintenanceRecord, RecordSection, RecordSummary, SignatureBlock } from '../types/record'
 import { pad2, parseYmd, todayStr } from '../utils/date'
 import { blobToDataUrl, downscaleImage } from '../utils/file'
 import type { UserInput } from '../api/users.api'
 import type { RecordInput } from '../api/inspections.api'
+import { DEFAULT_CLIENT_CONFIG } from '../api/client-config.api'
 import { buildSeed, DEVICES, FORMS, serviceOptions, type MockAccount, type MockAttachment, type MockDb, type MockRecord } from './seed'
+
+/** รหัสผ่านขั้นต่ำ (ค่าเดียวกับ PASSWORD_MIN_LENGTH เริ่มต้นของ backend) */
+const MIN_PW = DEFAULT_CLIENT_CONFIG.passwordMinLength
 
 const DB_KEY = 'bms.mock.db.v3' // v3: บทบาทเป็น SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
 const OLD_DB_KEY = 'bms.mock.db.v2' // v2: ค่าสถานะเป็นภาษาไทย, บทบาทแบบเดิม admin(level) / tech / user
@@ -174,7 +179,7 @@ async function attachmentBlob(a: MockAttachment): Promise<Blob | null> {
 }
 
 /* ---------- ตัวช่วย ---------- */
-const publicAccount = ({ password: _pw, ...a }: MockAccount): User => clone(a)
+const publicAccount = ({ password: _pw, ...a }: MockAccount): User => ({ ...clone(a), permissions: DEFAULT_PERMISSIONS[a.role] })
 const findAccount = (id: string) => db.accounts.find((a) => a.id === id)
 const byUsername = (u: string) => db.accounts.find((a) => a.username.toLowerCase() === u.trim().toLowerCase())
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,}$/
@@ -289,7 +294,7 @@ export async function createUser(data: UserInput): Promise<string | null> {
   await delay()
   if (!USERNAME_RE.test(data.username ?? '')) throw new Error('Username ต้องยาวอย่างน้อย 3 ตัวอักษร (a-z, 0-9, _ . -)')
   if (byUsername(data.username)) throw new Error('Username นี้ถูกใช้แล้ว')
-  if (!data.password || data.password.length < 8) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
+  if (!data.password || data.password.length < MIN_PW) throw new Error(`รหัสผ่านต้องยาวอย่างน้อย ${MIN_PW} ตัวอักษร`)
   const a: MockAccount = {
     id: 'A' + String(db.seq.acc++).padStart(3, '0'),
     username: data.username.trim(),
@@ -332,7 +337,7 @@ export async function activateUser(id: string): Promise<void> {
 
 export async function resetPassword(id: string, newPassword: string): Promise<void> {
   await delay()
-  if (!newPassword || newPassword.length < 8) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
+  if (!newPassword || newPassword.length < MIN_PW) throw new Error(`รหัสผ่านต้องยาวอย่างน้อย ${MIN_PW} ตัวอักษร`)
   const a = findAccount(id)
   if (!a) throw new Error('ไม่พบบัญชี')
   a.password = newPassword
@@ -578,7 +583,7 @@ export async function changePassword(oldPassword: string, newPassword: string): 
   const u = currentAccount()
   if (!u) throw new Error('ยังไม่ได้เข้าสู่ระบบ')
   if (u.password !== oldPassword) throw new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง')
-  if (newPassword.length < 8) throw new Error('รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร')
+  if (newPassword.length < MIN_PW) throw new Error(`รหัสผ่านต้องยาวอย่างน้อย ${MIN_PW} ตัวอักษร`)
   u.password = newPassword
   save()
 }
@@ -586,9 +591,33 @@ export async function changePassword(oldPassword: string, newPassword: string): 
 /* =====================================================================
    notifications.api
    ===================================================================== */
-export async function listNotifications(): Promise<NotificationItem[]> {
+/** กระดิ่ง (ข้อมูลจำลอง): แปลงรายการแจ้งเตือนที่คำนวณได้เป็นรูปแบบเดียวกับ backend — สถานะอ่านแล้วเก็บแค่ในหน้าที่เปิดอยู่ */
+const readIds = new Set<string>()
+export async function listNotifications(): Promise<NotificationList> {
   await delay()
-  return notifications()
+  const items = notifications().map((n): BellNotification => {
+    const id = `${n.recordId}:${n.status}:${n.date}`
+    const review = n.status === 'รอการยืนยัน'
+    return {
+      id,
+      type: review ? 'PENDING_CONFIRMATION' : n.diff < 0 ? 'OVERDUE' : 'DUE_SOON',
+      title: `${review ? 'รอการยืนยัน' : n.diff < 0 ? 'เลยกำหนดตรวจ' : n.diff === 0 ? 'ถึงกำหนดตรวจวันนี้' : `อีก ${n.diff} วันถึงกำหนดตรวจ`}: ${n.device.name}`,
+      body: `${n.date.split('-').reverse().join('-')} · ${n.service || 'Request'}`,
+      createdAt: Date.now(),
+      readAt: readIds.has(id) ? Date.now() : null,
+      request: { id: n.recordId, date: n.date, status: n.status, device: n.device },
+      workOrder: null,
+    }
+  })
+  return { unread: items.filter((i) => !i.readAt).length, items }
+}
+
+export async function markNotificationRead(id: string): Promise<void> {
+  readIds.add(id)
+}
+
+export async function markAllNotificationsRead(): Promise<void> {
+  for (const n of (await listNotifications()).items) readIds.add(n.id)
 }
 
 /* =====================================================================

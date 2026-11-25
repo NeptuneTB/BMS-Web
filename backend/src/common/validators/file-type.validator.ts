@@ -1,5 +1,8 @@
-/** ชนิดไฟล์ที่อนุญาต: นามสกุล -> MIME (allowlist) */
-export const ALLOWED_FILES: Record<string, string> = {
+/**
+ * ชนิดไฟล์ที่ระบบตรวจเนื้อไฟล์ (magic bytes) ได้: นามสกุล -> MIME
+ * ชนิดที่เปิดให้อัปโหลดจริงเลือกจากรายการนี้ใน .env (UPLOAD_FILE_EXTENSIONS) — ชนิดอื่นใส่ใน .env ไม่ได้
+ */
+export const KNOWN_FILE_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
@@ -13,26 +16,19 @@ export const ALLOWED_FILES: Record<string, string> = {
   ppt: 'application/vnd.ms-powerpoint',
   csv: 'text/csv',
   txt: 'text/plain',
+  zip: 'application/zip',
 };
 
-/** รูปที่แสดงในแกลเลอรีได้ */
-export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+/** นามสกุลรูปที่แสดงในแกลเลอรีได้ (ปุ่ม + Image) */
+export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
-const ext = (name: string) => name.toLowerCase().split('.').pop() ?? '';
+/** นามสกุลไฟล์ (ตัวพิมพ์เล็ก ไม่มีจุด) */
+export const extOf = (name: string) =>
+  name.includes('.') ? (name.toLowerCase().split('.').pop() ?? '') : '';
 
-/** นามสกุลอยู่ใน allowlist */
-export function isAllowedExtension(fileName: string) {
-  return ext(fileName) in ALLOWED_FILES;
-}
-
-/** MIME ที่ถูกต้องตามนามสกุล (ไม่เชื่อ MIME ที่เบราว์เซอร์ส่งมา) */
+/** MIME ตามนามสกุล (ไม่เชื่อ MIME ที่เบราว์เซอร์ส่งมา) — null = ชนิดที่ระบบไม่รู้จัก */
 export function mimeForName(fileName: string): string | null {
-  return ALLOWED_FILES[ext(fileName)] ?? null;
-}
-
-/** MIME อยู่ใน allowlist */
-export function isAllowedMime(mime: string) {
-  return Object.values(ALLOWED_FILES).includes(mime);
+  return KNOWN_FILE_TYPES[extOf(fileName)] ?? null;
 }
 
 const startsWith = (b: Buffer, sig: number[], offset = 0) =>
@@ -55,13 +51,17 @@ export function matchesFileSignature(buffer: Buffer, mime: string) {
       );
     case 'application/pdf':
       return startsWith(buffer, [0x25, 0x50, 0x44, 0x46]);
-    case ALLOWED_FILES.docx:
-    case ALLOWED_FILES.xlsx:
-    case ALLOWED_FILES.pptx:
-      return startsWith(buffer, [0x50, 0x4b, 0x03, 0x04]); // ไฟล์ Office เป็น zip
-    case ALLOWED_FILES.doc:
-    case ALLOWED_FILES.xls:
-    case ALLOWED_FILES.ppt:
+    case KNOWN_FILE_TYPES.docx:
+    case KNOWN_FILE_TYPES.xlsx:
+    case KNOWN_FILE_TYPES.pptx:
+    case KNOWN_FILE_TYPES.zip:
+      return (
+        startsWith(buffer, [0x50, 0x4b, 0x03, 0x04]) ||
+        startsWith(buffer, [0x50, 0x4b, 0x05, 0x06]) // zip ว่าง
+      ); // ไฟล์ Office รุ่นใหม่ก็เป็น zip
+    case KNOWN_FILE_TYPES.doc:
+    case KNOWN_FILE_TYPES.xls:
+    case KNOWN_FILE_TYPES.ppt:
       return startsWith(
         buffer,
         [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],

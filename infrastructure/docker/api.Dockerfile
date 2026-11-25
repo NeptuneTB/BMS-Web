@@ -22,6 +22,8 @@ COPY frontend/package.json frontend/package.json
 RUN npm ci -w backend --omit=dev && npm cache clean --force
 WORKDIR /app/backend
 COPY --from=build /app/backend/dist ./dist
+# ฟอนต์ไทยสำหรับรายงาน PDF (Sarabun — OFL)
+COPY --from=build /app/backend/assets ./assets
 # prisma/ + src/ ไว้รัน migration และ seed (npm run prisma:deploy / prisma:seed)
 COPY --from=build /app/backend/prisma ./prisma
 COPY --from=build /app/backend/prisma.config.ts ./prisma.config.ts
