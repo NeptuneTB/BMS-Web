@@ -1,6 +1,7 @@
 # PostgreSQL + Redis (dev) และตัวระบบ api / worker / web (production: --profile app)
 # ใช้: docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env up -d
-name: bms
+# ชื่อชุด (volume / container แยกตามชื่อ) — เครื่องเดียวกันรันทั้ง dev และระบบจริงได้ถ้าตั้งคนละชื่อ
+name: ${COMPOSE_PROJECT_NAME:-bms}
 
 services:
   postgres:

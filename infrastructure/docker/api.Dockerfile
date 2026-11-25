@@ -18,6 +18,8 @@ RUN DATABASE_URL=postgresql://build@localhost/build npm run build -w backend
 # ---- 2) runtime: เฉพาะแพ็กเกจที่ใช้ตอนรัน ----
 FROM node:26-bookworm-slim AS runtime
 ENV NODE_ENV=production
+# Prisma CLI (migrate deploy) ต้องใช้ OpenSSL
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY scripts scripts

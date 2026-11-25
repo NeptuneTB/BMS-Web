@@ -2,7 +2,7 @@
 
 วิธีรับมือเหตุขัดข้อง — เขียนสำหรับผู้ดูแล Server (ติดตั้งด้วย docker compose ตาม `docs/deployment/README.md`)
 
-ทุกไฟล์ใช้ตัวแปรนี้ (รันที่โฟลเดอร์ของ repo บน Server เช่น `/opt/bms`):
+ทุกไฟล์ใช้ตัวแปรนี้ (รันที่โฟลเดอร์ของ repo บน Server เช่น `/opt/bms` — ถ้าใช้ไฟล์ค่าตั้งอื่น เช่น `.env.production` ให้เปลี่ยน `--env-file` และใส่ `ENV_FILE=` หน้าสคริปต์ backup):
 
 ```bash
 C="docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env --profile app"

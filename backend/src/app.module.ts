@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from './common/guards/auth.guard.ts';
 import { PermissionsGuard } from './common/guards/permissions.guard.ts';
-import { createObserveModule } from '@nestjs/observe';
 import { DatabaseModule } from './database/database.module.ts';
 import { FileStorageModule } from './integrations/file-storage/file-storage.module.ts';
 import { AuthModule } from './modules/auth/auth.module.ts';
@@ -20,18 +19,8 @@ import { HealthModule } from './modules/health/health.module.ts';
 import { ClientConfigModule } from './modules/client-config/client-config.module.ts';
 import { OutboxModule } from './modules/outbox/outbox.module.ts';
 
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
-
 @Module({
   imports: [
-    // Distributed tracing, auto-correlated logs, request/job metrics, error
-    // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
-    // then run `npx @nestjs/observe link` to write your key pair into .env.
-    ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'backend',
-    }),
     // ---- Infrastructure ----
     DatabaseModule,
     FileStorageModule,

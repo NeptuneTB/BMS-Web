@@ -60,14 +60,15 @@ cp backend/.env.example backend/.env.production                        # แก�
 #   DATABASE_URL=postgresql://bms:<POSTGRES_PASSWORD>@postgres:5432/building_maintenance
 #   REDIS_HOST=redis, FILE_STORAGE_ROOT=/data/files, CORS_ORIGIN=https://<โดเมน>
 #   SEED_DEMO_USERS=false (ห้ามเปิดบนเครื่องจริง)
-# แก้ server_name ใน infrastructure/nginx/conf.d/bms.conf เป็นโดเมนจริง
+# ใบรับรอง: fullchain.pem + privkey.pem ใน TLS_CERT_DIR (Nginx รับทุกชื่อ — ไม่ต้องแก้ server_name)
 
 # 2) build + เปิดระบบ
 C="docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env --profile app"
 $C build
 $C up -d postgres redis
 $C run --rm api npm run prisma:deploy                                  # สร้าง/อัปเดตตาราง
-$C run --rm -e SEED_ADMIN_USERNAME=<ชื่อ> -e SEED_ADMIN_PASSWORD='<รหัสผ่านยาว>=12>' api npm run prisma:seed
+$C run --rm api npm run prisma:seed                                     # อุปกรณ์ 17 ตัว
+infrastructure/scripts/create-admin.sh                                 # Super Admin คนแรก (ถามรหัสผ่านแบบไม่แสดงบนจอ)
 $C up -d                                                               # api + worker + web (Nginx :80/:443)
 
 # 3) ตรวจ
@@ -80,6 +81,26 @@ curl -k https://<โดเมน>/api/v1/health
 - ตรวจ outbox: `SELECT status, count(*) FROM outbox_events GROUP BY status;` — มี `FAILED` = ดู `last_error`
 - หน้าเอกสาร API (Swagger) ปิดบน production — ถ้าต้องเปิดชั่วคราวให้ตั้ง `SWAGGER_ENABLED=true` (เปิดดูได้โดยไม่ต้องล็อกอิน แต่เรียก API จริงต้องล็อกอิน) และ CSP ของ Nginx อาจต้องผ่อนให้หน้า Swagger
 - รายงาน PDF ใช้ฟอนต์ Sarabun ใน `backend/assets/fonts` (คัดลอกเข้า image แล้ว)
+
+## ลองระบบจริงบนเครื่องพัฒนา (ข้างเครื่อง dev)
+
+ใช้ไฟล์ค่าตั้งแยก ให้ชื่อชุด / volume / พอร์ตไม่ชนกับ dev (`bms`):
+
+```bash
+mkdir -p ~/bms-data/{files,certs,backup}
+# infrastructure/docker/.env.production: COMPOSE_PROJECT_NAME=bms-prod, POSTGRES_PORT=5434, REDIS_PORT=6380,
+#   POSTGRES_PASSWORD=<สุ่ม>, NAS_PATH=~/bms-data/files (path เต็ม), TLS_CERT_DIR=~/bms-data/certs, BACKUP_DIR=~/bms-data/backup
+# backend/.env.production: ตามข้อ 1 ด้านบน, CORS_ORIGIN=https://bms.localhost
+openssl req -x509 -newkey rsa:2048 -sha256 -days 825 -nodes -subj "/CN=bms.localhost" \
+  -addext "subjectAltName=DNS:bms.localhost" -keyout ~/bms-data/certs/privkey.pem -out ~/bms-data/certs/fullchain.pem
+C="docker compose -f infrastructure/docker/docker-compose.yml --env-file infrastructure/docker/.env.production --profile app"
+# ต่อด้วยข้อ 2 (build / migrate / seed / create-admin.sh infrastructure/docker/.env.production / up)
+```
+
+- เปิด `https://bms.localhost` (Chrome รู้จัก `*.localhost` เอง) — ใบรับรอง self-signed เบราว์เซอร์จะเตือน ให้กดเข้าต่อ
+- ไม่ใช้ `https://localhost` ตรง ๆ: HSTS ของ Nginx จะทำให้เบราว์เซอร์บังคับ HTTPS กับ `http://localhost:5173` (dev) ด้วย
+- backup / restore: ใส่ `ENV_FILE=infrastructure/docker/.env.production` หน้าคำสั่ง (อ่าน `BACKUP_DIR` จากไฟล์นั้น)
+- ปิด: `$C down` (ข้อมูลอยู่ใน volume `bms-prod_pgdata` + `~/bms-data`), ลบทั้งหมด: `$C down -v`
 
 ## Backup (RPO 24 ชม. / RTO 4 ชม.)
 
