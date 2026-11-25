@@ -100,7 +100,22 @@ C="docker compose -f infrastructure/docker/docker-compose.yml --env-file infrast
 - เปิด `https://bms.localhost` (Chrome รู้จัก `*.localhost` เอง) — ใบรับรอง self-signed เบราว์เซอร์จะเตือน ให้กดเข้าต่อ
 - ไม่ใช้ `https://localhost` ตรง ๆ: HSTS ของ Nginx จะทำให้เบราว์เซอร์บังคับ HTTPS กับ `http://localhost:5173` (dev) ด้วย
 - backup / restore: ใส่ `ENV_FILE=infrastructure/docker/.env.production` หน้าคำสั่ง (อ่าน `BACKUP_DIR` จากไฟล์นั้น)
-- ปิด: `$C down` (ข้อมูลอยู่ใน volume `bms-prod_pgdata` + `~/bms-data`), ลบทั้งหมด: `$C down -v`
+- เปิด: `$C up -d --no-build` (ใช้ image ที่ build ไว้แล้ว — ไม่ใส่ `--no-build` บางครั้ง compose พยายาม build ใหม่แล้ว error `target web: failed to receive status`)
+- ปิด: `$C stop` หรือ `$C down` (ข้อมูลอยู่ใน volume `bms-prod_pgdata` + `~/bms-data`), ลบทั้งหมด: `$C down -v`
+
+### ให้เครื่องอื่นในวง LAN เดียวกันลองใช้
+
+1. ออกใบรับรองใหม่ที่มี IP / ชื่อของเครื่อง (ดู IP: `hostname -I`, ชื่อ mDNS: `<hostname>.local`):
+   ```bash
+   openssl req -x509 -newkey rsa:2048 -sha256 -days 825 -nodes -subj "/CN=bms.localhost" \
+     -addext "subjectAltName=DNS:bms.localhost,DNS:<hostname>.local,IP:<IP ของเครื่อง>" \
+     -keyout ~/bms-data/certs/privkey.pem -out ~/bms-data/certs/fullchain.pem
+   $C restart web
+   ```
+2. เปิด firewall ของเครื่อง (ถ้าเปิดใช้ ufw): `sudo ufw allow 80,443/tcp`
+3. เครื่องอื่นเปิด `https://<IP ของเครื่อง>` หรือ `https://<hostname>.local` — กดยอมรับคำเตือนใบรับรอง (self-signed)
+- IP จาก DHCP เปลี่ยนได้ → ต้องออกใบรับรองใหม่ (ชื่อ `.local` ไม่เปลี่ยน แต่บาง Android / Windows รุ่นเก่าไม่รู้จัก mDNS)
+- ใช้ทดสอบภายในเท่านั้น — ใบรับรองจริงและการเปิดสู่ Internet ดูหัวข้อ "การเข้าถึงระบบ" ด้านบน
 
 ## Backup (RPO 24 ชม. / RTO 4 ชม.)
 
