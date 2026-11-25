@@ -1,14 +1,15 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
+import type { AuthUser } from '../../common/auth/auth-user.ts';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
 import { NotificationsService } from './notifications.service.ts';
 
-/** กระดิ่งแจ้งเตือน */
+/** กระดิ่งแจ้งเตือน — แสดงแจ้งเตือนรวมทั้งหมด (ไม่กรองตามหน้า) */
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}
 
-  /** แจ้งเตือนของอุปกรณ์ที่เลือก / ทั้งหมวด */
   @Get()
-  list(@Query('deviceId') deviceId?: string, @Query('cat') cat?: string) {
-    // TODO
+  list(@CurrentUser() user: AuthUser) {
+    return this.service.list(user);
   }
 }

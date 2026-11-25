@@ -1,30 +1,83 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../database/prisma.service.ts';
+import type { Prisma } from '../../generated/prisma/client.ts';
+import { FULL_INCLUDE } from './record.mapper.ts';
 
-/** อ่าน/เขียน รายการ Request / ผลตรวจ ผ่าน Prisma */
+const ORDER = [
+  { date: 'asc' },
+  { createdAt: 'asc' },
+] as const satisfies Prisma.MaintenanceRequestOrderByWithRelationInput[];
+
+/** อ่าน/เขียน Request ผ่าน Prisma */
 @Injectable()
 export class RecordsRepository {
-  /** ค้นรายการ */
-  async findMany(filter: unknown) {
-    // TODO
+  constructor(private readonly prisma: PrismaService) {}
+
+  findFull(where: Prisma.MaintenanceRequestWhereInput) {
+    return this.prisma.maintenanceRequest.findMany({
+      where,
+      include: FULL_INCLUDE,
+      orderBy: [...ORDER],
+    });
   }
 
-  /** ค้นจาก id */
-  async findById(id: string) {
-    // TODO
+  findOneFull(id: string) {
+    return this.prisma.maintenanceRequest.findUnique({
+      where: { id },
+      include: FULL_INCLUDE,
+    });
   }
 
-  /** สร้าง */
-  async create(data: unknown) {
-    // TODO
+  findWithDevice(where: Prisma.MaintenanceRequestWhereInput) {
+    return this.prisma.maintenanceRequest.findMany({
+      where,
+      include: { device: true },
+      orderBy: [...ORDER],
+    });
   }
 
-  /** แก้ไข */
-  async update(id: string, data: unknown) {
-    // TODO
+  findById(id: string) {
+    return this.prisma.maintenanceRequest.findUnique({ where: { id } });
   }
 
-  /** ลบ */
-  async delete(id: string) {
-    // TODO
+  /** รายการล่าสุดที่วันที่ <= date / รายการแรกที่วันที่ > date (ใช้หา "ใกล้วันนี้ที่สุด") */
+  findLastOnOrBefore(deviceId: string, date: Date) {
+    return this.prisma.maintenanceRequest.findFirst({
+      where: { deviceId, date: { lte: date } },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      include: FULL_INCLUDE,
+    });
+  }
+  findFirstAfter(deviceId: string, date: Date) {
+    return this.prisma.maintenanceRequest.findFirst({
+      where: { deviceId, date: { gt: date } },
+      orderBy: [...ORDER],
+      include: FULL_INCLUDE,
+    });
+  }
+
+  create(data: Prisma.MaintenanceRequestUncheckedCreateInput) {
+    return this.prisma.maintenanceRequest.create({ data });
+  }
+
+  update(id: string, data: Prisma.MaintenanceRequestUncheckedUpdateInput) {
+    return this.prisma.maintenanceRequest.update({ where: { id }, data });
+  }
+
+  /** เปลี่ยนสถานะเฉพาะเมื่อสถานะปัจจุบันตรงกับที่คาด (กันชนกับการยืนยันอัตโนมัติ / คนอื่นกดพร้อมกัน) — คืนจำนวนแถวที่เปลี่ยน */
+  async updateIfStatus(
+    id: string,
+    expected: Prisma.MaintenanceRequestWhereInput['status'],
+    data: Prisma.MaintenanceRequestUncheckedUpdateManyInput,
+  ) {
+    const r = await this.prisma.maintenanceRequest.updateMany({
+      where: { id, status: expected },
+      data,
+    });
+    return r.count;
+  }
+
+  delete(id: string) {
+    return this.prisma.maintenanceRequest.delete({ where: { id } });
   }
 }

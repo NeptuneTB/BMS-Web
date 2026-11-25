@@ -5,5 +5,6 @@ import { WorkerModule } from './worker/worker.module.ts';
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(WorkerModule);
   app.enableShutdownHooks();
+  await app.init();
 }
 await bootstrap();

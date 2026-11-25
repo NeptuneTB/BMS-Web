@@ -1,11 +1,10 @@
-import { Module } from '@nestjs/common';
-import { AuditLogsController } from './audit-logs.controller.ts';
+import { Global, Module } from '@nestjs/common';
 import { AuditLogsService } from './audit-logs.service.ts';
-import { AuditLogsRepository } from './audit-logs.repository.ts';
 
+/** บันทึกการใช้งาน — ใช้ได้ทุกโมดูล (หน้าค้นหา audit log ยังไม่ได้ออกแบบ จึงยังไม่มี controller) */
+@Global()
 @Module({
-  controllers: [AuditLogsController],
-  providers: [AuditLogsService, AuditLogsRepository],
+  providers: [AuditLogsService],
   exports: [AuditLogsService],
 })
 export class AuditLogsModule {}

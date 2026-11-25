@@ -1,27 +1,64 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
+import type { AuthUser } from '../../common/auth/auth-user.ts';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
+import { Public } from '../../common/decorators/public.decorator.ts';
+import { toPublicUser } from '../users/users.repository.ts';
 import { AuthService } from './auth.service.ts';
 import { LoginDto } from './dto/login.dto.ts';
+import { SessionService } from './session.service.ts';
 
 /** POST /auth/login, /auth/logout, GET /auth/me */
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly service: AuthService) {}
+  constructor(
+    private readonly service: AuthService,
+    private readonly session: SessionService,
+  ) {}
 
-  /** เข้าสู่ระบบ */
+  /** เข้าสู่ระบบ — ตั้ง cookie HttpOnly แล้วคืนบัญชี */
+  @Public()
   @Post('login')
-  login(@Body() dto: LoginDto) {
-    // TODO
+  @HttpCode(200)
+  async login(
+    @Body() dto: LoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const u = await this.service.login(
+      dto.username,
+      dto.password,
+      req.ip ?? null,
+    );
+    this.session.issue(res, u.id, u.tokenVersion, req);
+    return toPublicUser(u);
   }
 
-  /** ออกจากระบบ */
+  /** ออกจากระบบ (ลบ cookie) */
+  @Public()
   @Post('logout')
-  logout() {
-    // TODO
+  @HttpCode(204)
+  async logout(
+    @CurrentUser() user: AuthUser | undefined,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.session.clear(res);
+    await this.service.logout(user?.username ?? null, req.ip ?? null);
   }
 
-  /** บัญชีที่ล็อกอินอยู่ */
+  /** บัญชีที่ล็อกอินอยู่ (ยังไม่ล็อกอิน = null) */
+  @Public()
   @Get('me')
-  me() {
-    // TODO
+  async me(@CurrentUser() user: AuthUser | undefined) {
+    return user ? this.service.me(user.id) : null;
   }
 }

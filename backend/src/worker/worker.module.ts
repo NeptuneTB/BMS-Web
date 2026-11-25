@@ -1,25 +1,16 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module.ts';
-import { FileStorageModule } from '../integrations/file-storage/file-storage.module.ts';
-import { OutboxModule } from '../modules/outbox/outbox.module.ts';
-import { NotificationsModule } from '../modules/notifications/notifications.module.ts';
-import { InspectionSchedulerProcessor } from './processors/inspection-scheduler.processor.ts';
-import { NotificationProcessor } from './processors/notification.processor.ts';
-import { ReportProcessor } from './processors/report.processor.ts';
-import { FileProcessingProcessor } from './processors/file-processing.processor.ts';
-import { OutboxDispatcherService } from './outbox-dispatcher.service.ts';
+import { AuditLogsModule } from '../modules/audit-logs/audit-logs.module.ts';
+import { AutoConfirmService } from '../modules/inspection-occurrences/auto-confirm.service.ts';
 import { SchedulerService } from './scheduler.service.ts';
 
-/** Worker process: ไม่มี HTTP controller ใช้ domain module ร่วมกับ API */
+/**
+ * Worker process: ไม่มี HTTP controller ใช้ฐานข้อมูลร่วมกับ API
+ * ตอนนี้ทำงานเดียว: ยืนยันอัตโนมัติ (scheduler.service.ts)
+ * processors อื่น (สร้างรอบตรวจ / แจ้งเตือน / รายงาน / ไฟล์ / outbox) เป็นโครงไว้ — ยังไม่ยืนยันรายละเอียด จึงยังไม่ลงทะเบียน
+ */
 @Module({
-  imports: [DatabaseModule, FileStorageModule, OutboxModule, NotificationsModule],
-  providers: [
-    InspectionSchedulerProcessor,
-    NotificationProcessor,
-    ReportProcessor,
-    FileProcessingProcessor,
-    OutboxDispatcherService,
-    SchedulerService,
-  ],
+  imports: [DatabaseModule, AuditLogsModule],
+  providers: [AutoConfirmService, SchedulerService],
 })
 export class WorkerModule {}

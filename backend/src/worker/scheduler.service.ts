@@ -1,30 +1,77 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  type OnApplicationShutdown,
+  type OnApplicationBootstrap,
+} from '@nestjs/common';
+import { Queue, Worker, type Job } from 'bullmq';
+import { QUEUES } from '../common/constants/queues.ts';
+import { redisConfig } from '../config/redis.config.ts';
+import { AutoConfirmService } from '../modules/inspection-occurrences/auto-confirm.service.ts';
 
-/** ตั้งเวลางานประจำ (cron) — เวลาอ้างอิงจาก server ไม่ใช่ browser */
+/** ชื่องานประจำใน queue QUEUES.inspectionScheduler */
+export const JOBS = { autoConfirm: 'auto-confirm-pending-records' } as const;
+/** ทุก 5 นาที */
+const AUTO_CONFIRM_EVERY_MS = 5 * 60 * 1000;
+
+/**
+ * ตั้งเวลางานประจำผ่าน BullMQ Job Scheduler (Redis) — เวลาอ้างอิงจาก server ไม่ใช่ browser
+ * ลงทะเบียนแบบ upsert: รัน Worker หลายตัวพร้อมกันก็มีงานประจำชุดเดียว และแต่ละรอบทำงานแค่ Worker เดียว
+ */
 @Injectable()
-export class SchedulerService {
+export class SchedulerService
+  implements OnApplicationBootstrap, OnApplicationShutdown
+{
+  private readonly logger = new Logger('Scheduler');
+  private queue?: Queue;
+  private worker?: Worker;
+
+  constructor(private readonly autoConfirm: AutoConfirmService) {}
+
+  async onApplicationBootstrap() {
+    const connection = { ...redisConfig, maxRetriesPerRequest: null };
+    this.queue = new Queue(QUEUES.inspectionScheduler, { connection });
+    this.worker = new Worker(
+      QUEUES.inspectionScheduler,
+      (job) => this.handle(job),
+      { connection, concurrency: 1 },
+    );
+    this.worker.on('failed', (job, err) =>
+      this.logger.error(`งาน ${job?.name} ล้มเหลว: ${err.message}`),
+    );
+    await this.registerJobs();
+    this.logger.log('Worker พร้อมทำงาน');
+  }
+
+  async onApplicationShutdown() {
+    await this.worker?.close();
+    await this.queue?.close();
+  }
+
   /** ลงทะเบียนงานประจำทั้งหมด */
-  registerJobs() {
-    // TODO
+  async registerJobs() {
+    await this.queue!.upsertJobScheduler(
+      JOBS.autoConfirm,
+      { every: AUTO_CONFIRM_EVERY_MS },
+      {
+        name: JOBS.autoConfirm,
+        opts: { removeOnComplete: 100, removeOnFail: 500 },
+      },
+    );
   }
 
-  /** สร้างรอบตรวจล่วงหน้าทุกวัน */
-  async dailyGenerateOccurrences() {
-    // TODO
+  /** แยกงานตามชื่อ */
+  async handle(job: Job) {
+    if (job.name === JOBS.autoConfirm) return this.autoConfirmPendingRecords();
+    this.logger.warn(`ไม่รู้จักงาน ${job.name}`);
   }
 
-  /** ทุก 15 นาที: ยืนยันอัตโนมัติงานที่ รอการยืนยัน ครบเวลาที่ตั้งไว้ตอนสร้าง Request (records.service.autoConfirmDue) */
+  /** ยืนยันอัตโนมัติงานที่ รอการยืนยัน ครบเวลาที่ตั้งไว้ตอนสร้าง Request */
   async autoConfirmPendingRecords() {
-    // TODO
+    return { confirmed: await this.autoConfirm.confirmDue() };
   }
 
-  /** ตรวจงานใกล้ครบกำหนด / เกินกำหนด */
-  async hourlyCheckDue() {
-    // TODO
-  }
-
-  /** งานทำความสะอาดรายคืน */
-  async nightlyCleanup() {
-    // TODO
-  }
+  // TODO (ยังไม่ยืนยัน): dailyGenerateOccurrences — สร้างรอบตรวจล่วงหน้าจาก Maintenance Plan
+  // TODO (ยังไม่ยืนยัน): hourlyCheckDue — กฎแจ้งเตือนแบบตั้งค่าได้ (ตอนนี้กระดิ่งคำนวณตอนเรียก)
+  // TODO (ยังไม่ยืนยัน): nightlyCleanup
 }

@@ -1,29 +1,25 @@
-import type { User } from '../../modules/users/entities/user.entity.ts';
+import type { Role } from '../enums/role.enum.ts';
 
-/** ตารางสิทธิ์ตามบทบาท (เทียบ Perm ใน mockup) */
+/** กลุ่มบทบาทตามตารางสิทธิ์ (docs/requirements/role-permission-matrix.md) — ใช้กับ @Roles(...) */
 export const Perm = {
   /** Technician + Admin + Super Admin แก้ไขข้อมูลได้ */
-  canEdit(user: User | null) {
-    // TODO
-  },
+  canEdit: ['TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'] as Role[],
   /** เฉพาะ Admin / Super Admin ลบรายการได้ */
-  canDelete(user: User | null) {
-    // TODO
-  },
+  canDelete: ['ADMIN', 'SUPER_ADMIN'] as Role[],
   /** เฉพาะ Admin + Super Admin เห็น My Request (Viewer ไม่มี) */
-  canMyRequest(user: User | null) {
-    // TODO
-  },
+  canMyRequest: ['ADMIN', 'SUPER_ADMIN'] as Role[],
   /** Admin + Super Admin จัดการบัญชี Technician / Viewer */
-  canManageStaff(user: User | null) {
-    // TODO
-  },
+  canManageStaff: ['ADMIN', 'SUPER_ADMIN'] as Role[],
   /** เฉพาะ Super Admin จัดการบัญชี Admin */
-  canManageAdmins(user: User | null) {
-    // TODO
-  },
+  canManageAdmins: ['SUPER_ADMIN'] as Role[],
   /** Admin + Super Admin อนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order */
-  canApprove(user: User | null) {
-    // TODO
-  },
+  canApprove: ['ADMIN', 'SUPER_ADMIN'] as Role[],
 };
+
+/** บทบาทเป้าหมายที่ผู้ใช้บทบาทนี้จัดการบัญชีได้ */
+export function manageableRoles(actor: Role): Role[] {
+  if (actor === 'SUPER_ADMIN')
+    return ['SUPER_ADMIN', 'ADMIN', 'TECHNICIAN', 'VIEWER'];
+  if (actor === 'ADMIN') return ['TECHNICIAN', 'VIEWER'];
+  return [];
+}
