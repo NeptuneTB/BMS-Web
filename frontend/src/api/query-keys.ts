@@ -9,13 +9,8 @@ export const queryKeys = {
   records: ['records'] as const,
   myRequests: ['my-requests'] as const,
   calendar: ['calendar'] as const,
-  plans: ['maintenance-plans'] as const,
-  templates: ['inspection-templates'] as const,
-  occurrences: ['inspection-occurrences'] as const,
   workOrders: ['work-orders'] as const,
   notifications: ['notifications'] as const,
   dashboard: ['dashboard'] as const,
-  reports: ['reports'] as const,
-  auditLogs: ['audit-logs'] as const,
   settings: ['settings'] as const,
 }

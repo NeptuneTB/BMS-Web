@@ -44,15 +44,3 @@ export async function getInspectionForm(formType: FormType): Promise<InspectionF
   if (env.useMock) return (await mock()).getInspectionForm(formType)
   return get<InspectionField[]>(`/equipment/forms/${formType}`)
 }
-
-/** เพิ่มอุปกรณ์ — ไม่ได้ใช้: รายการอุปกรณ์ล็อกไว้ตายตัว (ไม่มีหน้าเพิ่มอุปกรณ์บนเว็บ) */
-export function createEquipment(data: unknown) {
-  // TODO: POST /equipment
-  void data
-}
-
-/** category / type / model */
-export function listCatalog(kind: string) {
-  // TODO: GET /equipment-catalog?kind=
-  void kind
-}

@@ -18,14 +18,14 @@ npm run lint     # eslint (มีกฎ react-hooks v7: ห้าม setState �
 
 ## โครงสร้าง
 
-- `src/api/*.api.ts` — ฟังก์ชันเรียก backend ผ่าน `client.ts` (fetch + cookie ล็อกอิน HttpOnly — หน้าเว็บไม่เก็บ token) หรือข้อมูลจำลองผ่าน `mock.ts`; สถานะจาก backend เป็นรหัสอังกฤษ แปลงเป็นไทยใน `status-codes.ts`; ไฟล์ส่วนที่ยังไม่ยืนยัน (work-orders, maintenance-plans, dashboard ฯลฯ) ยังเป็น TODO
+- `src/api/*.api.ts` — ฟังก์ชันเรียก backend ผ่าน `client.ts` (fetch + cookie ล็อกอิน HttpOnly — หน้าเว็บไม่เก็บ token) หรือข้อมูลจำลองผ่าน `mock.ts`; สถานะจาก backend เป็นรหัสอังกฤษ แปลงเป็นไทยใน `status-codes.ts`
 - `src/mocks/` — API จำลอง (`handlers.ts`), ข้อมูลตั้งต้นจาก mockup (`seed.ts`), รูป/เอกสารตัวอย่าง (`assets/`)
 - `src/app/router/routes.tsx` — เส้นทางทั้งหมด (BrowserRouter, ไม่ใช้ hash route); แผงรายละเอียดอุปกรณ์เปิดด้วย query `?device=&record=` (`devicePath()` ใน `config/routes.ts`)
 - `src/components/detail/` — แผงรายละเอียดด้านขวา (Request / Inspection / Service Person / Customer / Report)
 - `src/components/layout/` — Sidebar, Topbar, NotificationBell, ProfileMenu
 - `src/pages/` — home, category (UPS/Battery/Chiller/Electrical), my-request, my-account, manage, login + dashboard, work-orders, schedule-changes, reports, settings (ไม่มี mockup — ใช้ class ใน `index.css` ส่วน "หน้าใหม่": `tabs`, `stat-grid`, `simple-table`, `report-card`, `timeline`)
 - อุปกรณ์ล็อกไว้ตายตัว (ไม่มีฟอร์มเพิ่ม/ลบ) แก้ได้แค่ Model / S/N / ตำแหน่ง — กฎตรวจอยู่ใน `schemas/equipment.schema.ts`
-- โฟลเดอร์/ไฟล์ตาม architecture ที่ยังไม่ยืนยัน (equipment, maintenance-plans, inspection-templates, inspections, notifications, audit-logs) ยังเป็นโครงว่าง — ไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ)
+- ยังไม่มีหน้า maintenance-plans / inspection-templates / ผลตรวจ checklist / audit-logs (รอยืนยัน — ไม่มีไฟล์โครง) และไม่มีหน้า buildings / locations (ตำแหน่งเป็นข้อความ), ไม่มีหน้าศูนย์แจ้งเตือน (ใช้กระดิ่ง)
 - สิทธิ์: `usePermission()` อ่านจาก `user.permissions` ที่ backend ส่งมา (Super Admin ปรับได้ที่ ตั้งค่า > สิทธิ์ตามบทบาท) — ข้อมูลจำลองใช้ `DEFAULT_PERMISSIONS` ใน `types/permission.ts`; ห้ามเช็กบทบาทตรง ๆ เพื่อซ่อนปุ่ม
 - ไฟล์แนบใช้ `components/detail/AttachmentsSection.tsx` ร่วมกัน (Request = ReportSection, Work Order)
 - ฟีเจอร์ที่ไม่มีในข้อมูลจำลอง (Work Order / Dashboard / รายงาน / คำขอเลื่อน-ข้ามรอบ / Settings) เรียก `realBackendOnly()` ใน `api/mock.ts` — หน้าแสดงข้อความให้ต่อ backend จริง

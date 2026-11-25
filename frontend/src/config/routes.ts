@@ -16,17 +16,11 @@ export const ROUTES = {
   manageTech: '/manage/tech',
   manageUser: '/manage/user',
   manageAdmin: '/manage/admin',
-  // ---- ตาม architecture ----
+  // ---- งาน / ระบบ ----
   dashboard: '/dashboard',
-  equipment: '/equipment',
-  maintenancePlans: '/maintenance-plans',
-  inspectionTemplates: '/inspection-templates',
-  inspections: '/inspections',
   workOrders: '/work-orders',
   scheduleChanges: '/schedule-changes',
   reports: '/reports',
-  notifications: '/notifications',
-  auditLogs: '/audit-logs',
   settings: '/settings',
 } as const
 

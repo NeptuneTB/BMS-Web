@@ -10,14 +10,10 @@ import { UsersModule } from './modules/users/users.module.ts';
 import { EquipmentModule } from './modules/equipment/equipment.module.ts';
 import { AttachmentsModule } from './modules/attachments/attachments.module.ts';
 import { NotificationsModule } from './modules/notifications/notifications.module.ts';
-// import { EquipmentCatalogModule } from './modules/equipment-catalog/equipment-catalog.module.ts';
-// import { MaintenancePlansModule } from './modules/maintenance-plans/maintenance-plans.module.ts';
-// import { InspectionTemplatesModule } from './modules/inspection-templates/inspection-templates.module.ts';
 import { InspectionOccurrencesModule } from './modules/inspection-occurrences/inspection-occurrences.module.ts';
 import { WorkOrdersModule } from './modules/work-orders/work-orders.module.ts';
 import { RolesPermissionsModule } from './modules/roles-permissions/roles-permissions.module.ts';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module.ts';
-// import { SettingsModule } from './modules/settings/settings.module.ts';
 import { ReportsModule } from './modules/reports/reports.module.ts';
 import { DashboardModule } from './modules/dashboard/dashboard.module.ts';
 import { HealthModule } from './modules/health/health.module.ts';
@@ -54,8 +50,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     WorkOrdersModule,
     DashboardModule,
     ReportsModule,
-    // ---- ยังไม่ยืนยันรายละเอียด (โครงไว้ ยังไม่เปิดใช้) ----
-    // EquipmentCatalogModule, MaintenancePlansModule, InspectionTemplatesModule, SettingsModule
   ],
   providers: [
     // ทุก endpoint ต้องล็อกอิน (ยกเว้น @Public) แล้วตรวจสิทธิ์ตาม @RequirePermissions

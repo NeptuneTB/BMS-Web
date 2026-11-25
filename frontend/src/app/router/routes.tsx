@@ -1,23 +1,17 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from '../../components/layout/AppLayout'
 import { ROUTES } from '../../config/routes'
-import AuditLogs from '../../pages/audit-logs'
 import Battery from '../../pages/battery'
 import Chiller from '../../pages/chiller'
 import Dashboard from '../../pages/dashboard'
 import ElectricalSystem from '../../pages/electrical-system'
-import EquipmentList from '../../pages/equipment'
 import Home from '../../pages/home'
-import InspectionTemplates from '../../pages/inspection-templates'
-import Inspections from '../../pages/inspections'
 import LoginPage from '../../pages/login'
-import MaintenancePlans from '../../pages/maintenance-plans'
 import ManageAdmin from '../../pages/manage-admin'
 import ManageTech from '../../pages/manage-tech'
 import ManageUser from '../../pages/manage-user'
 import MyAccount from '../../pages/my-account'
 import MyRequest from '../../pages/my-request'
-import Notifications from '../../pages/notifications'
 import Reports from '../../pages/reports'
 import Settings from '../../pages/settings'
 import Ups from '../../pages/ups'
@@ -56,13 +50,6 @@ export function AppRoutes() {
         <Route path={ROUTES.scheduleChanges} element={<ProtectedRoute permission="canReviewSchedule"><ScheduleChanges /></ProtectedRoute>} />
         <Route path={ROUTES.reports} element={<ProtectedRoute permission="canExportReports"><Reports /></ProtectedRoute>} />
         <Route path={ROUTES.settings} element={<ProtectedRoute permission="canSettings"><Settings /></ProtectedRoute>} />
-        {/* ---- ตาม architecture (ยังไม่ยืนยัน — โครงว่าง) ---- */}
-        <Route path={ROUTES.equipment} element={<EquipmentList />} />
-        <Route path={ROUTES.maintenancePlans} element={<MaintenancePlans />} />
-        <Route path={ROUTES.inspectionTemplates} element={<InspectionTemplates />} />
-        <Route path={ROUTES.inspections} element={<Inspections />} />
-        <Route path={ROUTES.notifications} element={<Notifications />} />
-        <Route path={ROUTES.auditLogs} element={<AuditLogs />} />
       </Route>
 
       <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

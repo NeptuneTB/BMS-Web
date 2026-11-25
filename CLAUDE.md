@@ -23,9 +23,10 @@
 ### Backend (`backend/src/`)
 
 - `modules/` — โมดูลธุรกิจ แต่ละโมดูลมี `*.module / *.controller / *.service / *.repository.ts`
-  - `auth`, `users` (เดิม accounts), `equipment` (เดิม devices), `equipment-catalog`, `maintenance-plans`, `inspection-templates`, `inspection-occurrences` (รวม records / my-requests / calendar เดิม), `work-orders`, `attachments`, `notifications`, `roles-permissions`, `audit-logs`, `settings`, `reports`, `dashboard`, `health`, `outbox`, `seed`
+  - `auth`, `users` (เดิม accounts), `equipment` (เดิม devices), `inspection-occurrences` (Request + รอบตรวจ + คำขอเลื่อน/ข้ามรอบ + my-requests / calendar), `work-orders`, `attachments`, `notifications`, `roles-permissions`, `audit-logs`, `reports`, `dashboard`, `outbox`, `health`, `client-config`
+  - ยังไม่สร้าง (รอยืนยัน): `maintenance-plans`, `inspection-templates`, `equipment-catalog`, `settings` — สร้างใหม่ตอนยืนยันแล้ว (ไม่มีไฟล์โครงค้างไว้)
   - ไม่มี `organizations` / `buildings` / `locations` (องค์กรเดียว, ตำแหน่งเป็นข้อความ) และ `data-transfer` (ไม่มี Import)
-- `worker/` — scheduler + processors (inspection-scheduler, notification, report, file-processing) + outbox dispatcher (BullMQ บน Redis)
+- `worker/` — `scheduler.service.ts` (งานประจำ) + `outbox-dispatcher.service.ts` (outbox → BullMQ → แจ้งเตือน / รอบถัดไป)
 - `integrations/` — `file-storage` (interface เดียว; ใช้ NAS ผ่าน NFS — ไม่ใช้ Cloud, ADR-0004) — ไม่มี email (แจ้งเตือนแค่กระดิ่งบนเว็บ)
 - `database/` — `PrismaService` (ต่อ DB ผ่าน `@prisma/adapter-pg`)
 - `common/` — guards, decorators, permissions, filters, interceptors, pipes, dto, enums, utils
@@ -33,10 +34,10 @@
 
 ## สถานะปัจจุบัน
 
-- **Frontend**: หน้าตาม mockup + Dashboard / Work Order / คำขอเลื่อน-ข้ามรอบ / รายงาน / ตั้งค่า ต่อ backend จริงได้ (`VITE_USE_MOCK=false`) หรือใช้ข้อมูลจำลอง (`true`, ค่าเริ่มต้น — หน้าใหม่เหล่านี้แสดงข้อความ "ใช้ได้เมื่อต่อ backend จริง"); หน้า equipment / maintenance-plans / inspection-templates / audit-logs ยังเป็นโครงว่าง
+- **Frontend**: หน้าตาม mockup + Dashboard / Work Order / คำขอเลื่อน-ข้ามรอบ / รายงาน / ตั้งค่า ต่อ backend จริงได้ (`VITE_USE_MOCK=false`) หรือใช้ข้อมูลจำลอง (`true`, ค่าเริ่มต้น — หน้าใหม่เหล่านี้แสดงข้อความ "ใช้ได้เมื่อต่อ backend จริง")
 - **Backend (ทำแล้ว)**: auth (cookie HttpOnly, ล็อกบัญชีเมื่อล็อกอินผิด), users + profile, equipment (แก้ได้แค่ Model/S/N/ตำแหน่ง), Request (records / my-requests / calendar + รอการยืนยัน / ยืนยันอัตโนมัติ + รอบตรวจ + คำขอเลื่อน/ข้ามรอบ), work-orders (+ ประวัติ / ไฟล์แนบ), attachments (ไฟล์บน NAS), notifications (ตาราง + กฎตั้งค่าได้), roles-permissions (สิทธิ์ตั้งได้ในตาราง `role_permissions`), dashboard, reports (PDF / Excel), outbox, audit log, health, client-config
 - **Worker**: ยืนยันอัตโนมัติทุก 5 นาที, แจ้งเตือนใกล้ถึง/เลยกำหนดทุก 15 นาที, outbox dispatcher (ทุก 2 วินาที → BullMQ queue `outbox`): แจ้งเตือนจาก event + สร้างรอบตรวจถัดไป
-- **Backend (ยังไม่ทำ — รอยืนยันรายละเอียด)**: maintenance-plans, inspection-templates, ผลตรวจ checklist + อนุมัติผลตรวจ, equipment-catalog, settings (ค่าระบบอื่น), MFA — ไฟล์เป็นโครงและไม่ได้ลงทะเบียนใน `app.module.ts`
+- **Backend (ยังไม่ทำ — รอยืนยันรายละเอียด)**: maintenance-plans, inspection-templates, ผลตรวจ checklist + อนุมัติผลตรวจ, equipment-catalog, settings (ค่าระบบอื่น), MFA — ยังไม่มีไฟล์ (ลบโครงเดิมออกแล้ว)
 - **Database**: migration `init` (users, audit_logs, equipment, maintenance_requests, attachments) + `schedule_workorders_notifications` (รอบตรวจใน maintenance_requests, schedule_change_requests, work_orders, work_order_events, notifications, notification_rules, outbox_events, role_permissions; attachments เป็นของ Request หรือ Work Order)
 - ตัดสินแล้ว: รวมโมดูลตาม mockup เข้าโมดูลตาม architecture (ADR-0002); ใช้กับองค์กรเดียว; ตัด Keycloak (ADR-0003); รายละเอียดดู `docs/requirements/open-questions.md`
 - รอบตรวจตั้งที่ Request (ทุก N วัน/สัปดาห์/เดือน/ปี) — รอบถัดไปสร้างเมื่อรอบก่อน เสร็จสิ้น/ข้ามรอบ นับจากวันแรกของชุด; ช่างเปลี่ยนวันที่เองไม่ได้ ต้องขอเลื่อน (`docs/database/state-diagrams.md`)
