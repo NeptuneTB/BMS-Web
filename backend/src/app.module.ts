@@ -9,7 +9,6 @@ import { UsersModule } from './modules/users/users.module.ts';
 import { EquipmentModule } from './modules/equipment/equipment.module.ts';
 import { AttachmentsModule } from './modules/attachments/attachments.module.ts';
 import { NotificationsModule } from './modules/notifications/notifications.module.ts';
-import { SeedModule } from './modules/seed/seed.module.ts';
 import { EquipmentCatalogModule } from './modules/equipment-catalog/equipment-catalog.module.ts';
 import { MaintenancePlansModule } from './modules/maintenance-plans/maintenance-plans.module.ts';
 import { InspectionTemplatesModule } from './modules/inspection-templates/inspection-templates.module.ts';
@@ -44,7 +43,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     EquipmentModule, // เดิม devices
     AttachmentsModule,
     NotificationsModule,
-    SeedModule,
     EquipmentCatalogModule,
     MaintenancePlansModule,
     InspectionTemplatesModule,

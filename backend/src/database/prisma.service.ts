@@ -1,20 +1,22 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client.ts';
+import { appConfig } from '../config/app.config.ts';
 
-/** Prisma Client (เชื่อม PostgreSQL) — ติดตั้ง @prisma/client แล้วค่อย extends PrismaClient */
+/** Prisma Client (เชื่อม PostgreSQL ผ่าน @prisma/adapter-pg) — ใช้ร่วมกันทั้ง API และ Worker */
 @Injectable()
-export class PrismaService {
+export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+  constructor() {
+    super({ adapter: new PrismaPg({ connectionString: appConfig.databaseUrl }) });
+  }
+
   /** เชื่อมต่อฐานข้อมูลตอนเริ่ม */
   async onModuleInit() {
-    // TODO
+    await this.$connect();
   }
 
   /** ปิดการเชื่อมต่อ */
   async onModuleDestroy() {
-    // TODO
-  }
-
-  /** ทำหลายตารางใน transaction เดียว */
-  async transaction(fn: (tx: unknown) => Promise<unknown>) {
-    // TODO
+    await this.$disconnect();
   }
 }

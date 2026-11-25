@@ -1,10 +1,13 @@
 // Prisma schema — PostgreSQL (Prisma 7: connection URL อยู่ใน prisma.config.ts,
 // runtime ต่อ DB ผ่าน @prisma/adapter-pg ใน PrismaService)
 // กฎ: ใช้ TIMESTAMPTZ (@db.Timestamptz) เก็บ UTC, แสดงผล Asia/Bangkok
-// ไม่เก็บไฟล์ใน DB เก็บแค่ storage_key + metadata
+// ไม่เก็บไฟล์แนบใน DB เก็บแค่ storage_key + metadata (ตัวไฟล์อยู่บน NAS — ADR-0004)
 
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
 }
 
 datasource db {
@@ -13,42 +16,183 @@ datasource db {
 
 // ระบบใช้องค์กรเดียว และไม่มีตารางอาคาร/สถานที่ — ตำแหน่งเป็นข้อความ (open-questions ข้อ 1–2)
 
-// ---------- Equipment ----------
-// TODO: model Equipment          (equipment)            unique: code; location เป็นข้อความ (บังคับกรอก)
-// TODO: model EquipmentCategory  (equipment_categories)
-// TODO: model EquipmentType      (equipment_types)
-// TODO: model EquipmentModel     (equipment_models)
-// TODO: model EquipmentDocument  (equipment_documents)
+// ---------- Enums ----------
 
-// ---------- Maintenance / Inspection ----------
-// TODO: model MaintenancePlan          (maintenance_plans)     recurrenceType + interval; รอบถัดไปนับจากวันที่กำหนดเท่านั้น
-// TODO: model InspectionTemplate       (inspection_templates)
-// TODO: model InspectionTemplateItem   (inspection_template_items)  คำตอบเป็น true/false เท่านั้น
-// TODO: model InspectionOccurrence     (inspection_occurrences)  @@unique([maintenancePlanId, scheduledAt])
-// TODO: model InspectionAssignment     (inspection_assignments)
-// TODO: model InspectionResult         (inspection_results)    approvalStatus + approvedBy/approvedAt (Admin อนุมัติ)
-// TODO: model InspectionResultItem     (inspection_result_items)  passed: Boolean
-// TODO: model ScheduleChangeRequest    (schedule_change_requests)  POSTPONE / SKIP — Technician ขอ, Admin อนุมัติ
-// TODO: model MaintenanceRequest       (maintenance_requests)  Request ตาม mockup (เดิม records): location เป็นข้อความ;
-//       status มี PENDING_CONFIRMATION, autoConfirmHours (null = ปิด), submittedAt, confirmedBy ('auto' = ระบบ), confirmedAt
+/// บทบาท (ADR-0002) — ตารางสิทธิ์: docs/requirements/role-permission-matrix.md
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  TECHNICIAN
+  VIEWER
+}
 
-// ---------- Work Orders ----------
-// TODO: model WorkOrder       (work_orders)      ปิดงานต้องให้ Admin อนุมัติ (closeApprovedBy/At)
-// TODO: model WorkOrderTask   (work_order_tasks)
-// TODO: model RepairHistory   (repair_history)
-// (เมื่ออยู่ใน scope) SparePart / WorkOrderPart / Vendor
+/// หมวดอุปกรณ์ (เมนูซ้าย)
+enum DeviceCategory {
+  ups
+  battery
+  chiller
+  electrical
+}
+
+/// ชนิดแบบฟอร์มตรวจ: std = UPS/Battery/Chiller, trafo = หม้อแปลง, mdb = แรงต่ำ, hv = แรงสูง
+enum FormType {
+  std
+  trafo
+  mdb
+  hv
+}
+
+/// สถานะ Request — หน้าเว็บแสดงเป็นภาษาไทย (docs/database/state-diagrams.md)
+enum RecordStatus {
+  PENDING
+  IN_PROGRESS
+  PENDING_CONFIRMATION
+  COMPLETED
+  CANCELLED
+}
+
+enum AttachmentKind {
+  IMAGE
+  FILE
+}
 
 // ---------- Users / Audit ----------
-// TODO: model User            (users)            passwordHash (bcrypt) — บัญชีเก็บในระบบเอง (ADR-0003)
-// TODO: model Role            (roles)
-// TODO: model Permission      (permissions)
-// TODO: model UserRole        (user_roles)       บทบาท: SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
-// TODO: model RolePermission  (role_permissions)
-// TODO: model AuditLog        (audit_logs)
+
+/// บัญชีผู้ใช้ — เก็บในระบบเอง (ADR-0003) รหัสผ่านเป็น bcrypt hash เท่านั้น
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  /// เก็บเป็นตัวพิมพ์เล็กเสมอ (ล็อกอินไม่สนตัวพิมพ์)
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  role         Role
+  firstName    String    @default("") @map("first_name")
+  lastName     String    @default("") @map("last_name")
+  empId        String    @default("") @map("emp_id")
+  jobTitle     String    @default("") @map("job_title")
+  company      String    @default("")
+  /// รูปโปรไฟล์ (data URL ที่ย่อแล้ว ~320px) — "" = ไม่มี
+  avatar       String    @default("")
+  active       Boolean   @default(true)
+  /// จำกัดการล็อกอินผิด (เปิดสู่ Internet — ADR-0004)
+  failedLogins Int       @default(0) @map("failed_logins")
+  lockedUntil  DateTime? @map("locked_until") @db.Timestamptz
+  /// เพิ่มขึ้นทุกครั้งที่เปลี่ยนรหัสผ่าน / ระงับบัญชี / ลบ → token เก่าใช้ไม่ได้ทันที
+  tokenVersion Int       @default(0) @map("token_version")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  requests    MaintenanceRequest[]
+  attachments Attachment[]
+
+  @@map("users")
+}
+
+/// บันทึกการใช้งาน (ใครทำอะไรเมื่อไร)
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  /// ผู้ทำ (username ณ เวลานั้น) — null = ระบบ
+  actor      String?
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  detail     Json?
+  ip         String?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ---------- Equipment ----------
+
+/// อุปกรณ์ — รายการล็อกตายตัว (รหัส / ชื่อ / หมวด ใส่ผ่าน seed) แก้ได้แค่ model / sn / location
+model Equipment {
+  /// รหัส เช่น ups-1, elec-3
+  id        String         @id
+  cat       DeviceCategory
+  name      String
+  /// ป้ายแยกชื่อซ้ำ เช่น FCU-01
+  tag       String?
+  form      FormType
+  /// มีแถว Model / S/N หรือไม่
+  hasDetail Boolean        @map("has_detail")
+  model     String         @default("")
+  sn        String         @default("")
+  location  String
+  /// ลำดับการแสดงในหมวด
+  sortOrder Int            @default(0) @map("sort_order")
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  requests MaintenanceRequest[]
+
+  @@index([cat, sortOrder])
+  @@map("equipment")
+}
+
+// TODO: model EquipmentCategory / EquipmentType / EquipmentModel / EquipmentDocument — ยังไม่ยืนยัน
+
+// ---------- Request / งานตรวจ (ตาม mockup — เดิม records) ----------
+
+model MaintenanceRequest {
+  id               String       @id @default(uuid()) @db.Uuid
+  deviceId         String       @map("device_id")
+  device           Equipment    @relation(fields: [deviceId], references: [id])
+  /// วันที่ของงาน (ไม่มีเวลา)
+  date             DateTime     @db.Date
+  status           RecordStatus @default(PENDING)
+  service          String       @default("")
+  description      String       @default("")
+  location         String       @default("")
+  /// { company, name, signature (data URL), date }
+  servicePerson    Json         @map("service_person")
+  customer         Json
+  /// ค่าที่กรอกในแบบฟอร์มตรวจไฟฟ้า (key = รหัสหัวข้อ)
+  inspection       Json         @default("{}")
+  /// ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (null = Admin ต้องยืนยันเอง)
+  autoConfirmHours Int?         @map("auto_confirm_hours")
+  submittedAt      DateTime?    @map("submitted_at") @db.Timestamptz
+  /// username ผู้ยืนยัน หรือ 'auto' = ระบบ
+  confirmedBy      String?      @map("confirmed_by")
+  confirmedAt      DateTime?    @map("confirmed_at") @db.Timestamptz
+  createdById      String       @map("created_by_id") @db.Uuid
+  createdBy        User         @relation(fields: [createdById], references: [id])
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  attachments Attachment[]
+
+  @@index([deviceId, date])
+  @@index([date])
+  @@index([status, submittedAt])
+  @@index([createdById])
+  @@map("maintenance_requests")
+}
 
 // ---------- Supporting ----------
-// TODO: model Attachment       (attachments)
-// TODO: model Notification     (notifications)
-// TODO: model NotificationLog  (notification_logs) channel = IN_APP เท่านั้น (กระดิ่งบนเว็บ)
-// TODO: model OutboxEvent      (outbox_events)
-// TODO: model SystemSetting    (system_settings)
+
+/// ข้อมูลไฟล์แนบ (ตัวไฟล์อยู่บน NAS ที่ storage_key)
+model Attachment {
+  id             String             @id @default(uuid()) @db.Uuid
+  requestId      String             @map("request_id") @db.Uuid
+  request        MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  kind           AttachmentKind
+  originalName   String             @map("original_name")
+  mimeType       String             @map("mime_type")
+  sizeBytes      Int                @map("size_bytes")
+  storageKey     String             @unique @map("storage_key")
+  checksumSha256 String             @map("checksum_sha256")
+  uploadedById   String             @map("uploaded_by_id") @db.Uuid
+  uploadedBy     User               @relation(fields: [uploadedById], references: [id])
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([requestId, kind])
+  @@map("attachments")
+}
+
+// ---------- ยังไม่ยืนยันรายละเอียด (ยังไม่สร้าง) ----------
+// TODO: MaintenancePlan / InspectionTemplate / InspectionTemplateItem / InspectionOccurrence (@@unique([maintenancePlanId, scheduledAt]))
+// TODO: InspectionResult / InspectionResultItem (passed: Boolean) / ScheduleChangeRequest (POSTPONE / SKIP)
+// TODO: WorkOrder / WorkOrderTask / RepairHistory (ปิดงานต้องให้ Admin อนุมัติ)
+// TODO: Notification / NotificationLog / OutboxEvent / SystemSetting
+// หมายเหตุ: แจ้งเตือนในกระดิ่งตอนนี้คำนวณจาก maintenance_requests ตอนเรียก (ไม่มีตาราง)
