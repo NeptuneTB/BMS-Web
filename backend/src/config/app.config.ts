@@ -44,6 +44,10 @@ export const appConfig = {
       'pdf,doc,docx,xls,xlsx,ppt,pptx,csv,txt,zip',
   ),
   databaseUrl: process.env.DATABASE_URL ?? '',
+  /** หน้าเอกสาร API (Swagger) — production ปิดเป็นค่าเริ่มต้น */
+  swaggerEnabled:
+    (process.env.SWAGGER_ENABLED ??
+      (nodeEnv === 'production' ? 'false' : 'true')) === 'true',
 };
 
 /** ตรวจค่าตั้งก่อนเปิดระบบ (ค่าผิดรูปแบบ → หยุดทันที, ค่าอันตรายบนเครื่องจริง) */

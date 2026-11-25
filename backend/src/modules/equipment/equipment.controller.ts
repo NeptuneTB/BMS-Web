@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
@@ -6,6 +7,7 @@ import { UpdateEquipmentDto } from './dto/update-equipment.dto.ts';
 import { EquipmentService } from './equipment.service.ts';
 
 /** อุปกรณ์และหมวด (ทุกบทบาทดูได้ — แก้ไขได้เฉพาะ Technician ขึ้นไป) */
+@ApiTags('อุปกรณ์')
 @Controller('equipment')
 export class EquipmentController {
   constructor(private readonly service: EquipmentService) {}

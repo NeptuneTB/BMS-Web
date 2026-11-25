@@ -1,7 +1,9 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { CalendarService } from './calendar.service.ts';
 
 /** ปฏิทิน (ทุกบทบาทดูได้) */
+@ApiTags('Request')
 @Controller('calendar')
 export class CalendarController {
   constructor(private readonly service: CalendarService) {}

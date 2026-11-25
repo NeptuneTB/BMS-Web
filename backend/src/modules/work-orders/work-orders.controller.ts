@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -23,6 +24,7 @@ import {
 import { WorkOrdersService } from './work-orders.service.ts';
 
 /** Work Order — ดูได้ทุกบทบาท, เปลี่ยนแปลงตามสิทธิ์ workOrders.* */
+@ApiTags('Work Order')
 @Controller('work-orders')
 export class WorkOrdersController {
   constructor(private readonly service: WorkOrdersService) {}

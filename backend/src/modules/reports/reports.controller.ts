@@ -1,3 +1,4 @@
+import { ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Param, Query, StreamableFile } from '@nestjs/common';
 import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsOptional, Matches } from 'class-validator';
@@ -21,8 +22,13 @@ class RangeQuery extends FormatQuery {
 }
 
 /** ออกรายงาน PDF / Excel */
+@ApiTags('รายงาน')
 @Controller('reports')
 @RequirePermissions('reports.export')
+@ApiProduces(
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+)
 export class ReportsController {
   constructor(private readonly service: ReportsService) {}
 

@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -25,6 +26,7 @@ import {
 import { RecordsService } from './records.service.ts';
 
 /** All Requests ของแต่ละอุปกรณ์ + แผงรายละเอียด (ดูได้ทุกบทบาท) */
+@ApiTags('Request')
 @Controller('records')
 export class RecordsController {
   constructor(

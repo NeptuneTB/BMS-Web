@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -11,6 +12,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiFileUpload } from '../../common/decorators/api-file.decorator.ts';
 import type { Request, Response } from 'express';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
@@ -23,6 +25,7 @@ import { UsersService } from './users.service.ts';
 type UploadedFileLike = { buffer: Buffer; mimetype: string; size: number };
 
 /** My Account: Edit profile + Change password (ทุกบทบาท) */
+@ApiTags('บัญชีผู้ใช้')
 @Controller('profile')
 export class ProfileController {
   constructor(
@@ -44,6 +47,7 @@ export class ProfileController {
 
   /** อัปโหลดรูปโปรไฟล์ (multipart field "file") */
   @Post('avatar')
+  @ApiFileUpload('JPEG / PNG / WebP ไม่เกิน 300 KB')
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: 1024 * 1024, files: 1 } }),
   )

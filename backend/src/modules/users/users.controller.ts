@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -22,6 +23,7 @@ import { UpdateUserDto } from './dto/update-user.dto.ts';
 import { UsersService } from './users.service.ts';
 
 /** จัดการบัญชี (Admin: Technician / Viewer, Super Admin: ทุกบทบาท) */
+@ApiTags('บัญชีผู้ใช้')
 @Controller('users')
 @RequirePermissions('users.manageStaff', 'users.manageAdmins')
 export class UsersController {

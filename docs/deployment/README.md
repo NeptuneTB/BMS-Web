@@ -78,6 +78,7 @@ curl -k https://<โดเมน>/api/v1/health
 - seed รันซ้ำได้: เพิ่มอุปกรณ์ที่ยังไม่มี ไม่ทับ Model / S/N / ตำแหน่งที่แก้ไว้ และสร้าง Super Admin เฉพาะตอนยังไม่มีบัญชีเลย
 - **ต้องรัน Worker เสมอ** — ถ้า Worker หยุด: แจ้งเตือนในกระดิ่งไม่เพิ่ม, รอบตรวจถัดไปไม่ถูกสร้าง (event รอในตาราง `outbox_events` สถานะ `PENDING` แล้วทำต่อเองเมื่อ Worker กลับมา) — ยืนยันอัตโนมัติยังทำงานเพราะ API เช็กตอนอ่านข้อมูล
 - ตรวจ outbox: `SELECT status, count(*) FROM outbox_events GROUP BY status;` — มี `FAILED` = ดู `last_error`
+- หน้าเอกสาร API (Swagger) ปิดบน production — ถ้าต้องเปิดชั่วคราวให้ตั้ง `SWAGGER_ENABLED=true` (เปิดดูได้โดยไม่ต้องล็อกอิน แต่เรียก API จริงต้องล็อกอิน) และ CSP ของ Nginx อาจต้องผ่อนให้หน้า Swagger
 - รายงาน PDF ใช้ฟอนต์ Sarabun ใน `backend/assets/fonts` (คัดลอกเข้า image แล้ว)
 
 ## ยังต้องทำ

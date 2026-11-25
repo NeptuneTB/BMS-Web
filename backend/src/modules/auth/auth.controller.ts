@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -18,6 +19,7 @@ import { PermissionsService } from '../roles-permissions/permissions.service.ts'
 import { SessionService } from './session.service.ts';
 
 /** POST /auth/login, /auth/logout, GET /auth/me */
+@ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
   constructor(

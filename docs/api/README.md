@@ -7,7 +7,8 @@
 - Error: `{ statusCode, code, message, details?, timestamp }` — `message` เป็นภาษาไทยแสดงผู้ใช้ได้
 - สิทธิ์: ตรวจตามรหัสสิทธิ์ (`records.edit` ฯลฯ) ที่ตั้งได้ในตาราง `role_permissions` — ค่าตั้งต้นดู `docs/requirements/role-permission-matrix.md`; คอลัมน์ "สิทธิ์" ด้านล่างคือสิทธิ์ตั้งต้น (ในวงเล็บคือรหัสสิทธิ์)
 - `POST /auth/login` และ `GET /auth/me` คืน `permissions: string[]` ของผู้ใช้ด้วย
-- OpenAPI: TODO (generate จาก @nestjs/swagger)
+- OpenAPI / Swagger: หน้าเอกสาร `/api/v1/docs` (JSON: `/api/v1/docs-json`) เปิดตอนพัฒนา — production ปิดเป็นค่าเริ่มต้น (`SWAGGER_ENABLED`); ไฟล์ล่าสุด `docs/api/openapi.json` สร้างด้วย `npm run openapi:export -w backend`
+- ตารางด้านล่างเป็นภาพรวม — รายละเอียด body / ตัวกรอง / ขีดจำกัดดู Swagger (สร้างจาก DTO อัตโนมัติ)
 
 ## Auth / บัญชี
 

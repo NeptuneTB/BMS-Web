@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -16,6 +17,7 @@ import { NotificationRulesService } from './notification-rules.service.ts';
 import { NotificationsService } from './notifications.service.ts';
 
 /** กระดิ่งแจ้งเตือนของผู้ใช้ — แสดงแจ้งเตือนรวมทั้งหมด (ไม่กรองตามหน้า) */
+@ApiTags('แจ้งเตือน')
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}
@@ -40,6 +42,7 @@ export class NotificationsController {
 }
 
 /** กฎแจ้งเตือน (Settings) */
+@ApiTags('ตั้งค่า')
 @Controller('notification-rules')
 @RequirePermissions('settings.notifications')
 export class NotificationRulesController {

@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Get, Param, ParseEnumPipe, Put } from '@nestjs/common';
 import { ArrayMaxSize, IsArray, IsString } from 'class-validator';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
@@ -14,6 +15,7 @@ class SetRolePermissionsDto {
 }
 
 /** สิทธิ์ตามบทบาท (Super Admin) */
+@ApiTags('ตั้งค่า')
 @Controller('roles-permissions')
 @RequirePermissions('settings.roles')
 export class RolesPermissionsController {

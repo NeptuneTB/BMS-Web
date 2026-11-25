@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { AppModule, ObserveInstrument } from './app.module.ts';
 import { appConfig, assertSafeConfig } from './config/app.config.ts';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.ts';
+import { setupSwagger } from './config/swagger.ts';
 
 async function bootstrap() {
   assertSafeConfig();
@@ -28,7 +29,7 @@ async function bootstrap() {
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new HttpExceptionFilter());
   app.enableShutdownHooks();
-  // TODO: Swagger/OpenAPI (@nestjs/swagger) ที่ /api/docs
+  setupSwagger(app);
   await app.listen(appConfig.port);
 }
 await bootstrap();

@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Controller,
   Delete,
@@ -12,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiFileUpload } from '../../common/decorators/api-file.decorator.ts';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
@@ -46,6 +48,7 @@ async function streamOf(
 }
 
 /** ไฟล์แนบของ Request (ดูได้ทุกบทบาท — อัปโหลด/ลบ ต้องมีสิทธิ์แก้ไข) */
+@ApiTags('ไฟล์แนบ')
 @Controller('records/:recordId/attachments')
 export class AttachmentsController {
   constructor(private readonly service: AttachmentsService) {}
@@ -65,6 +68,7 @@ export class AttachmentsController {
   @Post(':kind')
   @RequirePermissions('records.edit')
   @uploadInterceptor()
+  @ApiFileUpload('image: jpg / png / webp, file: ตาม UPLOAD_FILE_EXTENSIONS — ตรวจเนื้อไฟล์ด้วย')
   upload(
     @Param('recordId', ParseUUIDPipe) recordId: string,
     @Param('kind') kind: string,
@@ -97,6 +101,7 @@ export class AttachmentsController {
 }
 
 /** ไฟล์แนบของ Work Order (ดูได้ทุกบทบาท — แนบ/ลบ: ผู้รับมอบหมาย ผู้เปิดงาน หรือผู้มีสิทธิ์จัดการ) */
+@ApiTags('ไฟล์แนบ')
 @Controller('work-orders/:workOrderId/attachments')
 export class WorkOrderAttachmentsController {
   constructor(private readonly service: AttachmentsService) {}
@@ -117,6 +122,7 @@ export class WorkOrderAttachmentsController {
   @Post(':kind')
   @RequirePermissions('workOrders.work', 'workOrders.manage')
   @uploadInterceptor()
+  @ApiFileUpload('image: jpg / png / webp, file: ตาม UPLOAD_FILE_EXTENSIONS — ตรวจเนื้อไฟล์ด้วย')
   upload(
     @Param('workOrderId', ParseUUIDPipe) id: string,
     @Param('kind') kind: string,

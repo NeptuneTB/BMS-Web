@@ -78,6 +78,8 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
 - `@bms/shared` ใช้ผ่าน `dist/` ที่ build แล้ว: `npm run dev:*` build ให้ก่อนรัน, แก้ shared ระหว่างรัน dev ให้เปิด `npm run dev:shared` (tsc --watch) ไว้อีก terminal
 - Prisma Client สร้างไว้ที่ `backend/src/generated/prisma` (ไม่ commit) — `npm run prisma:generate -w backend` หลังแก้ schema (`build` ทำให้เอง)
 - deploy จริง: `docs/deployment/README.md` (docker compose `--profile app`)
+- เอกสาร API (Swagger): `http://localhost:3000/api/v1/docs` ตอนรัน `dev:api`; แก้ controller / DTO แล้วรัน `npm run openapi:export -w backend` อัปเดต `docs/api/openapi.json`
+- แก้ `schema.prisma` แล้วรัน `npm run docs:db -w backend` อัปเดต `docs/database/erd.md` + `data-dictionary.md` (คำอธิบายมาจากคอมเมนต์ `///` ใน schema)
 
 - เพิ่มแพ็กเกจ: `npm install <pkg> -w backend` / `-w frontend` (ห้าม `npm install` ในโฟลเดอร์ย่อย จะได้ lockfile แยก)
 - คำสั่งของ backend: `npm run lint -w backend` (oxlint), `npm test -w backend` / `npm run test:e2e -w backend` (Vitest), `npm run prisma:migrate -w backend`, `npm run prisma:seed -w backend`
@@ -105,6 +107,7 @@ cp frontend/.env.example frontend/.env && npm run dev:web            # Web :5173
   - shared ต้องไม่มี dependency และไม่ใช้ API ของ Node / เบราว์เซอร์; ของที่ขึ้นกับฝั่งใดฝั่งหนึ่งไม่ต้องย้าย เช่น วันที่ (backend ใช้ UTC กับคอลัมน์ @db.Date, frontend ใช้เวลาของเครื่อง), token / รหัสผ่าน, ไฟล์ / zip
 - คอมเมนต์และข้อความบนหน้าจอเป็นภาษาไทย (ชื่อตัวแปร/คำศัพท์เทคนิคเป็นภาษาอังกฤษ)
 - Backend: สถานะ / บทบาทใน API เป็นรหัสภาษาอังกฤษ (`PENDING_CONFIRMATION`, `SUPER_ADMIN`) — หน้าเว็บแปลงเป็นภาษาไทยที่ `frontend/src/api/status-codes.ts` (ข้อความจาก `@bms/shared`); enum ใน `common/enums` เป็น const object (ให้ seed รันด้วย Node strip-types ได้)
+- Backend: controller ใหม่ใส่ `@ApiTags('...')`; คอมเมนต์ JSDoc ของ method / field ใน DTO กลายเป็นคำอธิบายใน Swagger (Nest CLI plugin ใน `nest-cli.json`) — ใช้ `@ApiFileUpload()` กับ endpoint อัปโหลดไฟล์
 - Backend: ทุก endpoint ต้องล็อกอิน (global `AuthGuard`) ยกเว้นติด `@Public()`; จำกัดสิทธิ์ด้วย `@RequirePermissions('records.edit', ...)` (มีข้อใดข้อหนึ่ง) — รหัสสิทธิ์ทั้งหมดอยู่ใน `common/permissions/permissions.ts` (เพิ่มสิทธิ์ใหม่ต้องเขียน migration ใส่ค่าตั้งต้นลง `role_permissions`), ใน service ใช้ `can(actor, 'xxx')`; ห้ามเช็กบทบาทตรง ๆ; ตรวจข้อมูลเข้าด้วย DTO + class-validator; การเปลี่ยนแปลงสำคัญบันทึก `AuditLogsService.record()`; งานต่อเนื่อง (แจ้งเตือน / สร้างรอบถัดไป) เขียน `OutboxService.add(tx, ...)` ใน `$transaction` เดียวกับข้อมูล แล้วให้ Worker ทำ (handler ต้อง idempotent)
 - Backend เป็น ESM: import แบบ relative ต้องลงท้าย `.ts` (tsconfig เปิด `rewriteRelativeImportExtensions` ให้ตอน build แปลงเป็น `.js`), ไม่มี `__dirname` (ใช้ `import.meta.dirname`), mock ในเทสใช้ `vi.fn()`
 - ห้าม commit ไฟล์ `.env` (มีแค่ `.env.example`)

@@ -1,3 +1,4 @@
+import { ApiTags } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -18,6 +19,7 @@ import {
 import { ScheduleChangesService } from './schedule-changes.service.ts';
 
 /** คำขอเลื่อน / ข้ามรอบ ของรายการ */
+@ApiTags('รอบตรวจ (เลื่อน / ข้ามรอบ)')
 @Controller('records/:recordId/schedule-changes')
 export class RecordScheduleChangesController {
   constructor(private readonly service: ScheduleChangesService) {}
@@ -41,6 +43,7 @@ export class RecordScheduleChangesController {
 }
 
 /** รายการคำขอทั้งหมด + อนุมัติ / ปฏิเสธ */
+@ApiTags('รอบตรวจ (เลื่อน / ข้ามรอบ)')
 @Controller('schedule-changes')
 export class ScheduleChangesController {
   constructor(private readonly service: ScheduleChangesService) {}
