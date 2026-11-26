@@ -1,238 +1,59 @@
 # `backend/src/modules/roles-permissions/roles-permissions.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/roles-permissions/`](README.md) · ไฟล์จริง: [`backend/src/modules/roles-permissions/roles-permissions.service.ts`](../../../../../../backend/src/modules/roles-permissions/roles-permissions.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/roles-permissions/`](README.md) · ไฟล์จริง: [`backend/src/modules/roles-permissions/roles-permissions.service.ts`](../../../../../../backend/src/modules/roles-permissions/roles-permissions.service.ts) · 78 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "บทบาทและสิทธิ์" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+กฎของหน้าสิทธิ์ตามบทบาท: สิทธิ์ที่ล็อกไว้เปลี่ยนไม่ได้ (กัน Super Admin ล็อกตัวเองออก) แล้วล้าง cache
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/enums/role.enum.ts`](../../common/enums/role.enum.ts.md) — `Role`
+- [`packages/shared/src/index.ts`](../../../../packages/shared/src/index.ts.md) — `ALL_PERMISSIONS`, `ALL_ROLES`, `isLocked`, `isPermission`, `PERMISSIONS`, `Permission`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/roles-permissions/permissions.service.ts`](permissions.service.ts.md) — `PermissionsService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/roles-permissions/roles-permissions.controller.ts`](roles-permissions.controller.ts.md)
 - [`backend/src/modules/roles-permissions/roles-permissions.module.ts`](roles-permissions.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `RolesPermissionsService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 17](../../../../../../backend/src/modules/roles-permissions/roles-permissions.service.ts#L17)
 
 ```ts
-/** Role / Permission / Data Scope (RBAC) */
+export class RolesPermissionsService
 ```
 
-คอมเมนต์: Role / Permission / Data Scope (RBAC)
+หน้า Settings > สิทธิ์ตามบทบาท
 
-**บรรทัด 4**
+#### `RolesPermissionsService.get`
+
+method · [บรรทัด 26](../../../../../../backend/src/modules/roles-permissions/roles-permissions.service.ts#L26)
 
 ```ts
-@Injectable()
+async get()
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+รายการสิทธิ์ทั้งหมด + สิทธิ์ปัจจุบันของแต่ละบทบาท
 
-**บรรทัด 5**
+#### `RolesPermissionsService.setRole`
+
+method · [บรรทัด 44](../../../../../../backend/src/modules/roles-permissions/roles-permissions.service.ts#L44)
 
 ```ts
-export class RolesPermissionsService {
+async setRole(role: Role, requested: string[], actor: AuthUser)
 ```
 
-เริ่มประกาศ class RolesPermissionsService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 6**
-
-```ts
-  /** รายการ */
-```
-
-คอมเมนต์: รายการ
-
-**บรรทัด 7–9**
-
-```ts
-  async findAll(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน findAll รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** รายละเอียด */
-```
-
-คอมเมนต์: รายละเอียด
-
-**บรรทัด 12–14**
-
-```ts
-  async findOne(id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน findOne รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** สร้าง */
-```
-
-คอมเมนต์: สร้าง
-
-**บรรทัด 17–19**
-
-```ts
-  async create(dto: unknown, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน create รับ ข้อมูลที่ส่งมา, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** แก้ไข */
-```
-
-คอมเมนต์: แก้ไข
-
-**บรรทัด 22–24**
-
-```ts
-  async update(id: string, dto: unknown, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน update รับ รหัส, ข้อมูลที่ส่งมา, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 26**
-
-```ts
-  /** ลบ */
-```
-
-คอมเมนต์: ลบ
-
-**บรรทัด 27–29**
-
-```ts
-  async remove(id: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน remove รับ รหัส, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 31**
-
-```ts
-  /** permission ทั้งหมด */
-```
-
-คอมเมนต์: permission ทั้งหมด
-
-**บรรทัด 32–34**
-
-```ts
-  async listPermissions() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน listPermissions (ทำงานแบบรอผล)
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 36**
-
-```ts
-  /** กำหนด permission ให้ role */
-```
-
-คอมเมนต์: กำหนด permission ให้ role
-
-**บรรทัด 37–39**
-
-```ts
-  async setRolePermissions(roleId: string, permissions: string[]) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน setRolePermissions รับ รหัสบทบาท, รายการสิทธิ์ (ทำงานแบบรอผล)
-- บรรทัด 38: ยังไม่ได้ทำ (TODO)
-- บรรทัด 39: ปิดฟังก์ชัน
-
-**บรรทัด 41**
-
-```ts
-  /** ผูก role + data scope ให้ผู้ใช้ */
-```
-
-คอมเมนต์: ผูก role + data scope ให้ผู้ใช้
-
-**บรรทัด 42–44**
-
-```ts
-  async assignUserRole(userId: string, roleId: string, scope: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน assignUserRole รับ รหัสผู้ใช้, รหัสบทบาท, scope (ทำงานแบบรอผล)
-- บรรทัด 43: ยังไม่ได้ทำ (TODO)
-- บรรทัด 44: ปิดฟังก์ชัน
-
-**บรรทัด 46**
-
-```ts
-  /** permission รวมของผู้ใช้ */
-```
-
-คอมเมนต์: permission รวมของผู้ใช้
-
-**บรรทัด 47–49**
-
-```ts
-  async getEffectivePermissions(userId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getEffectivePermissions รับ รหัสผู้ใช้ (ทำงานแบบรอผล)
-- บรรทัด 48: ยังไม่ได้ทำ (TODO)
-- บรรทัด 49: ปิดฟังก์ชัน
-
-**บรรทัด 50**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+ตั้งสิทธิ์ของบทบาท (แทนที่ทั้งชุด) — สิทธิ์ที่ล็อกไว้คงค่าเดิมเสมอ

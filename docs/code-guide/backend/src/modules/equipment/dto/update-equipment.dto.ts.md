@@ -1,65 +1,43 @@
 # `backend/src/modules/equipment/dto/update-equipment.dto.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/dto/update-equipment.dto.ts`](../../../../../../../backend/src/modules/equipment/dto/update-equipment.dto.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/dto/update-equipment.dto.ts`](../../../../../../../backend/src/modules/equipment/dto/update-equipment.dto.ts) · 41 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-แบบฟอร์มข้อมูล (DTO) ของ "อุปกรณ์" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+แบบฟอร์มแก้ไขอุปกรณ์: Model / S/N / ตำแหน่ง พร้อมกฎความยาวและรูปแบบ
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`packages/shared/src/index.ts`](../../../../../packages/shared/src/index.ts.md) — `L`, `SN_RE`
+
+**ใช้ไลบรารีภายนอก:** `class-validator`, `class-transformer`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/equipment/equipment.controller.ts`](../equipment.controller.ts.md)
+- [`backend/src/modules/equipment/equipment.service.ts`](../equipment.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `trim`
 
-```ts
-/** แก้ไขรายละเอียดอุปกรณ์ */
-```
-
-คอมเมนต์: แก้ไขรายละเอียดอุปกรณ์
-
-**บรรทัด 2**
+ฟังก์ชัน · [บรรทัด 11](../../../../../../../backend/src/modules/equipment/dto/update-equipment.dto.ts#L11)
 
 ```ts
-export class UpdateEquipmentDto {
+const trim = ({ value }: { value: unknown }) =>
 ```
 
-เริ่มประกาศ class UpdateEquipmentDto (แบบฟอร์มข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+### `UpdateEquipmentDto`
 
-**บรรทัด 3**
+Class · export · [บรรทัด 18](../../../../../../../backend/src/modules/equipment/dto/update-equipment.dto.ts#L18)
 
 ```ts
-  model?: string;
+export class UpdateEquipmentDto
 ```
 
-model — รุ่น (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 4**
-
-```ts
-  sn?: string;
-```
-
-sn — เลขเครื่อง (S/N) (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 5**
-
-```ts
-  location?: string;
-```
-
-location — ตำแหน่ง (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 6**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+แก้ไขรายละเอียดอุปกรณ์ — แก้ได้แค่ Model / S/N / ตำแหน่ง (รหัส / ชื่อ / หมวด ล็อกไว้)
+ขีดจำกัดใช้ค่าเดียวกับหน้าเว็บ (EQUIPMENT_LIMITS ใน @bms/shared)

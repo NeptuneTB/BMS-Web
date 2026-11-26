@@ -1,349 +1,250 @@
 # `backend/src/modules/inspection-occurrences/records.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/records.service.ts`](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/records.service.ts`](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts) · 550 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานของ Request ตาม mockup (สร้าง แก้ คัดลอก เปลี่ยนสถานะ) — ยังเป็น TODO
+กฎของ Request: ใครแก้ / เปลี่ยนสถานะอะไรได้, ช่างส่งงานเป็น "รอการยืนยัน" แล้ว Admin ยืนยัน / ส่งกลับ, ตรวจฟอร์มไฟฟ้า, ตั้งรอบตรวจ, เขียน event ลง outbox
 
 ## เชื่อมกับไฟล์อื่น
 
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `can`, `AuthUser`
+- [`backend/src/common/enums/record-status.enum.ts`](../../common/enums/record-status.enum.ts.md) — `CLOSED_ROUND_STATUSES`, `OPEN_RECORD_STATUSES`, `RecordStatus`
+- [`backend/src/common/enums/recurrence.enum.ts`](../../common/enums/recurrence.enum.ts.md) — `RecurrenceUnit`
+- [`backend/src/common/utils/date.util.ts`](../../common/utils/date.util.ts.md) — `isYmd`, `parseYmd`, `todayStr`, `ymd`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/equipment/equipment.repository.ts`](../equipment/equipment.repository.ts.md) — `toDevice`, `EquipmentRepository`
+- [`backend/src/modules/outbox/outbox.service.ts`](../outbox/outbox.service.ts.md) — `OutboxService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Prisma`
+- [`backend/src/integrations/file-storage/file-storage.interface.ts`](../../integrations/file-storage/file-storage.interface.ts.md) — `FILE_STORAGE`, `FileStorageService`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/inspection-occurrences/auto-confirm.service.ts`](auto-confirm.service.ts.md) — `AutoConfirmService`
+- [`backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`](dto/create-record.dto.ts.md) — `CreateRecordDto`
+- [`backend/src/modules/inspection-occurrences/dto/update-record.dto.ts`](dto/update-record.dto.ts.md) — `SignatureBlockDto`, `UpdateRequestSectionDto`
+- [`backend/src/modules/inspection-occurrences/entities/record.entity.ts`](entities/record.entity.ts.md) — `MaintenanceRecord`, `NotificationItem`
+- [`backend/src/modules/inspection-occurrences/record.mapper.ts`](record.mapper.ts.md) — `emptySig`, `toRecord`, `toSummary`
+- [`backend/src/modules/inspection-occurrences/records.repository.ts`](records.repository.ts.md) — `RecordsRepository`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `node:crypto`
+
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`backend/src/modules/inspection-occurrences/calendar.service.ts`](calendar.service.ts.md)
 - [`backend/src/modules/inspection-occurrences/inspection-occurrences.module.ts`](inspection-occurrences.module.ts.md)
 - [`backend/src/modules/inspection-occurrences/my-requests.controller.ts`](my-requests.controller.ts.md)
 - [`backend/src/modules/inspection-occurrences/records.controller.ts`](records.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/tests/records.service.spec.ts`](tests/records.service.spec.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `RecordsService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 57](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L57)
 
 ```ts
-/** รายการ Request / ผลตรวจ */
+export class RecordsService
 ```
 
-คอมเมนต์: รายการ Request / ผลตรวจ
+Request / งานตรวจ (เดิม records ใน mockup) — สถานะ "รอการยืนยัน" ดู README หัวข้อ Request
 
-**บรรทัด 4**
+#### `RecordsService.findAll`
+
+method · [บรรทัด 72](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L72)
 
 ```ts
-@Injectable()
+async findAll(filter: { deviceId?: string; cat?: string; createdById?: string; })
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+รายการ All Requests (?deviceId=&cat=) เรียงตามวันที่
 
-**บรรทัด 5**
+#### `RecordsService.findOne`
+
+method · [บรรทัด 86](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L86)
 
 ```ts
-export class RecordsService {
+async findOne(id: string): Promise<MaintenanceRecord>
 ```
 
-เริ่มประกาศ class RecordsService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+#### `RecordsService.findNearest`
 
-**บรรทัด 6**
+method · [บรรทัด 94](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L94)
 
 ```ts
-  /** รายการ (กรองตามอุปกรณ์/หมวด/ผู้แจ้ง) เรียงตามวันที่ */
+async findNearest(deviceId: string): Promise<MaintenanceRecord | null>
 ```
 
-คอมเมนต์: รายการ (กรองตามอุปกรณ์/หมวด/ผู้แจ้ง) เรียงตามวันที่
+รายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ (ห่างเท่ากันเลือกอันที่ผ่านมาแล้ว)
 
-**บรรทัด 7–9**
+#### `RecordsService.summaries`
+
+method · [บรรทัด 110](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L110)
 
 ```ts
-  async findAll(filter: unknown) {
-    // TODO
-  }
+async summaries(where: Prisma.MaintenanceRequestWhereInput)
 ```
 
-ฟังก์ชัน findAll รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+รายการแบบย่อ (My Request / ปฏิทิน)
 
-**บรรทัด 11**
+#### `RecordsService.upcoming`
+
+method · [บรรทัด 116](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L116)
 
 ```ts
-  /** รายการ 1 รายการ */
+async upcoming(user: AuthUser): Promise<NotificationItem[]>
 ```
 
-คอมเมนต์: รายการ 1 รายการ
+งานที่ยังไม่เสร็จภายใน 30 วันข้างหน้า (Home) — ผู้มีสิทธิ์ยืนยันเห็นงาน รอการยืนยัน ด้วย (ขึ้นก่อน)
 
-**บรรทัด 12–14**
+#### `RecordsService.exportJson`
+
+method · [บรรทัด 143](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L143)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+async exportJson(id: string)
 ```
 
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+ไฟล์ JSON ของรายการ + อุปกรณ์ (Export)
 
-**บรรทัด 16**
+#### `RecordsService.create`
+
+method · [บรรทัด 150](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L150)
 
 ```ts
-  /** เลือกรายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ (เปิดแผงรายละเอียดครั้งแรก) */
+async create(dto: CreateRecordDto, actor: AuthUser)
 ```
 
-คอมเมนต์: เลือกรายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ (เปิดแผงรายละเอียดครั้งแรก)
+เพิ่มรายการ — คืน { id }
 
-**บรรทัด 17–19**
+#### `RecordsService.duplicate`
+
+method · [บรรทัด 187](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L187)
 
 ```ts
-  async pickNearest(deviceId: string) {
-    // TODO
-  }
+async duplicate(id: string, date: string, actor: AuthUser)
 ```
 
-ฟังก์ชัน pickNearest รับ รหัสอุปกรณ์ (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+Duplicate เป็นวันใหม่ — คัดลอกข้อมูลส่วน Request (ไม่คัดลอกผลตรวจ / ลายเซ็น / ไฟล์แนบ)
 
-**บรรทัด 21**
+#### `RecordsService.updateRequestSection`
+
+method · [บรรทัด 204](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L204)
 
 ```ts
-  /** งานที่กำลังจะมาถึง (หน้า Home) */
+async updateRequestSection( id: string, dto: UpdateRequestSectionDto, actor: AuthUser, )
 ```
 
-คอมเมนต์: งานที่กำลังจะมาถึง (หน้า Home)
+Edit ส่วน Request (วันที่ / สถานะ / Service / Location / Description / ยืนยันอัตโนมัติ)
 
-**บรรทัด 22–24**
+#### `RecordsService.updateInspection`
+
+method · [บรรทัด 277](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L277)
 
 ```ts
-  async upcoming(limit: number) {
-    // TODO
-  }
+async updateInspection(id: string, data: unknown, actor: AuthUser)
 ```
 
-ฟังก์ชัน upcoming รับ limit (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
+Edit ส่วน Inspection (ผลตรวจฟอร์มไฟฟ้า)
 
-**บรรทัด 26**
+#### `RecordsService.updateSignature`
+
+method · [บรรทัด 291](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L291)
 
 ```ts
-  /** เพิ่ม Request */
+async updateSignature( id: string, section: 'service' | 'customer', dto: SignatureBlockDto, actor: AuthUser, )
 ```
 
-คอมเมนต์: เพิ่ม Request
+Edit ส่วน Service Person / Customer (ชื่อ / บริษัท / ลายเซ็น / วันที่)
 
-**บรรทัด 27–29**
+#### `RecordsService.markCompleted`
+
+method · [บรรทัด 318](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L318)
 
 ```ts
-  async create(dto: unknown, createdBy: string) {
-    // TODO
-  }
+async markCompleted(id: string, actor: AuthUser)
 ```
 
-ฟังก์ชัน create รับ ข้อมูลที่ส่งมา, createdBy (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
+Mark as Completed — Admin ปิดงานเป็น เสร็จสิ้น ได้ทันที
 
-**บรรทัด 31**
+#### `RecordsService.submit`
+
+method · [บรรทัด 331](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L331)
 
 ```ts
-  /** แก้ไขรายการ (ทีละส่วน) */
+async submit(id: string, actor: AuthUser)
 ```
 
-คอมเมนต์: แก้ไขรายการ (ทีละส่วน)
+ช่างส่งงาน -> รอการยืนยัน (เริ่มนับเวลายืนยันอัตโนมัติ)
 
-**บรรทัด 32–34**
+#### `RecordsService.confirm`
+
+method · [บรรทัด 350](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L350)
 
 ```ts
-  async update(id: string, dto: unknown) {
-    // TODO
-  }
+async confirm(id: string, actor: AuthUser)
 ```
 
-ฟังก์ชัน update รับ รหัส, ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
+Admin ยืนยันงาน -> เสร็จสิ้น
 
-**บรรทัด 36**
+#### `RecordsService.reject`
+
+method · [บรรทัด 364](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L364)
 
 ```ts
-  /** บันทึกส่วน request / servicePerson / customer / inspection */
+async reject(id: string, note: string | undefined, actor: AuthUser)
 ```
 
-คอมเมนต์: บันทึกส่วน request / servicePerson / customer / inspection
+Admin ส่งงานกลับให้ช่างแก้ -> กำลังดำเนินการ
 
-**บรรทัด 37–39**
+#### `RecordsService.remove`
+
+method · [บรรทัด 379](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L379)
 
 ```ts
-  async updateSection(id: string, section: string, data: unknown) {
-    // TODO
-  }
+async remove(id: string, actor: AuthUser)
 ```
 
-ฟังก์ชัน updateSection รับ รหัส, ส่วนที่แก้, ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 38: ยังไม่ได้ทำ (TODO)
-- บรรทัด 39: ปิดฟังก์ชัน
+ลบรายการ + ไฟล์แนบบน NAS
 
-**บรรทัด 41**
+#### `RecordsService.statusChange`
+
+method · [บรรทัด 404](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L404)
 
 ```ts
-  /** คัดลอกหัวข้อ Request เป็นรายการวันใหม่ */
+statusChange( from: RecordStatus, to: RecordStatus, actor: AuthUser, ): Prisma.MaintenanceRequestUncheckedUpdateManyInput
 ```
 
-คอมเมนต์: คัดลอกหัวข้อ Request เป็นรายการวันใหม่
+ข้อมูลที่ต้องเปลี่ยนเมื่อสถานะเปลี่ยน (กฎเดียวกับ applyStatus ของข้อมูลจำลอง)
 
-**บรรทัด 42–44**
+#### `RecordsService.emitStatusEvents`
+
+method · [บรรทัด 467](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L467)
 
 ```ts
-  async duplicate(id: string, date: string) {
-    // TODO
-  }
+private async emitStatusEvents( tx: Prisma.TransactionClient, id: string, to: RecordStatus, actor: AuthUser, )
 ```
 
-ฟังก์ชัน duplicate รับ รหัส, วันที่ (ทำงานแบบรอผล)
-- บรรทัด 43: ยังไม่ได้ทำ (TODO)
-- บรรทัด 44: ปิดฟังก์ชัน
+event ต่อเนื่องหลังเปลี่ยนสถานะ (เขียนใน transaction เดียวกัน)
 
-**บรรทัด 46**
+#### `RecordsService.validateInspection`
+
+method · [บรรทัด 490](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L490)
 
 ```ts
-  /** Mark as Completed — เฉพาะ Admin / Super Admin (ช่างต้องใช้ submit) */
+validateInspection(data: unknown): Prisma.InputJsonObject
 ```
 
-คอมเมนต์: Mark as Completed — เฉพาะ Admin / Super Admin (ช่างต้องใช้ submit แทน)
+ผลตรวจ: { [รหัสหัวข้อ]: { status?, text?, checked?, otherText?, installed? } } ขนาดรวมไม่เกิน 100 KB
 
-**บรรทัด 47–49**
+### `seriesFields`
+
+ฟังก์ชัน · export · [บรรทัด 520](../../../../../../backend/src/modules/inspection-occurrences/records.service.ts#L520)
 
 ```ts
-  async markCompleted(id: string) {
-    // TODO
-  }
+export function seriesFields( date: Date, unit: RecurrenceUnit | null | undefined, interval: number | null | undefined, ): { recurrenceUnit: RecurrenceUnit | null; recurrenceInterval: number | null; seriesId: string | n…
 ```
 
-ฟังก์ชัน markCompleted รับ รหัส (ทำงานแบบรอผล) — ยังไม่ได้ทำ (TODO)
-
-**บรรทัด 51**
-
-```ts
-  /** ช่างส่งงาน: สถานะเป็น Pending Confirmation + บันทึก submittedAt + สร้างแจ้งเตือนให้ Admin (ผ่าน Outbox) */
-```
-
-คอมเมนต์: ช่างส่งงาน — เปลี่ยนสถานะเป็น รอการยืนยัน บันทึก submittedAt และสร้างแจ้งเตือนให้ Admin ผ่านกล่อง Outbox
-
-**บรรทัด 52–54**
-
-```ts
-  async submit(id: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน submit รับ รหัส และผู้ที่ทำรายการ — ยังไม่ได้ทำ (TODO)
-
-**บรรทัด 56**
-
-```ts
-  /** Admin ยืนยัน: Pending Confirmation -> Completed + บันทึก confirmedBy / confirmedAt */
-```
-
-คอมเมนต์: Admin ยืนยัน — จาก รอการยืนยัน เป็น เสร็จสิ้น และบันทึกผู้ยืนยัน/เวลา
-
-**บรรทัด 57–59**
-
-```ts
-  async confirm(id: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน confirm รับ รหัส และผู้ที่ทำรายการ — ยังไม่ได้ทำ (TODO)
-
-**บรรทัด 61**
-
-```ts
-  /** Admin ส่งกลับ: Pending Confirmation -> In Progress + ล้าง submittedAt */
-```
-
-คอมเมนต์: Admin ส่งกลับ — จาก รอการยืนยัน เป็น กำลังดำเนินการ และล้าง submittedAt (ส่งใหม่ = เริ่มนับเวลาใหม่)
-
-**บรรทัด 62–64**
-
-```ts
-  async reject(id: string, note: string | undefined, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน reject รับ รหัส, หมายเหตุ (ไม่บังคับ) และผู้ที่ทำรายการ — ยังไม่ได้ทำ (TODO)
-
-**บรรทัด 66**
-
-```ts
-  /** ยืนยันอัตโนมัติ: งานที่ submittedAt + autoConfirmHours <= ตอนนี้ -> Completed (confirmedBy = 'auto') — Worker เรียกเป็นระยะ */
-```
-
-คอมเมนต์: ยืนยันอัตโนมัติ — หางานที่ submittedAt + autoConfirmHours ถึงเวลาแล้ว เปลี่ยนเป็น เสร็จสิ้น (confirmedBy = 'auto') Worker เรียกเป็นระยะ
-
-**บรรทัด 67–69**
-
-```ts
-  async autoConfirmDue(now: Date) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน autoConfirmDue รับเวลาปัจจุบัน — ยังไม่ได้ทำ (TODO)
-
-**บรรทัด 71**
-
-```ts
-  /** ลบรายการ + ไฟล์แนบ (Admin) */
-```
-
-คอมเมนต์: ลบรายการ + ไฟล์แนบ (Admin)
-
-**บรรทัด 72–74**
-
-```ts
-  async remove(id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน remove รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 53: ยังไม่ได้ทำ (TODO)
-- บรรทัด 54: ปิดฟังก์ชัน
-
-**บรรทัด 76**
-
-```ts
-  /** Export รายการ */
-```
-
-คอมเมนต์: Export รายการ
-
-**บรรทัด 77–79**
-
-```ts
-  async exportRecord(id: string, format: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน exportRecord รับ รหัส, รูปแบบไฟล์ (ทำงานแบบรอผล)
-- บรรทัด 58: ยังไม่ได้ทำ (TODO)
-- บรรทัด 59: ปิดฟังก์ชัน
-
-**บรรทัด 80**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+ข้อมูลชุดรอบตรวจของรายการแรกในชุด (ไม่มีรอบ = ล้างค่า)

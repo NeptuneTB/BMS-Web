@@ -1,80 +1,77 @@
 # `backend/src/worker/outbox-dispatcher.service.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/worker/`](README.md) · ไฟล์จริง: [`backend/src/worker/outbox-dispatcher.service.ts`](../../../../../backend/src/worker/outbox-dispatcher.service.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/worker/`](README.md) · ไฟล์จริง: [`backend/src/worker/outbox-dispatcher.service.ts`](../../../../../backend/src/worker/outbox-dispatcher.service.ts) · 154 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวส่งงานจากกล่อง Outbox — เวลาระบบบันทึกข้อมูลที่ต้องมีงานตามมา (เช่น แจ้งเตือน) จะเขียน "ใบงาน" ลงตาราง outbox ในการบันทึกครั้งเดียวกัน
-แล้วตัวนี้ค่อยหยิบใบงานไปใส่คิว — ทำให้งานไม่หายแม้ระบบล่มกลางทาง — ยังไม่ได้ทำ
+ทุก 2 วินาที: ดึง event ที่ยังไม่ส่งจาก outbox เข้าคิว BullMQ แล้วประมวลผลแต่ละชนิด (สร้างแจ้งเตือน / สร้างรอบตรวจถัดไป) — ทำซ้ำได้โดยไม่เกิดข้อมูลซ้ำ
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/constants/queues.ts`](../common/constants/queues.ts.md) — `QUEUES`
+- [`backend/src/config/redis.config.ts`](../config/redis.config.ts.md) — `redisConfig`
+- [`backend/src/modules/inspection-occurrences/recurrence.service.ts`](../modules/inspection-occurrences/recurrence.service.ts.md) — `RecurrenceService`
+- [`backend/src/modules/notifications/notification-generator.service.ts`](../modules/notifications/notification-generator.service.ts.md) — `NotificationGeneratorService`
+- [`backend/src/modules/outbox/outbox.events.ts`](../modules/outbox/outbox.events.ts.md) — `OutboxEventType`, `OutboxPayloads`
+- [`backend/src/modules/outbox/outbox.service.ts`](../modules/outbox/outbox.service.ts.md) — `OutboxService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `bullmq`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/worker/worker.module.ts`](worker.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `OutboxDispatcherService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงป้าย @Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 29](../../../../../backend/src/worker/outbox-dispatcher.service.ts#L29)
 
 ```ts
-/** อ่าน outbox_events ที่ยังไม่ส่ง -> ส่งเข้า BullMQ -> mark dispatched */
+export class OutboxDispatcherService
 ```
 
-คอมเมนต์: ขั้นตอน อ่านใบงานที่ยังไม่ส่ง → ส่งเข้าคิว → ทำเครื่องหมายว่าส่งแล้ว
+Outbox dispatcher + processor (architecture 8.4)
+1. อ่าน outbox_events ที่ยังไม่ส่ง (FOR UPDATE SKIP LOCKED) → ส่งเข้า BullMQ (jobId = outbox-<id> กันส่งซ้ำ)
+2. processor ทำงานตามชนิด event — ทุก handler ทำซ้ำได้โดยไม่เกิดผลซ้ำ (idempotent)
+3. ส่งเข้าคิวไม่สำเร็จ → คืนเป็น PENDING แล้วลองใหม่ / processor ล้มจนครบจำนวนครั้ง → FAILED (ดูได้ในตาราง)
 
-**บรรทัด 4**
+#### `OutboxDispatcherService.onApplicationBootstrap`
+
+method · [บรรทัด 46](../../../../../backend/src/worker/outbox-dispatcher.service.ts#L46)
 
 ```ts
-@Injectable()
+onApplicationBootstrap()
 ```
 
-ป้าย @Injectable
+#### `OutboxDispatcherService.onApplicationShutdown`
 
-**บรรทัด 5**
+method · [บรรทัด 65](../../../../../backend/src/worker/outbox-dispatcher.service.ts#L65)
 
 ```ts
-export class OutboxDispatcherService {
+async onApplicationShutdown()
 ```
 
-ประกาศ class
+#### `OutboxDispatcherService.tick`
 
-**บรรทัด 6–9**
+method · [บรรทัด 80](../../../../../backend/src/worker/outbox-dispatcher.service.ts#L80)
 
 ```ts
-  /** รอบการทำงาน 1 ครั้ง (เรียกตามช่วงเวลา) */
-  async tick() {
-    // TODO
-  }
+async tick()
 ```
 
-tick — ทำงาน 1 รอบ (ถูกเรียกเป็นระยะ) (ยังไม่ได้ทำ)
+รอบการทำงาน 1 ครั้ง — คืนจำนวนที่ส่งเข้าคิว
 
-**บรรทัด 11–14**
+#### `OutboxDispatcherService.process`
+
+method · [บรรทัด 112](../../../../../backend/src/worker/outbox-dispatcher.service.ts#L112)
 
 ```ts
-  /** ส่ง event เข้าคิวที่ตรงชนิด */
-  async dispatch(event: unknown) {
-    // TODO
-  }
+async process(job: Job<OutboxJob>)
 ```
 
-dispatch — ส่งใบงาน 1 ใบเข้าคิวที่ตรงชนิด (ยังไม่ได้ทำ)
-
-**บรรทัด 15**
-
-```ts
-}
-```
-
-ปิด class
+ทำงานตามชนิด event

@@ -1,61 +1,31 @@
 # `frontend/src/pages/manage-tech/index.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/manage-tech/`](README.md) · ไฟล์จริง: [`frontend/src/pages/manage-tech/index.tsx`](../../../../../../frontend/src/pages/manage-tech/index.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/manage-tech/`](README.md) · ไฟล์จริง: [`frontend/src/pages/manage-tech/index.tsx`](../../../../../../frontend/src/pages/manage-tech/index.tsx) · 7 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-หน้าจัดการบัญชีช่าง (Technician) — เรียกหน้าจัดการบัญชีกลาง
+หน้าจัดการบัญชีช่าง (ใช้ ManageAccountsPage)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/pages/manage/ManageAccountsPage.tsx`](../manage/ManageAccountsPage.tsx.md)
+- [`frontend/src/pages/manage/ManageAccountsPage.tsx`](../manage/ManageAccountsPage.tsx.md) — `ManageAccountsPage`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/app/router/routes.tsx`](../../app/router/routes.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `ManageTech`
 
-```tsx
-import ManageAccountsPage from '../manage/ManageAccountsPage'
-```
-
-ดึงหน้าจัดการบัญชีกลาง
-
-**บรรทัด 3**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 4](../../../../../../frontend/src/pages/manage-tech/index.tsx#L4)
 
 ```tsx
-/** หน้าจัดการบัญชี (tech) */
+export default function ManageTech()
 ```
 
-คอมเมนต์
-
-**บรรทัด 4**
-
-```tsx
-export default function ManageTech() {
-```
-
-ประกาศหน้า ManageTech
-
-**บรรทัด 5**
-
-```tsx
-  return <ManageAccountsPage kind="technician" />
-```
-
-แสดงหน้าจัดการบัญชี กลุ่ม technician
-
-**บรรทัด 6**
-
-```tsx
-}
-```
-
-ปิดหน้า
+หน้าจัดการบัญชี (tech)

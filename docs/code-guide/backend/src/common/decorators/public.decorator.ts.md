@@ -1,47 +1,39 @@
 # `backend/src/common/decorators/public.decorator.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/decorators/`](README.md) · ไฟล์จริง: [`backend/src/common/decorators/public.decorator.ts`](../../../../../../backend/src/common/decorators/public.decorator.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/decorators/`](README.md) · ไฟล์จริง: [`backend/src/common/decorators/public.decorator.ts`](../../../../../../backend/src/common/decorators/public.decorator.ts) · 8 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ป้าย @Public() ติดเหนือ endpoint ที่ไม่ต้องล็อกอิน (เช่น หน้า login, ตรวจสุขภาพระบบ)
+@Public() — ป้ายบอกว่า endpoint นี้ไม่ต้องล็อกอิน (เช่น /health, /auth/login)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@nestjs/swagger`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-> เลขบรรทัดตรงกับไฟล์จริง
+- [`backend/src/common/guards/auth.guard.ts`](../guards/auth.guard.ts.md)
+- [`backend/src/modules/auth/auth.controller.ts`](../../modules/auth/auth.controller.ts.md)
+- [`backend/src/modules/health/health.controller.ts`](../../modules/health/health.controller.ts.md)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import { SetMetadata } from '@nestjs/common';
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึงตัวแปะข้อมูล
+### `IS_PUBLIC_KEY`
 
-**บรรทัด 3**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 4](../../../../../../backend/src/common/decorators/public.decorator.ts#L4)
 
 ```ts
 export const IS_PUBLIC_KEY = 'isPublic';
 ```
 
-ชื่อช่องที่เก็บข้อมูล
+### `Public`
 
-**บรรทัด 4**
-
-```ts
-/** endpoint ที่ไม่ต้องล็อกอิน (เช่น health check) */
-```
-
-คอมเมนต์
-
-**บรรทัด 5**
+ฟังก์ชัน · export · [บรรทัด 6](../../../../../../backend/src/common/decorators/public.decorator.ts#L6)
 
 ```ts
-export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
+export const Public = () =>
 ```
 
-สร้างป้าย: แปะค่า "เป็นสาธารณะ = จริง"
+endpoint ที่ไม่ต้องล็อกอิน (เช่น health check) — เอกสาร API แสดงว่าไม่ต้องใช้ cookie

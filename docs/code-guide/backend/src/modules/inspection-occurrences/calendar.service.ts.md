@@ -1,98 +1,55 @@
 # `backend/src/modules/inspection-occurrences/calendar.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/calendar.service.ts`](../../../../../../backend/src/modules/inspection-occurrences/calendar.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/calendar.service.ts`](../../../../../../backend/src/modules/inspection-occurrences/calendar.service.ts) · 39 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานของปฏิทิน (รวมงานตามวัน) — ยังเป็น TODO
+ดึงรายการ Request ในช่วงวันที่สำหรับแสดงบนปฏิทิน
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/utils/date.util.ts`](../../common/utils/date.util.ts.md) — `isYmd`, `parseYmd`
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](records.service.ts.md) — `RecordsService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/inspection-occurrences/calendar.controller.ts`](calendar.controller.ts.md)
 - [`backend/src/modules/inspection-occurrences/inspection-occurrences.module.ts`](inspection-occurrences.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `CalendarService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 6](../../../../../../backend/src/modules/inspection-occurrences/calendar.service.ts#L6)
 
 ```ts
-/** ปฏิทินหลัก (ทุกอุปกรณ์) และปฏิทินของอุปกรณ์ */
+export class CalendarService
 ```
 
-คอมเมนต์: ปฏิทินหลัก (ทุกอุปกรณ์) และปฏิทินของอุปกรณ์
+ปฏิทินหลัก (ทุกอุปกรณ์) และปฏิทินของอุปกรณ์
 
-**บรรทัด 4**
+#### `CalendarService.getMonth`
+
+method · [บรรทัด 11](../../../../../../backend/src/modules/inspection-occurrences/calendar.service.ts#L11)
 
 ```ts
-@Injectable()
+async getMonth(year: number, month: number, deviceId?: string)
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+รายการทั้งเดือน (month = 1-12)
 
-**บรรทัด 5**
+#### `CalendarService.getDay`
+
+method · [บรรทัด 30](../../../../../../backend/src/modules/inspection-occurrences/calendar.service.ts#L30)
 
 ```ts
-export class CalendarService {
+async getDay(date: string, deviceId?: string)
 ```
 
-เริ่มประกาศ class CalendarService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 6**
-
-```ts
-  /** วันที่ในเดือนที่มีงาน (ป้าย "มีการตรวจสอบ") */
-```
-
-คอมเมนต์: วันที่ในเดือนที่มีงาน (ป้าย "มีการตรวจสอบ")
-
-**บรรทัด 7–9**
-
-```ts
-  async getMonth(year: number, month: number, deviceId?: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getMonth รับ ปี, เดือน, รหัสอุปกรณ์ (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** รายการในวันนั้น (Request / อุปกรณ์ / Model, S/N) */
-```
-
-คอมเมนต์: รายการในวันนั้น (Request / อุปกรณ์ / Model, S/N)
-
-**บรรทัด 12–14**
-
-```ts
-  async getDay(date: string, deviceId?: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getDay รับ วันที่, รหัสอุปกรณ์ (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 15**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+รายการในวันนั้น

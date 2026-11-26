@@ -1,68 +1,51 @@
 # `frontend/src/api/notifications.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/notifications.api.ts`](../../../../../frontend/src/api/notifications.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/notifications.api.ts`](../../../../../frontend/src/api/notifications.api.ts) · 26 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันดึงรายการแจ้งเตือนสำหรับกระดิ่งด้านบน — รูปแบบเดียวกับ auth.api.ts
+เรียก API กระดิ่งแจ้งเตือน: รายการ / อ่านแล้ว / อ่านทั้งหมด
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
-- [`frontend/src/types/notification.ts`](../types/notification.ts.md)
+- [`frontend/src/types/notification.ts`](../types/notification.ts.md) — `BellNotification`, `NotificationList`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `mock`
+- [`frontend/src/api/client.ts`](client.ts.md) — `get`, `post`
+- [`frontend/src/api/status-codes.ts`](status-codes.ts.md) — `withThaiStatus`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/components/layout/NotificationBell.tsx`](../components/layout/NotificationBell.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `listNotifications`
 
-```ts
-import type { NotificationItem } from '../types/notification'
-```
-
-ดึงชนิดข้อมูลรายการแจ้งเตือน
-
-**บรรทัด 2**
+ฟังก์ชัน · export · [บรรทัด 8](../../../../../frontend/src/api/notifications.api.ts#L8)
 
 ```ts
-import { env } from '../config/env'
+export async function listNotifications(): Promise<NotificationList>
 ```
 
-ดึงค่าตั้ง
+แจ้งเตือนในกระดิ่ง (ล่าสุด 50 รายการ + จำนวนที่ยังไม่อ่าน)
 
-**บรรทัด 4–5**
+### `markNotificationRead`
+
+ฟังก์ชัน · export · [บรรทัด 17](../../../../../frontend/src/api/notifications.api.ts#L17)
 
 ```ts
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
+export async function markNotificationRead(id: string): Promise<void>
 ```
 
-ฟังก์ชันย่อโหลด backend ปลอม
+### `markAllNotificationsRead`
 
-**บรรทัด 7**
+ฟังก์ชัน · export · [บรรทัด 22](../../../../../frontend/src/api/notifications.api.ts#L22)
 
 ```ts
-/** แจ้งเตือนรวมทั้งหมด (ทุกหมวด / ทุกอุปกรณ์) */
+export async function markAllNotificationsRead(): Promise<void>
 ```
-
-คอมเมนต์: แจ้งเตือนรวมทุกหมวด ไม่กรองตามหน้า (ตามที่ตกลงไว้)
-
-**บรรทัด 8–12**
-
-```ts
-export async function listNotifications(): Promise<NotificationItem[]> {
-  if (env.useMock) return (await mock()).listNotifications()
-  // TODO: GET /notifications
-  return []
-}
-```
-
-listNotifications: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง

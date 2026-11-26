@@ -1,66 +1,64 @@
 # `frontend/src/pages/settings/RolesPermissions.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/settings/`](README.md) · ไฟล์จริง: [`frontend/src/pages/settings/RolesPermissions.tsx`](../../../../../../frontend/src/pages/settings/RolesPermissions.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/settings/`](README.md) · ไฟล์จริง: [`frontend/src/pages/settings/RolesPermissions.tsx`](../../../../../../frontend/src/pages/settings/RolesPermissions.tsx) · 112 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-หน้ากำหนดบทบาทและสิทธิ์ — ยังเป็นโครงว่าง
+Settings > สิทธิ์ตามบทบาท (Super Admin): ติ๊กสิทธิ์ของแต่ละบทบาทแล้วบันทึก (สิทธิ์ที่ล็อกไว้เปลี่ยนไม่ได้)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`frontend/src/api/query-keys.ts`](../../api/query-keys.ts.md) — `queryKeys`
+- [`frontend/src/api/settings.api.ts`](../../api/settings.api.ts.md) — `getRolePermissions`, `setRolePermissions`
+- [`frontend/src/components/ui/Button.tsx`](../../components/ui/Button.tsx.md) — `Button`
+- [`frontend/src/constants/manage.ts`](../../constants/manage.ts.md) — `ROLE_NAME`
+- [`frontend/src/hooks/useAuth.ts`](../../hooks/useAuth.ts.md) — `useAuth`
+- [`frontend/src/hooks/useToast.ts`](../../hooks/useToast.ts.md) — `toast`
+- [`frontend/src/types/permission.ts`](../../types/permission.ts.md) — `Permission`
+- [`frontend/src/types/user.ts`](../../types/user.ts.md) — `Role`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `react`, `@tanstack/react-query`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```tsx
-/** กำหนด Role / Permission Matrix / Data Scope */
-```
+- [`frontend/src/pages/settings/index.tsx`](index.tsx.md)
 
-คอมเมนต์
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 2**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```tsx
-export default function RolesPermissions() {
-```
+### `RolesPermissions`
 
-ประกาศชิ้นส่วน RolesPermissions
-
-**บรรทัด 3–6**
-
-```tsx
-  /** บันทึก */
-  function savePermissions(roleId: string) {
-    // TODO
-  }
-```
-
-savePermissions — บันทึกสิทธิ์ของบทบาท: ยังไม่ได้ทำ
-
-**บรรทัด 8**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 13](../../../../../../frontend/src/pages/settings/RolesPermissions.tsx#L13)
 
 ```tsx
-  void [savePermissions]
+export default function RolesPermissions()
 ```
 
-แตะชื่อฟังก์ชันกันเครื่องมือตรวจโค้ดเตือน
+Settings > สิทธิ์ตามบทบาท (Super Admin) — ติ๊กแล้วกดบันทึกทีละบทบาท, สิทธิ์ที่ล็อกเปลี่ยนไม่ได้
 
-**บรรทัด 9**
+#### `RolesPermissions › current`
+
+ฟังก์ชันย่อย · [บรรทัด 23](../../../../../../frontend/src/pages/settings/RolesPermissions.tsx#L23)
 
 ```tsx
-  return null
+const current = (role: Role) => draft[role] ?? new Set(data.roles.find((r) => r.role === role)?.permissions ?? [])
 ```
 
-ยังไม่แสดงอะไร
+#### `RolesPermissions › toggle`
 
-**บรรทัด 10**
+ฟังก์ชันย่อย · [บรรทัด 24](../../../../../../frontend/src/pages/settings/RolesPermissions.tsx#L24)
 
 ```tsx
-}
+const toggle = (role: Role, p: Permission, on: boolean) => {
 ```
 
-ปิดชิ้นส่วน
+#### `RolesPermissions › save`
+
+ฟังก์ชันย่อย · [บรรทัด 36](../../../../../../frontend/src/pages/settings/RolesPermissions.tsx#L36)
+
+```tsx
+async function save()
+```

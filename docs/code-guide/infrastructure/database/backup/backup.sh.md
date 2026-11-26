@@ -1,39 +1,14 @@
 # `infrastructure/database/backup/backup.sh`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `infrastructure/database/backup/`](README.md) · ไฟล์จริง: [`infrastructure/database/backup/backup.sh`](../../../../../infrastructure/database/backup/backup.sh)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `infrastructure/database/backup/`](README.md) · ไฟล์จริง: [`infrastructure/database/backup/backup.sh`](../../../../../infrastructure/database/backup/backup.sh) · 54 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สคริปต์สำรองฐานข้อมูล — ยังไม่ได้ทำ (เป้าที่ตกลงแล้ว: RPO 24 ชม. = สำรองอย่างน้อยวันละครั้ง)
+backup ฐานข้อมูล (pg_dump + checksum + ตรวจว่าเปิดไฟล์ได้), snapshot ไฟล์แนบ (rsync), ลบ backup เก่า และส่งสถานะไป Uptime Kuma (ถ้าเปิด Monitoring)
 
-## เชื่อมกับไฟล์อื่น
+## ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
-
-## อธิบายทีละบรรทัด
-
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1**
-
-```bash
-#!/usr/bin/env bash
-```
-
-ใช้ bash รันสคริปต์
-
-**บรรทัด 2**
-
-```bash
-# Base backup + WAL archive ตาม RPO ที่ตกลง (ยังไม่กำหนด)
-```
-
-คอมเมนต์: สำรองแบบเต็ม + เก็บบันทึกการเปลี่ยนแปลง (WAL) ตาม RPO (คอมเมนต์ยังเขียนว่ายังไม่กำหนด — ตอนนี้ตกลงแล้วเป็น 24 ชม.)
-
-**บรรทัด 3**
-
-```bash
-# TODO
-```
-
-ยังไม่ได้ทำ
+| ส่วน | บรรทัด | คำอธิบาย |
+|---|---|---|
+| ฟังก์ชัน: `compose` | [19](../../../../../infrastructure/database/backup/backup.sh#L19) |  |
+| ฟังก์ชัน: `log` | [20](../../../../../infrastructure/database/backup/backup.sh#L20) |  |

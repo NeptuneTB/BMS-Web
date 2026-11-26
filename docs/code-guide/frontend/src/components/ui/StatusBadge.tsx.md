@@ -1,82 +1,36 @@
 # `frontend/src/components/ui/StatusBadge.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/ui/`](README.md) · ไฟล์จริง: [`frontend/src/components/ui/StatusBadge.tsx`](../../../../../../frontend/src/components/ui/StatusBadge.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/ui/`](README.md) · ไฟล์จริง: [`frontend/src/components/ui/StatusBadge.tsx`](../../../../../../frontend/src/components/ui/StatusBadge.tsx) · 12 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ป้ายสีแสดงสถานะงาน (เช่น รอดำเนินการ / เสร็จสิ้น)
+ป้ายสถานะงานพร้อมสีตามสถานะ
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/constants/status.ts`](../../constants/status.ts.md)
-- [`frontend/src/types/record.ts`](../../types/record.ts.md)
+- [`frontend/src/constants/status.ts`](../../constants/status.ts.md) — `STATUS_CLASS`
+- [`frontend/src/types/record.ts`](../../types/record.ts.md) — `RecordStatus`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/components/calendar/DayPopup.tsx`](../calendar/DayPopup.tsx.md)
 - [`frontend/src/components/detail/sections/RequestSection.tsx`](../detail/sections/RequestSection.tsx.md)
+- [`frontend/src/pages/dashboard/index.tsx`](../../pages/dashboard/index.tsx.md)
 - [`frontend/src/pages/home/UpcomingList.tsx`](../../pages/home/UpcomingList.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../../pages/work-orders/WorkOrderDetail.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `StatusBadge`
 
-```tsx
-import { STATUS_CLASS } from '../../constants/status'
-```
-
-ดึงตารางจับคู่สถานะกับสี
-
-**บรรทัด 2**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 9](../../../../../../frontend/src/components/ui/StatusBadge.tsx#L9)
 
 ```tsx
-import type { RecordStatus } from '../../types/record'
+export default function StatusBadge({ status }: StatusBadgeProps)
 ```
 
-ดึงนิยามสถานะงาน
-
-**บรรทัด 4–6**
-
-```tsx
-type StatusBadgeProps = {
-  status?: RecordStatus
-}
-```
-
-รับค่า status (ไม่บังคับ)
-
-**บรรทัด 8**
-
-```tsx
-/** ป้ายสถานะงาน */
-```
-
-คอมเมนต์
-
-**บรรทัด 9**
-
-```tsx
-export default function StatusBadge({ status }: StatusBadgeProps) {
-```
-
-ประกาศชิ้นส่วน
-
-**บรรทัด 10**
-
-```tsx
-  return <span className={`badge ${status ? STATUS_CLASS[status] : ''}`}>{status || '—'}</span>
-```
-
-วาดป้าย: ใช้สไตล์ badge + สีตามสถานะ แสดงชื่อสถานะ (ถ้าไม่มีสถานะ แสดงขีด —)
-
-**บรรทัด 11**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+ป้ายสถานะงาน

@@ -1,20 +1,14 @@
 # `backend/src/modules/roles-permissions/`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
 
-## โฟลเดอร์ย่อย
-
-| โฟลเดอร์ | จำนวนไฟล์ |
-|---|---|
-| [`dto/`](dto/README.md) | 3 |
-| [`entities/`](entities/README.md) | 1 |
-| [`tests/`](tests/README.md) | 1 |
+สิทธิ์ตามบทบาท: อ่านจากตาราง role_permissions (มี cache) และหน้า Settings ให้ Super Admin แก้
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`roles-permissions.controller.ts`](roles-permissions.controller.ts.md) | ประตูรับคำขอจากหน้าเว็บของ "บทบาทและสิทธิ์" |
-| [`roles-permissions.module.ts`](roles-permissions.module.ts.md) | ประกอบร่างโมดูล "บทบาทและสิทธิ์" |
-| [`roles-permissions.repository.ts`](roles-permissions.repository.ts.md) | ตัวติดต่อฐานข้อมูลของ "บทบาทและสิทธิ์" |
-| [`roles-permissions.service.ts`](roles-permissions.service.ts.md) | ตัวทำงานหลักของ "บทบาทและสิทธิ์" |
+| [`permissions.service.ts`](permissions.service.ts.md) | อ่านสิทธิ์ของแต่ละบทบาทจากตาราง role_permissions (เก็บ cache 30 วินาที) — AuthGuard ใช้แนบสิทธิ์ให้ผู้ใช้ |
+| [`roles-permissions.controller.ts`](roles-permissions.controller.ts.md) | API สิทธิ์ตามบทบาท (Super Admin): ดูสิทธิ์ทั้งหมด และตั้งสิทธิ์ของบทบาท |
+| [`roles-permissions.module.ts`](roles-permissions.module.ts.md) | ทะเบียนโมดูลสิทธิ์ตามบทบาท (PermissionsService ใช้ได้ทุกโมดูล) |
+| [`roles-permissions.service.ts`](roles-permissions.service.ts.md) | กฎของหน้าสิทธิ์ตามบทบาท: สิทธิ์ที่ล็อกไว้เปลี่ยนไม่ได้ (กัน Super Admin ล็อกตัวเองออก) แล้วล้าง cache |

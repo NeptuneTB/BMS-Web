@@ -1,69 +1,34 @@
 # `backend/src/modules/auth/auth.module.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/auth/`](README.md) · ไฟล์จริง: [`backend/src/modules/auth/auth.module.ts`](../../../../../../backend/src/modules/auth/auth.module.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/auth/`](README.md) · ไฟล์จริง: [`backend/src/modules/auth/auth.module.ts`](../../../../../../backend/src/modules/auth/auth.module.ts) · 14 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประกอบร่างโมดูล "การเข้าสู่ระบบ" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วนำไปลงทะเบียนใน app.module.ts
+ทะเบียนโมดูลเข้าสู่ระบบ
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/auth/auth.controller.ts`](auth.controller.ts.md)
-- [`backend/src/modules/auth/auth.service.ts`](auth.service.ts.md)
+- [`backend/src/modules/users/users.module.ts`](../users/users.module.ts.md) — `UsersModule`
+- [`backend/src/modules/auth/auth.controller.ts`](auth.controller.ts.md) — `AuthController`
+- [`backend/src/modules/auth/auth.service.ts`](auth.service.ts.md) — `AuthService`
+- [`backend/src/modules/auth/session.service.ts`](session.service.ts.md) — `SessionService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/app.module.ts`](../../app.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `AuthModule`
 
-```ts
-import { Module } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Module
-
-**บรรทัด 2**
-
-```ts
-import { AuthController } from './auth.controller.ts';
-```
-
-ดึง AuthController (ตัวรับคำขอ) มาใช้ — จากไฟล์ auth.controller.ts
-
-**บรรทัด 3**
-
-```ts
-import { AuthService } from './auth.service.ts';
-```
-
-ดึง AuthService (ตัวทำงาน) มาใช้ — จากไฟล์ auth.service.ts
-
-**บรรทัด 5–9**
-
-```ts
-@Module({
-  controllers: [AuthController],
-  providers: [AuthService],
-  exports: [AuthService],
-})
-```
-
-ป้าย @Module — ประกอบโมดูล:
-- controllers = ตัวรับคำขอของโมดูลนี้: AuthController
-- providers = ตัวทำงานที่โมดูลนี้สร้าง: AuthService
-- exports = ให้โมดูลอื่นยืมใช้ได้: AuthService
-
-**บรรทัด 10**
+Module (ทะเบียนโมดูล) · export · [บรรทัด 7](../../../../../../backend/src/modules/auth/auth.module.ts#L7)
 
 ```ts
 export class AuthModule {}
 ```
-
-ประกาศ class AuthModule (โมดูล) และส่งออกให้ไฟล์อื่นใช้ — ตัวนี้ว่าง เพราะหน้าที่ทั้งหมดอยู่ในป้ายด้านบน

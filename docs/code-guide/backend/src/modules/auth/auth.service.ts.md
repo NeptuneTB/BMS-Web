@@ -1,138 +1,65 @@
 # `backend/src/modules/auth/auth.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/auth/`](README.md) · ไฟล์จริง: [`backend/src/modules/auth/auth.service.ts`](../../../../../../backend/src/modules/auth/auth.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/auth/`](README.md) · ไฟล์จริง: [`backend/src/modules/auth/auth.service.ts`](../../../../../../backend/src/modules/auth/auth.service.ts) · 131 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "การเข้าสู่ระบบ" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+ตรวจ username / รหัสผ่าน, นับครั้งที่ใส่ผิดและล็อกบัญชีชั่วคราว, ออก token และบันทึกการล็อกอิน
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/utils/password.util.ts`](../../common/utils/password.util.ts.md) — `DUMMY_HASH`, `verifyPassword`
+- [`backend/src/config/app.config.ts`](../../config/app.config.ts.md) — `appConfig`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/users/users.repository.ts`](../users/users.repository.ts.md) — `toPublicUser`, `UsersRepository`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/auth/auth.controller.ts`](auth.controller.ts.md)
 - [`backend/src/modules/auth/auth.module.ts`](auth.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `AuthService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 19](../../../../../../backend/src/modules/auth/auth.service.ts#L19)
 
 ```ts
-/** เข้าสู่ระบบ / ออกจากระบบ / สลับบัญชี */
+export class AuthService
 ```
 
-คอมเมนต์: เข้าสู่ระบบ / ออกจากระบบ / สลับบัญชี
+เข้าสู่ระบบ / ออกจากระบบ
 
-**บรรทัด 4**
+#### `AuthService.login`
+
+method · [บรรทัด 32](../../../../../../backend/src/modules/auth/auth.service.ts#L32)
 
 ```ts
-@Injectable()
+async login(username: string, password: string, ip: string | null)
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+ตรวจ username/password, บัญชีไม่ถูกระงับ/ไม่ถูกล็อก แล้วคืนบัญชี (controller ออก cookie)
 
-**บรรทัด 5**
+#### `AuthService.me`
+
+method · [บรรทัด 97](../../../../../../backend/src/modules/auth/auth.service.ts#L97)
 
 ```ts
-export class AuthService {
+async me(userId: string)
 ```
 
-เริ่มประกาศ class AuthService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+ข้อมูลบัญชีที่ล็อกอินอยู่
 
-**บรรทัด 6**
+#### `AuthService.logout`
+
+method · [บรรทัด 102](../../../../../../backend/src/modules/auth/auth.service.ts#L102)
 
 ```ts
-  /** ตรวจ username/password และบัญชีไม่ถูกระงับ แล้วออก token */
+async logout(username: string | null, ip: string | null)
 ```
-
-คอมเมนต์: ตรวจ username/password และบัญชีไม่ถูกระงับ แล้วออก token
-
-**บรรทัด 7–9**
-
-```ts
-  async login(username: string, password: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน login รับ ชื่อผู้ใช้, รหัสผ่าน (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** ออกจากระบบ (ยกเลิก token/session) */
-```
-
-คอมเมนต์: ออกจากระบบ (ยกเลิก token/session)
-
-**บรรทัด 12–14**
-
-```ts
-  async logout(accountId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน logout รับ accountId (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** ตรวจ token แล้วคืนบัญชีที่ล็อกอิน */
-```
-
-คอมเมนต์: ตรวจ token แล้วคืนบัญชีที่ล็อกอิน
-
-**บรรทัด 17–19**
-
-```ts
-  async validateToken(token: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน validateToken รับ token (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** ข้อมูลบัญชีที่ล็อกอินอยู่ */
-```
-
-คอมเมนต์: ข้อมูลบัญชีที่ล็อกอินอยู่
-
-**บรรทัด 22–24**
-
-```ts
-  async me(accountId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน me รับ accountId (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 25**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

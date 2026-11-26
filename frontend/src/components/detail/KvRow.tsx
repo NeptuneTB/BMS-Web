@@ -1,7 +1,6 @@
 type KvRowProps = {
   label: React.ReactNode
   children?: React.ReactNode
-  /** tall = แถวสูง (Description), sigrow = แถวลายเซ็น */
   className?: string
 }
 

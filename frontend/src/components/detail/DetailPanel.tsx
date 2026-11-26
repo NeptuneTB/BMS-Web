@@ -21,9 +21,7 @@ import RequestSection, { type RequestPatch } from './sections/RequestSection'
 
 type DetailPanelProps = {
   deviceId: string
-  /** ไม่ระบุ = เปิดรายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ */
   recordId?: string
-  /** เปลี่ยนรายการที่แสดง (เลือกจากปฏิทิน / Duplicate / สร้างใหม่ / ลบ) */
   onSelectRecord: (recordId: string | null) => void
   onClose: () => void
 }
@@ -42,7 +40,6 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
     queryFn: () => getEquipment(deviceId),
   })
 
-  /** โหลดรายการ */
   const { data: record, isLoading: loadingRecord } = useQuery({
     queryKey: [...queryKeys.records, recordId ?? `nearest:${deviceId}`],
     queryFn: () => (recordId ? getRecord(recordId) : getNearestRecord(deviceId)),
@@ -76,7 +73,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
       toast('บันทึกข้อมูลแล้ว')
       reload()
     } catch (e) {
-      toast('บันทึกไม่สำเร็จ', 'err')
+      toast(e instanceof Error && e.message ? e.message : 'บันทึกไม่สำเร็จ', 'err')
       throw e
     }
   }
@@ -117,7 +114,16 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
         </EmptyState>
       ) : (
         <>
-          <RequestSection key={`req-${r.id}`} record={r} device={d} canEdit={canEdit} canApprove={canApprove} onSave={(v) => saveSection('request', v)} />
+          <RequestSection
+            key={`req-${r.id}`}
+            record={r}
+            device={d}
+            canEdit={canEdit}
+            canApprove={canApprove}
+            canReviewSchedule={perm.canReviewSchedule()}
+            onChanged={reload}
+            onSave={(v) => saveSection('request', v)}
+          />
           {d.form !== 'std' && (
             <InspectionSection key={`ins-${r.id}`} form={form} value={r.inspection} canEdit={canEdit} onSave={(v) => saveSection('inspection', v)} />
           )}

@@ -1,18 +1,19 @@
 # `frontend/src/types/`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+นิยามรูปร่างข้อมูลฝั่งหน้าเว็บ (ผู้ใช้ อุปกรณ์ Request Work Order แจ้งเตือน) — สถานะเป็นข้อความไทย
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`api.ts`](api.ts.md) | นิยามรูปแบบคำตอบกลางจาก backend (เตรียมไว้สำหรับ backend จริง) |
-| [`attachment.ts`](attachment.ts.md) | นิยามไฟล์แนบ (รูป / เอกสาร) |
-| [`device.ts`](device.ts.md) | นิยามอุปกรณ์ตาม mockup และหัวข้อในแบบฟอร์มตรวจไฟฟ้า |
-| [`equipment.ts`](equipment.ts.md) | นิยามอุปกรณ์แบบทะเบียนเต็ม (ตาม architecture |
-| [`inspection.ts`](inspection.ts.md) | นิยามรอบตรวจ ผลตรวจ การอนุมัติ และคำขอเปลี่ยนกำหนด (ตาม architecture |
-| [`maintenance-plan.ts`](maintenance-plan.ts.md) | นิยามแผนบำรุงรักษาและชนิดรอบตรวจ (ยังไม่มีหน้าที่ใช้จริง) |
-| [`notification.ts`](notification.ts.md) | นิยามรายการแจ้งเตือน 1 รายการ (ใช้ทั้งในกระดิ่งและตารางงานที่กำลังจะถึงในหน้า Home) |
-| [`record.ts`](record.ts.md) | นิยาม Request / งานตรวจ 1 รายการ (ตาม mockup) และสถานะงานภาษาไทย |
-| [`user.ts`](user.ts.md) | นิยามบัญชีผู้ใช้และบทบาท (ตรงกับ backend) |
-| [`work-order.ts`](work-order.ts.md) | นิยามงานซ่อม (Work Order) สถานะ และความเร่งด่วน |
+| [`api.ts`](api.ts.md) | ชนิดข้อมูลกลางของ API: รายการแบ่งหน้า, query มาตรฐาน, error |
+| [`attachment.ts`](attachment.ts.md) | ชนิดข้อมูลไฟล์แนบ (รูป / เอกสาร) |
+| [`dashboard.ts`](dashboard.ts.md) | ชนิดข้อมูลตัวเลข Dashboard |
+| [`device.ts`](device.ts.md) | ชนิดข้อมูลอุปกรณ์และฟอร์มตรวจ (นำมาจาก @bms/shared) และค่าที่กรอกในฟอร์ม |
+| [`notification.ts`](notification.ts.md) | ชนิดข้อมูลแจ้งเตือน: งานที่กำลังจะมาถึง, แจ้งเตือนในกระดิ่ง, กฎแจ้งเตือน |
+| [`permission.ts`](permission.ts.md) | ชนิดข้อมูลสิทธิ์ตามบทบาท และสิทธิ์ตั้งต้น (ใช้กับข้อมูลจำลอง) |
+| [`record.ts`](record.ts.md) | ชนิดข้อมูล Request: สถานะ (ข้อความไทย) รอบตรวจ คำขอเลื่อน/ข้ามรอบ ผู้ลงนาม |
+| [`user.ts`](user.ts.md) | ชนิดข้อมูลบัญชีผู้ใช้ บทบาท และกลุ่มบัญชีในหน้าจัดการ |
+| [`work-order.ts`](work-order.ts.md) | ชนิดข้อมูล Work Order: สถานะ ความเร่งด่วน ประวัติ ผู้ที่มอบหมายได้ |

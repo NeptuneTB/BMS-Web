@@ -1,81 +1,61 @@
 # `backend/src/common/enums/record-status.enum.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/record-status.enum.ts`](../../../../../../backend/src/common/enums/record-status.enum.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/record-status.enum.ts`](../../../../../../backend/src/common/enums/record-status.enum.ts) · 22 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สถานะของ Request ตาม mockup (ค่ายังเป็นภาษาอังกฤษแบบเดิม — หน้าเว็บใช้ภาษาไทยแล้ว ต้องจับคู่ตอนต่อ backend จริง)
+สถานะของ Request (รอดำเนินการ → กำลังดำเนินการ → รอการยืนยัน → เสร็จสิ้น ฯลฯ) และกลุ่มสถานะ "ยังค้าง" / "ปิดรอบแล้ว"
 
 ## เชื่อมกับไฟล์อื่น
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`backend/src/modules/dashboard/dashboard.service.ts`](../../modules/dashboard/dashboard.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/dto/update-record.dto.ts`](../../modules/inspection-occurrences/dto/update-record.dto.ts.md)
 - [`backend/src/modules/inspection-occurrences/entities/record.entity.ts`](../../modules/inspection-occurrences/entities/record.entity.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../../modules/inspection-occurrences/records.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/recurrence.service.ts`](../../modules/inspection-occurrences/recurrence.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/schedule-changes.service.ts`](../../modules/inspection-occurrences/schedule-changes.service.ts.md)
+- [`backend/src/modules/notifications/notification-generator.service.ts`](../../modules/notifications/notification-generator.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `RecordStatus`
 
-```ts
-/** สถานะงาน (Work Status) */
-```
-
-คอมเมนต์
-
-**บรรทัด 2**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 2](../../../../../../backend/src/common/enums/record-status.enum.ts#L2)
 
 ```ts
-export enum RecordStatus {
+export const RecordStatus = {
 ```
 
-เริ่มรายการ
+สถานะงาน (Work Status)
 
-**บรรทัด 3**
+### `RecordStatus`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 10](../../../../../../backend/src/common/enums/record-status.enum.ts#L10)
 
 ```ts
-  Pending = 'Pending',
+export type RecordStatus = (typeof RecordStatus)[keyof typeof RecordStatus];
 ```
 
-Pending — รอดำเนินการ
+### `OPEN_RECORD_STATUSES`
 
-**บรรทัด 4**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 13](../../../../../../backend/src/common/enums/record-status.enum.ts#L13)
 
 ```ts
-  InProgress = 'In Progress',
+export const OPEN_RECORD_STATUSES: RecordStatus[] = [
 ```
 
-InProgress — กำลังดำเนินการ
+สถานะที่ยังต้องทำงาน (นับเป็นงานค้าง / ใช้แจ้งเตือนใกล้ถึงกำหนด / เลยกำหนด)
 
-**บรรทัด 5**
+### `CLOSED_ROUND_STATUSES`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 18](../../../../../../backend/src/common/enums/record-status.enum.ts#L18)
 
 ```ts
-  PendingConfirmation = 'Pending Confirmation', // ช่างส่งงานแล้ว รอ Admin ยืนยัน (หรือยืนยันอัตโนมัติตามเวลาที่ตั้งไว้)
+export const CLOSED_ROUND_STATUSES: RecordStatus[] = [
 ```
 
-PendingConfirmation — รอการยืนยัน: ช่างส่งงานแล้ว รอ Admin ยืนยัน (หรือยืนยันอัตโนมัติเมื่อครบเวลาที่ตั้งไว้)
-
-**บรรทัด 6**
-
-```ts
-  Completed = 'Completed',
-```
-
-Completed — เสร็จสิ้น
-
-**บรรทัด 7**
-
-```ts
-  Cancelled = 'Cancelled',
-```
-
-Cancelled — ยกเลิก
-
-**บรรทัด 8**
-
-```ts
-}
-```
-
-ปิดรายการ
+สถานะปิดรอบแล้ว → สร้างรอบถัดไป (ถ้าตั้งรอบไว้)

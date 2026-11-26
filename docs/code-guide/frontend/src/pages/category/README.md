@@ -1,9 +1,11 @@
 # `frontend/src/pages/category/`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+หน้าหมวดอุปกรณ์ที่ใช้ร่วมกัน (UPS / Battery / Chiller / Electrical): ตาราง All Requests + แผงรายละเอียด
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`CategoryPage.tsx`](CategoryPage.tsx.md) | หน้ารายการอุปกรณ์ของแต่ละหมวด (ใช้ร่วมกันทั้ง UPS / Battery / Chiller / Electrical) ตาราง "All Requests" (ลำดับ \| ชื่ออุปกรณ์) กดแล้วเปิดแผงรายละเอียดด้านขวา อุปกรณ์และงานที่เปิดอยู่เก็บไว้ใน URL (?device=...&record=...) ลิงก์จากกระดิ่งหรือปฏิทินจึงเปิดตรงงานได้ และกดย้อนกลับในเบราว์เซอร์ได้ |
+| [`CategoryPage.tsx`](CategoryPage.tsx.md) | หน้าหมวดอุปกรณ์: ตาราง All Requests ของหมวด + แผงรายละเอียดด้านขวา (เปิดตาม ?device= / ?record= ใน URL) |

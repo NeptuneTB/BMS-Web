@@ -1,72 +1,85 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { listNotifications } from '../../api/notifications.api'
+import { listNotifications, markAllNotificationsRead, markNotificationRead } from '../../api/notifications.api'
 import { queryKeys } from '../../api/query-keys'
-import { devicePath } from '../../config/routes'
-import type { NotificationItem } from '../../types/notification'
-import { fmtDate } from '../../utils/date'
-import { catLabel, devLabel } from '../../utils/labels'
+import { devicePath, workOrderPath } from '../../config/routes'
+import type { BellNotification } from '../../types/notification'
 import Icon from '../ui/Icon'
 import PopupMenu from '../ui/PopupMenu'
 
-/** ข้อความระยะห่างจากวันนี้ */
-function dayLabel(diff: number) {
-  if (diff === 0) return 'วันนี้'
-  if (diff === 1) return 'พรุ่งนี้'
-  return diff > 0 ? `อีก ${diff} วัน` : `เลยกำหนด ${-diff} วัน`
+/** เวลาที่แจ้ง เช่น "5 นาทีที่แล้ว" */
+function ago(ms: number) {
+  const m = Math.floor((Date.now() - ms) / 60000)
+  if (m < 1) return 'เมื่อสักครู่'
+  if (m < 60) return `${m} นาทีที่แล้ว`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h} ชั่วโมงที่แล้ว`
+  return `${Math.floor(h / 24)} วันที่แล้ว`
 }
 
-/** กระดิ่งแจ้งเตือน — แสดงรวมทั้งหมดทุกหน้า */
+/** สีขอบซ้ายตามชนิด */
+function kindClass(n: BellNotification) {
+  if (n.type === 'OVERDUE') return ' late'
+  if (n.type === 'PENDING_CONFIRMATION' || n.type === 'SCHEDULE_CHANGE_REQUESTED' || n.type === 'WORK_ORDER_CLOSE_REQUESTED') return ' review'
+  if (n.type === 'DUE_SOON' && n.request?.date === new Date().toISOString().slice(0, 10)) return ' now'
+  return ''
+}
+
+/** กระดิ่งแจ้งเตือน — แสดงรวมทั้งหมดทุกหน้า (ตามกฎแจ้งเตือนที่ Admin ตั้งไว้) */
 export default function NotificationBell() {
   const navigate = useNavigate()
+  const qc = useQueryClient()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
-  /** โหลดแจ้งเตือนรวมทั้งหมด */
-  const { data: list = [] } = useQuery({
+  const { data } = useQuery({
     queryKey: queryKeys.notifications,
     queryFn: listNotifications,
+    refetchInterval: 60_000,
   })
+  const list = data?.items ?? []
+  const unread = data?.unread ?? 0
+  const reload = () => qc.invalidateQueries({ queryKey: queryKeys.notifications })
 
-  /** เปิดรายการจากแจ้งเตือน */
-  function openRecord(n: NotificationItem) {
+  /** เปิดรายการ / Work Order จากแจ้งเตือน และทำเครื่องหมายว่าอ่านแล้ว */
+  function open(n: BellNotification) {
     setAnchor(null)
-    navigate(devicePath(n.device.cat, n.device.id, n.recordId))
+    if (!n.readAt) void markNotificationRead(n.id).then(reload)
+    if (n.workOrder) navigate(workOrderPath(n.workOrder.id))
+    else if (n.request) navigate(devicePath(n.request.device.cat, n.request.device.id, n.request.id))
+  }
+
+  async function readAll() {
+    await markAllNotificationsRead()
+    reload()
   }
 
   return (
     <>
       <button className="tb-btn bell" type="button" aria-label="Notifications" onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}>
         <Icon name="bell" size={34} />
-        {list.length > 0 && <span className="bell-badge">{list.length > 9 ? '9+' : list.length}</span>}
+        {unread > 0 && <span className="bell-badge">{unread > 9 ? '9+' : unread}</span>}
       </button>
       <PopupMenu anchor={anchor} onClose={() => setAnchor(null)} className="notif-menu">
-        <div className="notif-head">
-          <b>การแจ้งเตือน</b>
-          <span>ทุกอุปกรณ์</span>
+        <div className="notif-head notif-head-row">
+          <div>
+            <b>การแจ้งเตือน</b>
+            <span>{unread ? `ยังไม่อ่าน ${unread} รายการ` : 'อ่านครบแล้ว'}</span>
+          </div>
+          {unread > 0 && (
+            <button type="button" className="lnk-btn" onClick={readAll}>
+              อ่านทั้งหมด
+            </button>
+          )}
         </div>
-        {!list.length && <div className="notif-empty">ไม่มีการตรวจสอบที่ใกล้ถึง</div>}
-        {list.slice(0, 12).map((n) => (
-          <button
-            key={n.recordId}
-            type="button"
-            className={'notif' + (n.status === 'รอการยืนยัน' ? ' review' : n.diff < 0 ? ' late' : n.diff === 0 ? ' now' : '')}
-            onClick={() => openRecord(n)}
-          >
+        {!list.length && <div className="notif-empty">ไม่มีการแจ้งเตือน</div>}
+        {list.map((n) => (
+          <button key={n.id} type="button" className={'notif' + kindClass(n) + (n.readAt ? ' read' : '')} onClick={() => open(n)}>
             <div className="notif-top">
-              <b>
-                {catLabel(n.device.cat)} · {devLabel(n.device)}
-              </b>
-              <span className="notif-day">{n.status === 'รอการยืนยัน' ? 'รอการยืนยัน' : dayLabel(n.diff)}</span>
+              <b>{n.title}</b>
+              <span className="notif-day">{ago(n.createdAt)}</span>
             </div>
-            <div className="notif-sub">
-              {fmtDate(n.date)} · {n.service || 'Request'}
-            </div>
-            {n.device.hasDetail && (
-              <div className="notif-sub">
-                Model : {n.device.model || '----'}&nbsp;&nbsp; S/N : {n.device.sn || '----'}
-              </div>
-            )}
+            {n.body && <div className="notif-sub">{n.body}</div>}
           </button>
         ))}
       </PopupMenu>

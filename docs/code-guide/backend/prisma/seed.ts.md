@@ -1,55 +1,39 @@
 # `backend/prisma/seed.ts`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/prisma/`](README.md) · ไฟล์จริง: [`backend/prisma/seed.ts`](../../../../backend/prisma/seed.ts)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/prisma/`](README.md) · ไฟล์จริง: [`backend/prisma/seed.ts`](../../../../backend/prisma/seed.ts) · 92 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สคริปต์ใส่ข้อมูลตั้งต้นลงฐานข้อมูล (บทบาท สิทธิ์ ข้อมูลอ้างอิง ข้อมูลตัวอย่าง) — ยังไม่ได้ทำ (รันด้วย npm run prisma:seed)
+ใส่ข้อมูลตั้งต้น (รันซ้ำได้): อุปกรณ์ 17 ตัว (ไม่ทับค่าที่แก้แล้ว), Super Admin คนแรกจาก SEED_ADMIN_* และบัญชีทดสอบเมื่อ SEED_DEMO_USERS=true
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- `../src/generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](schema.prisma.md) — `PrismaClient`
+- [`packages/shared/src/index.ts`](../../packages/shared/src/index.ts.md) — `DEVICES`
+- [`packages/shared/src/demo.ts`](../../packages/shared/src/demo.ts.md) — `DEMO_ACCOUNTS`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `bcrypt`, `@prisma/adapter-pg`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-```ts
-/** สร้างข้อมูลตั้งต้น (roles, permissions, reference data, ข้อมูลตัวอย่างจาก mockup) */
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-คอมเมนต์
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 2**
+### `seedEquipment`
 
-```ts
-async function main() {
-```
-
-ฟังก์ชัน main
-
-**บรรทัด 3**
+ฟังก์ชัน · [บรรทัด 17](../../../../backend/prisma/seed.ts#L17)
 
 ```ts
-  // TODO
+async function seedEquipment()
 ```
 
-ยังไม่ได้ทำ
+### `seedUsers`
 
-**บรรทัด 4**
+ฟังก์ชัน · [บรรทัด 47](../../../../backend/prisma/seed.ts#L47)
 
 ```ts
-}
+async function seedUsers()
 ```
-
-ปิดฟังก์ชัน
-
-**บรรทัด 6**
-
-```ts
-await main();
-```
-
-เรียกให้ทำงาน

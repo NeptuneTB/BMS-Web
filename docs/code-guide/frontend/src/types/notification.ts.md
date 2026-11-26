@@ -1,116 +1,76 @@
 # `frontend/src/types/notification.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/types/`](README.md) · ไฟล์จริง: [`frontend/src/types/notification.ts`](../../../../../frontend/src/types/notification.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/types/`](README.md) · ไฟล์จริง: [`frontend/src/types/notification.ts`](../../../../../frontend/src/types/notification.ts) · 55 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-นิยามรายการแจ้งเตือน 1 รายการ (ใช้ทั้งในกระดิ่งและตารางงานที่กำลังจะถึงในหน้า Home)
+ชนิดข้อมูลแจ้งเตือน: งานที่กำลังจะมาถึง, แจ้งเตือนในกระดิ่ง, กฎแจ้งเตือน
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/types/device.ts`](device.ts.md)
-- [`frontend/src/types/record.ts`](record.ts.md)
+- [`frontend/src/types/device.ts`](device.ts.md) — `Device`
+- [`frontend/src/types/record.ts`](record.ts.md) — `RecordStatus`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/api/inspections.api.ts`](../api/inspections.api.ts.md)
 - [`frontend/src/api/notifications.api.ts`](../api/notifications.api.ts.md)
+- [`frontend/src/api/settings.api.ts`](../api/settings.api.ts.md)
 - [`frontend/src/components/layout/NotificationBell.tsx`](../components/layout/NotificationBell.tsx.md)
 - [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
 - [`frontend/src/pages/home/UpcomingList.tsx`](../pages/home/UpcomingList.tsx.md)
+- [`frontend/src/pages/settings/NotificationRules.tsx`](../pages/settings/NotificationRules.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `NotificationItem`
 
-```ts
-import type { Device } from './device'
-```
-
-ดึงนิยามอุปกรณ์
-
-**บรรทัด 2**
-
-```ts
-import type { RecordStatus } from './record'
-```
-
-ดึงนิยามสถานะงาน
-
-**บรรทัด 4**
-
-```ts
-/** รายการแจ้งเตือนในกระดิ่ง / งานที่กำลังจะมาถึง (Home) */
-```
-
-คอมเมนต์
-
-**บรรทัด 5**
+ชนิดข้อมูล (type) · export · [บรรทัด 5](../../../../../frontend/src/types/notification.ts#L5)
 
 ```ts
 export interface NotificationItem {
 ```
 
-เริ่มนิยาม
+งานที่กำลังจะมาถึง (Home)
 
-**บรรทัด 6**
+### `NotificationType`
 
-```ts
-  recordId: string
-```
-
-รหัส Request ที่แจ้งเตือน (กดแล้วเปิดรายการนี้)
-
-**บรรทัด 7–8**
+ชนิดข้อมูล (type) · export · [บรรทัด 15](../../../../../frontend/src/types/notification.ts#L15)
 
 ```ts
-  /** YYYY-MM-DD */
-  date: string
+export type NotificationType =
 ```
 
-วันที่ของงาน
+ชนิดแจ้งเตือน (ตรงกับ backend NotificationType)
 
-**บรรทัด 9–10**
+### `BellNotification`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 26](../../../../../frontend/src/types/notification.ts#L26)
 
 ```ts
-  /** จำนวนวันจากวันนี้ (0 = วันนี้, ติดลบ = เลยกำหนด) */
-  diff: number
+export interface BellNotification {
 ```
 
-อีกกี่วันถึงกำหนด (0 = วันนี้, ติดลบ = เลยกำหนดมาแล้ว)
+แจ้งเตือนในกระดิ่ง (ตาราง notifications)
 
-**บรรทัด 11**
+### `NotificationList`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 37](../../../../../frontend/src/types/notification.ts#L37)
 
 ```ts
-  status: RecordStatus
+export interface NotificationList {
 ```
 
-สถานะงาน
+### `NotificationRule`
 
-**บรรทัด 12**
+ชนิดข้อมูล (type) · export · [บรรทัด 43](../../../../../frontend/src/types/notification.ts#L43)
 
 ```ts
-  service: string
+export interface NotificationRule {
 ```
 
-บริการ
-
-**บรรทัด 13**
-
-```ts
-  device: Device
-```
-
-ข้อมูลอุปกรณ์
-
-**บรรทัด 14**
-
-```ts
-}
-```
-
-ปิดนิยาม
+กฎแจ้งเตือน (Settings)

@@ -1,59 +1,61 @@
 # `frontend/src/api/reports.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/reports.api.ts`](../../../../../frontend/src/api/reports.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/reports.api.ts`](../../../../../frontend/src/api/reports.api.ts) · 22 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันเรื่องรายงานและการส่งออกเป็นไฟล์ — ยังไม่ได้ทำ
+ดาวน์โหลดรายงาน PDF / Excel จาก backend
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `realBackendOnly`
+- [`frontend/src/api/client.ts`](client.ts.md) — `download`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-**บรรทัด 1–4**
+- [`frontend/src/pages/reports/index.tsx`](../pages/reports/index.tsx.md)
 
-```ts
-/** ข้อมูลรายงาน */
-export function getReport(type: string, query?: unknown) {
-  // TODO
-}
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-getReport — ข้อมูลรายงานตามชนิด
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 6–9**
+### `ReportFormat`
 
-```ts
-/** สั่ง export */
-export function requestExport(type: string, format: string, query?: unknown) {
-  // TODO
-}
-```
-
-requestExport — สั่งสร้างไฟล์รายงาน (ทำเบื้องหลังเพราะอาจนาน)
-
-**บรรทัด 11–14**
+ชนิดข้อมูล (type) · export · [บรรทัด 5](../../../../../frontend/src/api/reports.api.ts#L5)
 
 ```ts
-/** สถานะ */
-export function getExportStatus(jobId: string) {
-  // TODO
-}
+export type ReportFormat = 'pdf' | 'xlsx'
 ```
 
-getExportStatus — ถามว่าไฟล์ทำเสร็จหรือยัง
+### `fetchReport`
 
-**บรรทัด 16–19**
+ฟังก์ชัน · [บรรทัด 8](../../../../../frontend/src/api/reports.api.ts#L8)
 
 ```ts
-/** ดาวน์โหลด */
-export function downloadExport(jobId: string) {
-  // TODO
-}
+async function fetchReport(path: string, query: Record<string, string | number | undefined>)
 ```
 
-downloadExport — ดาวน์โหลดไฟล์ที่ทำเสร็จ
+ดาวน์โหลดไฟล์รายงาน (ชื่อไฟล์จาก header ของ backend)
+
+### `exportMonthlyReport`
+
+ฟังก์ชัน · export · [บรรทัด 16](../../../../../frontend/src/api/reports.api.ts#L16)
+
+```ts
+export const exportMonthlyReport = (year: number, month: number, format: ReportFormat) =>
+```
+
+สรุปงานประจำเดือน (month = 1-12)
+
+### `exportEquipmentReport`
+
+ฟังก์ชัน · export · [บรรทัด 20](../../../../../frontend/src/api/reports.api.ts#L20)
+
+```ts
+export const exportEquipmentReport = (deviceId: string, from: string, to: string, format: ReportFormat) =>
+```
+
+ประวัติบำรุงรักษาของอุปกรณ์ (from / to = YYYY-MM-DD, ไม่ระบุ = ย้อนหลัง 1 ปี)

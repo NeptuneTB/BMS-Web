@@ -1,153 +1,74 @@
 # `backend/src/modules/inspection-occurrences/dto/update-record.dto.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/dto/update-record.dto.ts`](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/dto/update-record.dto.ts`](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts) · 85 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+แบบฟอร์มแก้ไขแต่ละส่วนของ Request (Request, Inspection, ผู้ลงนาม), Duplicate และส่งงานกลับแก้ไข
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/enums/record-status.enum.ts`](../../../common/enums/record-status.enum.ts.md) — `RecordStatus`
+- [`backend/src/common/enums/recurrence.enum.ts`](../../../common/enums/recurrence.enum.ts.md) — `RecurrenceUnit`
+- [`packages/shared/src/index.ts`](../../../../../packages/shared/src/index.ts.md) — `MAX_AUTO_CONFIRM_HOURS`, `MAX_RECURRENCE_INTERVAL`, `YMD_RE`
+
+**ใช้ไลบรารีภายนอก:** `class-transformer`, `class-validator`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/inspection-occurrences/records.controller.ts`](../records.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../records.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `trim`
 
-```ts
-/** แก้ไขทีละส่วน (Request / Service Person / Customer / Inspection) */
-```
-
-คอมเมนต์: แก้ไขทีละส่วน (Request / Service Person / Customer / Inspection)
-
-**บรรทัด 2**
+ฟังก์ชัน · [บรรทัด 21](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts#L21)
 
 ```ts
-export class UpdateRecordDto {
+const trim = ({ value }: { value: unknown }) =>
 ```
 
-เริ่มประกาศ class UpdateRecordDto (แบบฟอร์มข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+### `UpdateRequestSectionDto`
 
-**บรรทัด 3**
+Class · export · [บรรทัด 25](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts#L25)
 
 ```ts
-  date?: string;
+export class UpdateRequestSectionDto
 ```
 
-date — วันที่ (ข้อความ, ไม่บังคับ)
+ส่วน Request ในแผงรายละเอียด (Model / S/N แก้ผ่าน PATCH /equipment/:id)
 
-**บรรทัด 4**
+### `SignatureBlockDto`
+
+Class · export · [บรรทัด 63](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts#L63)
 
 ```ts
-  status?: string;
+export class SignatureBlockDto
 ```
 
-status — สถานะ (ข้อความ, ไม่บังคับ)
+ผู้ลงนาม (Service Person / Customer)
 
-**บรรทัด 5**
+### `DuplicateRecordDto`
+
+Class · export · [บรรทัด 77](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts#L77)
 
 ```ts
-  service?: string;
+export class DuplicateRecordDto
 ```
 
-service — บริการ (ข้อความ, ไม่บังคับ)
+Duplicate เป็นรายการวันใหม่
 
-**บรรทัด 6**
+### `RejectRecordDto`
+
+Class · export · [บรรทัด 82](../../../../../../../backend/src/modules/inspection-occurrences/dto/update-record.dto.ts#L82)
 
 ```ts
-  description?: string;
+export class RejectRecordDto
 ```
 
-description — รายละเอียด (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 7**
-
-```ts
-  location?: string;
-```
-
-location — ตำแหน่ง (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 8**
-
-```ts
-  model?: string;
-```
-
-model — รุ่น (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 9**
-
-```ts
-  sn?: string;
-```
-
-sn — เลขเครื่อง (S/N) (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 10**
-
-```ts
-  servicePerson?: Record<string, string>;
-```
-
-servicePerson — ผู้ลงนามฝั่งช่าง (ชนิด Record<string, string>, ไม่บังคับ)
-
-**บรรทัด 11**
-
-```ts
-  customer?: Record<string, string>;
-```
-
-customer — ผู้ลงนามฝั่งลูกค้า (ชนิด Record<string, string>, ไม่บังคับ)
-
-**บรรทัด 12**
-
-```ts
-  inspection?: Record<string, unknown>;
-```
-
-inspection — ค่าที่กรอกในแบบฟอร์มตรวจ (ชนิด Record<string, unknown>, ไม่บังคับ)
-
-**บรรทัด 13**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
-
-**บรรทัด 15**
-
-```ts
-/** Duplicate เป็นรายการวันใหม่ */
-```
-
-คอมเมนต์: Duplicate เป็นรายการวันใหม่
-
-**บรรทัด 16**
-
-```ts
-export class DuplicateRecordDto {
-```
-
-เริ่มประกาศ class DuplicateRecordDto (แบบฟอร์มข้อมูล) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 17**
-
-```ts
-  date: string;
-```
-
-date — วันที่ (ข้อความ)
-
-**บรรทัด 18**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+ส่งงานกลับ

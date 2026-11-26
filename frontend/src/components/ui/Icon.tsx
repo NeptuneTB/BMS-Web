@@ -1,4 +1,3 @@
-/** path ของไอคอน SVG (viewBox 0 0 24 24) */
 const ICONS = {
   bell: <path d="M12 2.5a1.6 1.6 0 0 0-1.6 1.6v.6C7.6 5.4 6 7.8 6 10.7v3.2l-1.8 3.1c-.4.7.1 1.5.9 1.5h13.8c.8 0 1.3-.8.9-1.5L18 13.9v-3.2c0-2.9-1.6-5.3-4.4-6v-.6A1.6 1.6 0 0 0 12 2.5zM9.6 20h4.8a2.4 2.4 0 0 1-4.8 0z" />,
   user: (
@@ -37,6 +36,7 @@ const ICONS = {
     </>
   ),
   plus: <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />,
+  download: <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />,
   check: <path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />,
   reset: (
     <>

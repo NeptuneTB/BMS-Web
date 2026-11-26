@@ -1,133 +1,30 @@
 # `backend/test/app.e2e-spec.ts`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/test/`](README.md) · ไฟล์จริง: [`backend/test/app.e2e-spec.ts`](../../../../backend/test/app.e2e-spec.ts)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/test/`](README.md) · ไฟล์จริง: [`backend/test/app.e2e-spec.ts`](../../../../backend/test/app.e2e-spec.ts) · 83 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-เทสต์ครบวงจร (e2e) ตัวอย่าง: เปิดแอปทั้งตัวจริง แล้วยิงคำขอ GET / ดูว่าได้ "Hello World!" (รันด้วย npm run test:e2e)
+ทดสอบ API ทั้งระบบ: health, ล็อกอิน / ออก, ต้องล็อกอินก่อน, สิทธิ์ตามบทบาท (ต้องมีฐานข้อมูลและ Redis จริง)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/app.module.ts`](../src/app.module.ts.md)
+- [`backend/src/app.module.ts`](../src/app.module.ts.md) — `AppModule`
+- [`backend/src/common/filters/http-exception.filter.ts`](../src/common/filters/http-exception.filter.ts.md) — `HttpExceptionFilter`
 
-## อธิบายทีละบรรทัด
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@nestjs/testing`, `supertest`, `supertest/types.js`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import { Test, TestingModule } from '@nestjs/testing';
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึงเครื่องมือสร้างโมดูลสำหรับเทสต์
+### `describe('BMS API (e2e)', () => {`
 
-**บรรทัด 2**
-
-```ts
-import { INestApplication } from '@nestjs/common';
-```
-
-ดึงชนิดของแอป NestJS
-
-**บรรทัด 3**
+ชุดทดสอบ · [บรรทัด 8](../../../../backend/test/app.e2e-spec.ts#L8)
 
 ```ts
-import request from 'supertest';
+describe('BMS API (e2e)', () => {
 ```
-
-ดึง supertest — เครื่องมือยิงคำขอ HTTP ในเทสต์
-
-**บรรทัด 4**
-
-```ts
-import { App } from 'supertest/types.js';
-```
-
-ดึงชนิดข้อมูลของ supertest
-
-**บรรทัด 5**
-
-```ts
-import { AppModule } from './../src/app.module.ts';
-```
-
-ดึงทะเบียนโมดูลทั้งหมด
-
-**บรรทัด 7**
-
-```ts
-describe('AppController (e2e)', () => {
-```
-
-กลุ่มเทสต์
-
-**บรรทัด 8**
-
-```ts
-  let app: INestApplication<App>;
-```
-
-ที่เก็บแอป
-
-**บรรทัด 10–17**
-
-```ts
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
-  });
-```
-
-ก่อนทุกเทสต์: สร้างแอปจากทะเบียนทั้งหมดแล้วเริ่มทำงาน
-
-**บรรทัด 19**
-
-```ts
-  it('/ (GET)', () => {
-```
-
-เทสต์: GET /
-
-**บรรทัด 20–23**
-
-```ts
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
-```
-
-ยิงคำขอ GET ไปที่ / แล้วตรวจว่าได้รหัส 200 (สำเร็จ) และข้อความ "Hello World!"
-
-**บรรทัด 24**
-
-```ts
-  });
-```
-
-ปิดเทสต์
-
-**บรรทัด 26–28**
-
-```ts
-  afterEach(async () => {
-    await app.close();
-  });
-```
-
-หลังทุกเทสต์: ปิดแอป
-
-**บรรทัด 29**
-
-```ts
-});
-```
-
-ปิดกลุ่ม

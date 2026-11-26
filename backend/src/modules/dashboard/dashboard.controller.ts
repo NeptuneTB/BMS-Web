@@ -1,26 +1,17 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Controller, Get } from '@nestjs/common';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
 import { DashboardService } from './dashboard.service.ts';
 
-/** ข้อมูล Dashboard — /dashboard */
+/** ภาพรวมระบบ */
+@ApiTags('Dashboard')
 @Controller('dashboard')
+@RequirePermissions('dashboard.view')
 export class DashboardController {
   constructor(private readonly service: DashboardService) {}
 
-  /** ตัวเลขสรุป */
-  @Get('summary')
+  @Get()
   summary() {
-    // TODO
-  }
-
-  /** ผลงานแยกตามมิติ */
-  @Get('performance/:dimension')
-  performanceBy(@Param('dimension') dimension: string) {
-    // TODO
-  }
-
-  /** แนวโน้ม */
-  @Get('trend/:metric')
-  trend(@Param('metric') metric: string, @Query('from') from: string, @Query('to') to: string) {
-    // TODO
+    return this.service.summary();
   }
 }

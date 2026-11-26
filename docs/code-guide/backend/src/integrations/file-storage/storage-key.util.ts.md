@@ -1,51 +1,40 @@
 # `backend/src/integrations/file-storage/storage-key.util.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/integrations/file-storage/`](README.md) · ไฟล์จริง: [`backend/src/integrations/file-storage/storage-key.util.ts`](../../../../../../backend/src/integrations/file-storage/storage-key.util.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/integrations/file-storage/`](README.md) · ไฟล์จริง: [`backend/src/integrations/file-storage/storage-key.util.ts`](../../../../../../backend/src/integrations/file-storage/storage-key.util.ts) · 13 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวช่วยสร้างชื่อเก็บไฟล์และลายนิ้วมือไฟล์ — ยังไม่ได้ทำ
+ตั้งชื่อไฟล์บน NAS ฝั่ง server (ไม่ใช้ชื่อไฟล์ของผู้ใช้เป็น path) และคำนวณ checksum SHA-256
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ไลบรารีภายนอก:** `node:crypto`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-> เลขบรรทัดตรงกับไฟล์จริง
+- [`backend/src/integrations/file-storage/nfs-storage.service.ts`](nfs-storage.service.ts.md)
+- [`backend/src/modules/attachments/attachments.service.ts`](../../modules/attachments/attachments.service.ts.md)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-/** สร้าง storage key ฝั่ง server (ไม่ใช้ชื่อไฟล์ผู้ใช้เป็น path) */
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-คอมเมนต์: ระบบตั้งชื่อเก็บเอง ไม่ใช้ชื่อไฟล์ที่ผู้ใช้ส่งมาเป็นที่อยู่ (กันชื่อซ้ำและกันการโจมตี)
+### `buildStorageKey`
 
-**บรรทัด 2–4**
-
-```ts
-export function buildStorageKey(domain: string, ownerId: string, originalName: string) {
-  // TODO
-}
-```
-
-buildStorageKey — สร้างชื่อเก็บจากหมวดข้อมูล เจ้าของ และชื่อเดิม (ยังไม่ได้ทำ)
-
-**บรรทัด 6**
+ฟังก์ชัน · export · [บรรทัด 4](../../../../../../backend/src/integrations/file-storage/storage-key.util.ts#L4)
 
 ```ts
-/** คำนวณ checksum */
+export function buildStorageKey(domain: string, ownerId: string, ext: string)
 ```
 
-คอมเมนต์
+สร้าง storage key ฝั่ง server (ไม่ใช้ชื่อไฟล์ผู้ใช้เป็น path) เช่น requests/<id>/<uuid>.pdf
 
-**บรรทัด 7–9**
+### `sha256`
+
+ฟังก์ชัน · export · [บรรทัด 10](../../../../../../backend/src/integrations/file-storage/storage-key.util.ts#L10)
 
 ```ts
-export function sha256(buffer: Buffer) {
-  // TODO
-}
+export function sha256(buffer: Buffer)
 ```
 
-sha256 — คำนวณลายนิ้วมือไฟล์ (ยังไม่ได้ทำ)
+คำนวณ checksum SHA-256 (hex)

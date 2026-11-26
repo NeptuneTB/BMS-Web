@@ -1,57 +1,21 @@
 # `frontend/src/app/providers/ThemeProvider.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/app/providers/`](README.md) · ไฟล์จริง: [`frontend/src/app/providers/ThemeProvider.tsx`](../../../../../../frontend/src/app/providers/ThemeProvider.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/app/providers/`](README.md) · ไฟล์จริง: [`frontend/src/app/providers/ThemeProvider.tsx`](../../../../../../frontend/src/app/providers/ThemeProvider.tsx) · 9 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงสำหรับตั้งธีมของ Ant Design (ชุดปุ่ม/ฟอร์มสำเร็จรูป) — ยังไม่ได้ใช้ เพราะหน้าตาม mockup ใช้ CSS ของตัวเอง
+ตัวตั้งธีม (โครงเปล่า ยังไม่ถูกใช้)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `ThemeProvider`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–3**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 6](../../../../../../frontend/src/app/providers/ThemeProvider.tsx#L6)
 
 ```tsx
-type ThemeProviderProps = {
-  children?: React.ReactNode
-}
+export default function ThemeProvider(_props: ThemeProviderProps)
 ```
 
-บอกว่าชิ้นส่วนนี้รับ children
-
-**บรรทัด 5**
-
-```tsx
-/** Ant Design ConfigProvider + theme tokens + th_TH locale */
-```
-
-คอมเมนต์: สิ่งที่ตั้งใจจะทำในอนาคต (ตั้งค่า Ant Design + สีธีม + ภาษาไทย)
-
-**บรรทัด 6**
-
-```tsx
-export default function ThemeProvider(_props: ThemeProviderProps) {
-```
-
-ประกาศชิ้นส่วน (ขีดล่างหน้า _props = รับค่ามาแต่ยังไม่ได้ใช้)
-
-**บรรทัด 7**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร (null = ว่าง)
-
-**บรรทัด 8**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+Ant Design ConfigProvider + theme tokens + th_TH locale

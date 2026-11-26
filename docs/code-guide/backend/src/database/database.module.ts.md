@@ -1,65 +1,32 @@
 # `backend/src/database/database.module.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/database/`](README.md) · ไฟล์จริง: [`backend/src/database/database.module.ts`](../../../../../backend/src/database/database.module.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/database/`](README.md) · ไฟล์จริง: [`backend/src/database/database.module.ts`](../../../../../backend/src/database/database.module.ts) · 10 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โมดูลฐานข้อมูล — ทำให้ทุกโมดูลหยิบ PrismaService (ตัวเชื่อมฐานข้อมูล) ไปใช้ได้
+โมดูลฐานข้อมูล: ทำให้ PrismaService ใช้ได้ทุกโมดูล
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/database/prisma.service.ts`](prisma.service.ts.md)
+- [`backend/src/database/prisma.service.ts`](prisma.service.ts.md) — `PrismaService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/app.module.ts`](../app.module.ts.md)
 - [`backend/src/worker/worker.module.ts`](../worker/worker.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `DatabaseModule`
 
-```ts
-import { Global, Module } from '@nestjs/common';
-```
-
-ดึงป้าย @Global และ @Module
-
-**บรรทัด 2**
-
-```ts
-import { PrismaService } from './prisma.service.ts';
-```
-
-ดึงตัวเชื่อมฐานข้อมูล
-
-**บรรทัด 4**
-
-```ts
-@Global()
-```
-
-@Global = ทุกโมดูลใช้ได้โดยไม่ต้องขอยืม
-
-**บรรทัด 5–8**
-
-```ts
-@Module({
-  providers: [PrismaService],
-  exports: [PrismaService],
-})
-```
-
-โมดูลนี้สร้าง PrismaService และให้ยืมออกไป
-
-**บรรทัด 9**
+Module (ทะเบียนโมดูล) · export · [บรรทัด 4](../../../../../backend/src/database/database.module.ts#L4)
 
 ```ts
 export class DatabaseModule {}
 ```
-
-ประกาศ class DatabaseModule

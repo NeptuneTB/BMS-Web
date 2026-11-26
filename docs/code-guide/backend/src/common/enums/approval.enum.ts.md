@@ -1,103 +1,53 @@
 # `backend/src/common/enums/approval.enum.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/approval.enum.ts`](../../../../../../backend/src/common/enums/approval.enum.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/approval.enum.ts`](../../../../../../backend/src/common/enums/approval.enum.ts) · 15 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สถานะการอนุมัติ และชนิดคำขอเปลี่ยนกำหนด
+ตัวเลือกสถานะการอนุมัติ (รอ / อนุมัติ / ปฏิเสธ) และชนิดคำขอเปลี่ยนรอบ (เลื่อน / ข้าม)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/modules/inspection-occurrences/dto/schedule-change.dto.ts`](../../modules/inspection-occurrences/dto/schedule-change.dto.ts.md)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** สถานะการอนุมัติของ Admin (ผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order) */
-```
+### `ApprovalStatus`
 
-คอมเมนต์
-
-**บรรทัด 2**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 2](../../../../../../backend/src/common/enums/approval.enum.ts#L2)
 
 ```ts
-export enum ApprovalStatus {
+export const ApprovalStatus = {
 ```
 
-เริ่มรายการ ApprovalStatus
+สถานะการอนุมัติของ Admin (ผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order)
 
-**บรรทัด 3**
+### `ApprovalStatus`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 7](../../../../../../backend/src/common/enums/approval.enum.ts#L7)
 
 ```ts
-  Pending = 'PENDING',
+export type ApprovalStatus = (typeof ApprovalStatus)[keyof typeof ApprovalStatus];
 ```
 
-Pending — รออนุมัติ
+### `ScheduleChangeType`
 
-**บรรทัด 4**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 10](../../../../../../backend/src/common/enums/approval.enum.ts#L10)
 
 ```ts
-  Approved = 'APPROVED',
+export const ScheduleChangeType = {
 ```
 
-Approved — อนุมัติแล้ว
+คำขอเปลี่ยนกำหนดรอบตรวจที่ Technician ส่งให้ Admin อนุมัติ
 
-**บรรทัด 5**
+### `ScheduleChangeType`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 14](../../../../../../backend/src/common/enums/approval.enum.ts#L14)
 
 ```ts
-  Rejected = 'REJECTED',
+export type ScheduleChangeType = (typeof ScheduleChangeType)[keyof typeof ScheduleChangeType];
 ```
-
-Rejected — ไม่อนุมัติ
-
-**บรรทัด 6**
-
-```ts
-}
-```
-
-ปิดรายการ
-
-**บรรทัด 8**
-
-```ts
-/** คำขอเปลี่ยนกำหนดรอบตรวจที่ Technician ส่งให้ Admin อนุมัติ */
-```
-
-คอมเมนต์
-
-**บรรทัด 9**
-
-```ts
-export enum ScheduleChangeType {
-```
-
-เริ่มรายการ ScheduleChangeType
-
-**บรรทัด 10**
-
-```ts
-  Postpone = 'POSTPONE', // เลื่อนกำหนด
-```
-
-Postpone — เลื่อนกำหนด
-
-**บรรทัด 11**
-
-```ts
-  Skip = 'SKIP', // ข้ามรอบ
-```
-
-Skip — ข้ามรอบ
-
-**บรรทัด 12**
-
-```ts
-}
-```
-
-ปิดรายการ

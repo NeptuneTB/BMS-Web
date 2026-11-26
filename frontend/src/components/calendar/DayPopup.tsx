@@ -6,7 +6,6 @@ import Modal from '../ui/Modal'
 import StatusBadge from '../ui/StatusBadge'
 
 type DayPopupProps = {
-  /** YYYY-MM-DD (null = ปิด) */
   date: string | null
   items: RecordSummary[]
   onOpenRecord: (item: RecordSummary) => void
@@ -27,7 +26,6 @@ export default function DayPopup({ date, items, onOpenRecord, onClose }: DayPopu
               </div>
               <StatusBadge status={r.status} />
             </div>
-            {/* แถว Detail (Model / S/N) แสดงเฉพาะอุปกรณ์ที่มี Detail ตามแบบ */}
             {r.device.hasDetail && (
               <div className="day-detail">
                 <span>Detail</span>

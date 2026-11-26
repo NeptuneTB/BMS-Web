@@ -1,109 +1,92 @@
 # `frontend/src/pages/work-orders/WorkOrderDetail.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/work-orders/`](README.md) · ไฟล์จริง: [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/work-orders/`](README.md) · ไฟล์จริง: [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx) · 314 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-หน้ารายละเอียดงานซ่อม — ยังเป็นโครงว่าง
+แผงรายละเอียด Work Order: ข้อมูล แก้ไข มอบหมาย ปุ่มเปลี่ยนสถานะตามสิทธิ์ ผลการซ่อม ไฟล์แนบ และประวัติ
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`frontend/src/api/query-keys.ts`](../../api/query-keys.ts.md) — `queryKeys`
+- [`frontend/src/api/work-orders.api.ts`](../../api/work-orders.api.ts.md) — `addWorkOrderComment`, `assignWorkOrder`, `deleteWorkOrderAttachment`, `downloadWorkOrderAttachment`, `getWorkOrder`, `listAssignees`, `updateWorkOrder`, `uploadWorkOrderAttachment`, `workOrderAction`, `WorkOrderAction`
+- [`frontend/src/components/common/EmptyState.tsx`](../../components/common/EmptyState.tsx.md) — `EmptyState`
+- [`frontend/src/components/detail/AttachmentsSection.tsx`](../../components/detail/AttachmentsSection.tsx.md) — `AttachmentsSection`
+- [`frontend/src/components/detail/KvRow.tsx`](../../components/detail/KvRow.tsx.md) — `KvRow`
+- [`frontend/src/components/detail/SectionHeader.tsx`](../../components/detail/SectionHeader.tsx.md) — `SectionHeader`
+- [`frontend/src/components/detail/SlidePanel.tsx`](../../components/detail/SlidePanel.tsx.md) — `SlidePanel`
+- [`frontend/src/components/ui/Button.tsx`](../../components/ui/Button.tsx.md) — `Button`
+- [`frontend/src/components/ui/Modal.tsx`](../../components/ui/Modal.tsx.md) — `Modal`
+- [`frontend/src/components/ui/StatusBadge.tsx`](../../components/ui/StatusBadge.tsx.md) — `StatusBadge`
+- [`frontend/src/config/routes.ts`](../../config/routes.ts.md) — `devicePath`
+- [`frontend/src/constants/status.ts`](../../constants/status.ts.md) — `WO_OPEN_STATUSES`, `WO_PRIORITIES`, `WO_PRIORITY_CLASS`, `WO_STATUS_CLASS`
+- [`frontend/src/hooks/useAuth.ts`](../../hooks/useAuth.ts.md) — `useAuth`
+- [`frontend/src/hooks/usePermission.ts`](../../hooks/usePermission.ts.md) — `usePermission`
+- [`frontend/src/hooks/useToast.ts`](../../hooks/useToast.ts.md) — `toast`
+- [`frontend/src/types/work-order.ts`](../../types/work-order.ts.md) — `Detail`, `WorkOrderPriority`
+- [`frontend/src/utils/date.ts`](../../utils/date.ts.md) — `fmtDate`
+- [`frontend/src/utils/labels.ts`](../../utils/labels.ts.md) — `catLabel`, `devLabel`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `react`, `@tanstack/react-query`, `react-router-dom`
 
-**บรรทัด 1–3**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```tsx
-type WorkOrderDetailProps = {
-  workOrderId: string
-}
-```
+- [`frontend/src/pages/work-orders/index.tsx`](index.tsx.md)
 
-รับค่า workOrderId
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 5**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```tsx
-/** รายละเอียด Work Order: tasks / notes / ไฟล์ / เปลี่ยนสถานะ */
-```
+### `WorkOrderDetail`
 
-คอมเมนต์
-
-**บรรทัด 6**
-
-```tsx
-export default function WorkOrderDetail(_props: WorkOrderDetailProps) {
-```
-
-ประกาศชิ้นส่วน
-
-**บรรทัด 7–10**
-
-```tsx
-  /** เปลี่ยนสถานะ */
-  function changeStatus(to: string) {
-    // TODO
-  }
-```
-
-changeStatus — เปลี่ยนสถานะ: ยังไม่ได้ทำ
-
-**บรรทัด 12–15**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 58](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx#L58)
 
 ```tsx
-  /** มอบหมาย */
-  function assign(userId: string) {
-    // TODO
-  }
+export default function WorkOrderDetail({ workOrderId, onClose }: WorkOrderDetailProps)
 ```
 
-assign — มอบหมายช่าง: ยังไม่ได้ทำ
+แผงรายละเอียด Work Order: ข้อมูล / มอบหมาย / เปลี่ยนสถานะ / ไฟล์แนบ / ประวัติ
 
-**บรรทัด 17–20**
+#### `WorkOrderDetail › reload`
+
+ฟังก์ชันย่อย · [บรรทัด 78](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx#L78)
 
 ```tsx
-  /** บันทึกการซ่อม */
-  function addNote(note: string) {
-    // TODO
-  }
+const reload = () => {
 ```
 
-addNote — บันทึกการซ่อม: ยังไม่ได้ทำ
+#### `WorkOrderDetail › run`
 
-**บรรทัด 22–25**
+ฟังก์ชันย่อย · [บรรทัด 84](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx#L84)
 
 ```tsx
-  /** ตรวจรับและปิดงาน */
-  function verifyAndClose() {
-    // TODO
-  }
+async function run(fn: () => Promise<void>, ok: string)
 ```
 
-verifyAndClose — ตรวจรับและปิดงาน (ต้องให้ Admin อนุมัติ): ยังไม่ได้ทำ
+#### `WorkOrderDetail › startAction`
 
-**บรรทัด 27**
+ฟังก์ชันย่อย · [บรรทัด 97](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx#L97)
 
 ```tsx
-  void [changeStatus, assign, addNote, verifyAndClose]
+function startAction(a: WorkOrderAction)
 ```
 
-แตะชื่อฟังก์ชันกันเครื่องมือตรวจโค้ดเตือน
+ปุ่มเปลี่ยนสถานะ: ถ้าต้องกรอกข้อความเปิด modal ก่อน
 
-**บรรทัด 28**
+#### `WorkOrderDetail › confirmAction`
+
+ฟังก์ชันย่อย · [บรรทัด 104](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx#L104)
 
 ```tsx
-  return null
+async function confirmAction()
 ```
 
-ยังไม่แสดงอะไร
+#### `WorkOrderDetail › saveEdit`
 
-**บรรทัด 29**
+ฟังก์ชันย่อย · [บรรทัด 133](../../../../../../frontend/src/pages/work-orders/WorkOrderDetail.tsx#L133)
 
 ```tsx
-}
+async function saveEdit()
 ```
-
-ปิดชิ้นส่วน

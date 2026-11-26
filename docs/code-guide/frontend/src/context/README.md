@@ -1,10 +1,12 @@
 # `frontend/src/context/`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+กล่องข้อมูลกลาง: บัญชีที่ล็อกอินอยู่ (ทุกหน้าอ่านได้)
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`AuthContext.tsx`](AuthContext.tsx.md) | ตัวจัดการการล็อกอินจริง (AuthProvider) |
-| [`auth-context.ts`](auth-context.ts.md) | สร้าง "กล่องข้อมูลกลาง" ของการล็อกอิน (AuthContext) |
+| [`AuthContext.tsx`](AuthContext.tsx.md) | เก็บบัญชีที่ล็อกอินอยู่ และ login / logout ให้ทุกหน้าใช้ (เปลี่ยนบัญชีแล้วล้างข้อมูลที่โหลดไว้) |
+| [`auth-context.ts`](auth-context.ts.md) | กล่องข้อมูลการล็อกอิน (AuthContext) และรูปแบบข้อมูลในกล่อง |

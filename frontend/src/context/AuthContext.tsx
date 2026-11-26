@@ -3,7 +3,7 @@ import * as authApi from '../api/auth.api'
 import type { User } from '../types/user'
 import { AuthContext, type AuthState } from './auth-context'
 
-/** เก็บบัญชีที่ล็อกอิน + login / logout / สลับบัญชี (ใช้ AuthContext จาก ./auth-context) */
+/** เก็บบัญชีที่ล็อกอิน + login / logout (ใช้ AuthContext จาก ./auth-context) — เปลี่ยนบัญชีต้อง Logout แล้ว Login ใหม่ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [ready, setReady] = useState(false)
@@ -12,7 +12,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authApi.me())
   }, [])
 
-  // ตอนเปิดเว็บ: ถามว่าล็อกอินอยู่หรือไม่
   useEffect(() => {
     authApi
       .me()

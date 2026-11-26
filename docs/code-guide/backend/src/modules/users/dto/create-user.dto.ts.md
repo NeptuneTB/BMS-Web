@@ -1,117 +1,43 @@
 # `backend/src/modules/users/dto/create-user.dto.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/dto/create-user.dto.ts`](../../../../../../../backend/src/modules/users/dto/create-user.dto.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/dto/create-user.dto.ts`](../../../../../../../backend/src/modules/users/dto/create-user.dto.ts) · 34 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-แบบฟอร์มข้อมูล (DTO) ของ "บัญชีผู้ใช้" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+แบบฟอร์มเพิ่มบัญชี: ชื่อ รหัสพนักงาน ตำแหน่ง บริษัท username รหัสผ่าน บทบาท
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/common/enums/role.enum.ts`](../../../common/enums/role.enum.ts.md)
+- [`packages/shared/src/index.ts`](../../../../../packages/shared/src/index.ts.md) — `USERNAME_HINT`, `USERNAME_RE`
+- [`backend/src/common/enums/role.enum.ts`](../../../common/enums/role.enum.ts.md) — `Role`
+
+**ใช้ไลบรารีภายนอก:** `class-transformer`, `class-validator`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/users/users.controller.ts`](../users.controller.ts.md)
+- [`backend/src/modules/users/users.service.ts`](../users.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `trim`
 
-```ts
-import type { Role } from '../../../common/enums/role.enum.ts';
-```
-
-ดึงชนิดข้อมูล Role มาใช้ — จากไฟล์ role.enum.ts
-
-**บรรทัด 3**
+ฟังก์ชัน · [บรรทัด 12](../../../../../../../backend/src/modules/users/dto/create-user.dto.ts#L12)
 
 ```ts
-/** เพิ่มบัญชีใหม่ */
+const trim = ({ value }: { value: unknown }) =>
 ```
 
-คอมเมนต์: เพิ่มบัญชีใหม่
+### `CreateUserDto`
 
-**บรรทัด 4**
+Class · export · [บรรทัด 16](../../../../../../../backend/src/modules/users/dto/create-user.dto.ts#L16)
 
 ```ts
-export class CreateUserDto {
+export class CreateUserDto
 ```
 
-เริ่มประกาศ class CreateUserDto (แบบฟอร์มข้อมูล) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 5**
-
-```ts
-  username: string;
-```
-
-username — ชื่อที่ใช้ล็อกอิน (ข้อความ)
-
-**บรรทัด 6**
-
-```ts
-  password: string;
-```
-
-password — รหัสผ่าน (ข้อความ)
-
-**บรรทัด 7**
-
-```ts
-  role: Role;
-```
-
-role — บทบาท (ชนิด Role)
-
-**บรรทัด 8**
-
-```ts
-  firstName?: string;
-```
-
-firstName — ชื่อ (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 9**
-
-```ts
-  lastName?: string;
-```
-
-lastName — นามสกุล (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 10**
-
-```ts
-  empId?: string;
-```
-
-empId — รหัสพนักงาน (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 11**
-
-```ts
-  jobTitle?: string;
-```
-
-jobTitle — ตำแหน่ง (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 12**
-
-```ts
-  company?: string;
-```
-
-company — บริษัท (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 13**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+เพิ่มบัญชีใหม่ (ความยาวรหัสผ่านตรวจใน service ตาม PASSWORD_MIN_LENGTH)

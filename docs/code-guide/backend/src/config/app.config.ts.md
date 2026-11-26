@@ -1,122 +1,61 @@
 # `backend/src/config/app.config.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/config/`](README.md) · ไฟล์จริง: [`backend/src/config/app.config.ts`](../../../../../backend/src/config/app.config.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/config/`](README.md) · ไฟล์จริง: [`backend/src/config/app.config.ts`](../../../../../backend/src/config/app.config.ts) · 59 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-อ่านค่าตั้งทั่วไปของ API จาก .env มาเก็บในตัวแปร appConfig (ถ้าไม่ได้ตั้ง ใช้ค่าเริ่มต้นหลัง ??)
+ค่าตั้งหลักของ API จาก .env (พอร์ต, CORS, token, cookie, ล็อกบัญชี, ชนิด/ขนาดไฟล์, ความยาวรหัสผ่าน, Swagger) และตรวจค่าที่อันตรายก่อนเปิดระบบจริง
 
 ## เชื่อมกับไฟล์อื่น
 
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/validators/file-type.validator.ts`](../common/validators/file-type.validator.ts.md) — `KNOWN_FILE_TYPES`
+
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`backend/src/common/guards/auth.guard.ts`](../common/guards/auth.guard.ts.md)
+- [`backend/src/common/utils/date.util.ts`](../common/utils/date.util.ts.md)
 - [`backend/src/config/index.ts`](index.ts.md)
+- [`backend/src/config/swagger.ts`](swagger.ts.md)
+- [`backend/src/database/prisma.service.ts`](../database/prisma.service.ts.md)
 - [`backend/src/main.ts`](../main.ts.md)
+- [`backend/src/modules/attachments/attachments.controller.ts`](../modules/attachments/attachments.controller.ts.md)
+- [`backend/src/modules/attachments/attachments.service.ts`](../modules/attachments/attachments.service.ts.md)
+- [`backend/src/modules/auth/auth.service.ts`](../modules/auth/auth.service.ts.md)
+- [`backend/src/modules/auth/session.service.ts`](../modules/auth/session.service.ts.md)
+- [`backend/src/modules/client-config/client-config.controller.ts`](../modules/client-config/client-config.controller.ts.md)
+- [`backend/src/modules/users/users.service.ts`](../modules/users/users.service.ts.md)
+- [`backend/src/openapi.ts`](../openapi.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `parseList`
+
+ฟังก์ชัน · [บรรทัด 6](../../../../../backend/src/config/app.config.ts#L6)
 
 ```ts
-/** ค่าตั้งระบบทั้งหมด อ่านจาก .env (ดู .env.example) */
+function parseList(v: string)
 ```
 
-คอมเมนต์
+'pdf, .DOCX ,zip' -> ['pdf', 'docx', 'zip']
 
-**บรรทัด 2**
+### `appConfig`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 17](../../../../../backend/src/config/app.config.ts#L17)
 
 ```ts
 export const appConfig = {
 ```
 
-เริ่มตัวแปร appConfig
+### `assertSafeConfig`
 
-**บรรทัด 3**
-
-```ts
-  nodeEnv: process.env.NODE_ENV ?? 'development',
-```
-
-โหมดการทำงาน
-
-**บรรทัด 4**
+ฟังก์ชัน · export · [บรรทัด 44](../../../../../backend/src/config/app.config.ts#L44)
 
 ```ts
-  port: Number(process.env.PORT ?? 3000),
+export function assertSafeConfig()
 ```
 
-พอร์ต (แปลงข้อความเป็นตัวเลข)
-
-**บรรทัด 5**
-
-```ts
-  apiPrefix: process.env.API_PREFIX ?? 'api/v1',
-```
-
-คำนำหน้า URL
-
-**บรรทัด 6**
-
-```ts
-  corsOrigin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173').split(','),
-```
-
-หน้าเว็บที่อนุญาต — แยกด้วย , เป็นรายการ
-
-**บรรทัด 7**
-
-```ts
-  timezone: process.env.APP_TIMEZONE ?? 'Asia/Bangkok',
-```
-
-โซนเวลา
-
-**บรรทัด 8**
-
-```ts
-  jwtSecret: process.env.JWT_SECRET ?? 'change-me',
-```
-
-รหัสลับของ token
-
-**บรรทัด 9**
-
-```ts
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
-```
-
-อายุ token
-
-**บรรทัด 10**
-
-```ts
-  uploadDir: process.env.UPLOAD_DIR ?? 'uploads',
-```
-
-โฟลเดอร์อัปโหลด
-
-**บรรทัด 11**
-
-```ts
-  maxUploadMb: Number(process.env.MAX_UPLOAD_MB ?? 20),
-```
-
-ขนาดอัปโหลดสูงสุด
-
-**บรรทัด 12**
-
-```ts
-  databaseUrl: process.env.DATABASE_URL ?? '',
-```
-
-ที่อยู่ฐานข้อมูล
-
-**บรรทัด 13**
-
-```ts
-};
-```
-
-ปิดตัวแปร
+ตรวจค่าตั้งก่อนเปิดระบบ (ค่าผิดรูปแบบ → หยุดทันที, ค่าอันตรายบนเครื่องจริง)

@@ -1,138 +1,70 @@
 # `backend/src/modules/health/health.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/health/`](README.md) · ไฟล์จริง: [`backend/src/modules/health/health.service.ts`](../../../../../../backend/src/modules/health/health.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/health/`](README.md) · ไฟล์จริง: [`backend/src/modules/health/health.service.ts`](../../../../../../backend/src/modules/health/health.service.ts) · 69 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "การตรวจสุขภาพระบบ" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+ตรวจทีละส่วนพร้อมกันว่าใช้งานได้: query ฐานข้อมูล (SELECT 1), ping Redis, ตรวจว่าเข้าถึงโฟลเดอร์ NAS ได้
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/config/redis.config.ts`](../../config/redis.config.ts.md) — `redisConfig`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/integrations/file-storage/nfs-storage.service.ts`](../../integrations/file-storage/nfs-storage.service.ts.md) — `NfsStorageService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `ioredis`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/health/health.controller.ts`](health.controller.ts.md)
 - [`backend/src/modules/health/health.module.ts`](health.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `HealthService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 10](../../../../../../backend/src/modules/health/health.service.ts#L10)
 
 ```ts
-/** Health check (API / DB / Redis / Storage) */
+export class HealthService
 ```
 
-คอมเมนต์: Health check (API / DB / Redis / Storage)
+Health check (API / DB / Redis / ที่เก็บไฟล์ NAS)
 
-**บรรทัด 4**
+#### `HealthService.check`
+
+method · [บรรทัด 18](../../../../../../backend/src/modules/health/health.service.ts#L18)
 
 ```ts
-@Injectable()
+async check()
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+ตรวจทุกส่วน — ok = ทุกส่วนทำงาน
 
-**บรรทัด 5**
+#### `HealthService.checkDatabase`
+
+method · [บรรทัด 33](../../../../../../backend/src/modules/health/health.service.ts#L33)
 
 ```ts
-export class HealthService {
+async checkDatabase(): Promise<Check>
 ```
 
-เริ่มประกาศ class HealthService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+#### `HealthService.checkRedis`
 
-**บรรทัด 6**
+method · [บรรทัด 42](../../../../../../backend/src/modules/health/health.service.ts#L42)
 
 ```ts
-  /** ตรวจทุกส่วน */
+async checkRedis(): Promise<Check>
 ```
 
-คอมเมนต์: ตรวจทุกส่วน
+#### `HealthService.checkStorage`
 
-**บรรทัด 7–9**
+method · [บรรทัด 60](../../../../../../backend/src/modules/health/health.service.ts#L60)
 
 ```ts
-  async check() {
-    // TODO
-  }
+async checkStorage(): Promise<Check>
 ```
-
-ฟังก์ชัน check (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** PostgreSQL */
-```
-
-คอมเมนต์: PostgreSQL
-
-**บรรทัด 12–14**
-
-```ts
-  async checkDatabase() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน checkDatabase (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** Redis */
-```
-
-คอมเมนต์: Redis
-
-**บรรทัด 17–19**
-
-```ts
-  async checkRedis() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน checkRedis (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** File Storage */
-```
-
-คอมเมนต์: File Storage
-
-**บรรทัด 22–24**
-
-```ts
-  async checkStorage() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน checkStorage (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 25**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

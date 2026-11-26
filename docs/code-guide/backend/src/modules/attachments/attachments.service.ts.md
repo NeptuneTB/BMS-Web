@@ -1,198 +1,124 @@
 # `backend/src/modules/attachments/attachments.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/attachments/`](README.md) · ไฟล์จริง: [`backend/src/modules/attachments/attachments.service.ts`](../../../../../../backend/src/modules/attachments/attachments.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/attachments/`](README.md) · ไฟล์จริง: [`backend/src/modules/attachments/attachments.service.ts`](../../../../../../backend/src/modules/attachments/attachments.service.ts) · 205 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "ไฟล์แนบ (รูป/เอกสาร)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+กฎของไฟล์แนบ: ตรวจสิทธิ์ ตรวจชนิด/ขนาด/เนื้อไฟล์ จัดชื่อไฟล์ภาษาไทย เก็บไฟล์บน NAS แล้วบันทึกข้อมูล และลบทั้งสองที่
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `can`, `AuthUser`
+- [`backend/src/common/validators/file-type.validator.ts`](../../common/validators/file-type.validator.ts.md) — `extOf`, `IMAGE_EXTENSIONS`, `matchesFileSignature`, `mimeForName`
+- [`backend/src/config/app.config.ts`](../../config/app.config.ts.md) — `appConfig`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Attachment`, `AttachmentKind`
+- [`backend/src/integrations/file-storage/file-storage.interface.ts`](../../integrations/file-storage/file-storage.interface.ts.md) — `FILE_STORAGE`, `FileStorageService`
+- [`backend/src/integrations/file-storage/storage-key.util.ts`](../../integrations/file-storage/storage-key.util.ts.md) — `buildStorageKey`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/attachments/attachments.repository.ts`](attachments.repository.ts.md) — `AttachmentsRepository`, `AttachmentOwner`
+- [`backend/src/modules/attachments/entities/attachment.entity.ts`](entities/attachment.entity.ts.md) — `AttachmentDto`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/attachments/attachments.controller.ts`](attachments.controller.ts.md)
 - [`backend/src/modules/attachments/attachments.module.ts`](attachments.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `UploadedFileLike`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+ชนิดข้อมูล (type) · export · [บรรทัด 33](../../../../../../backend/src/modules/attachments/attachments.service.ts#L33)
 
 ```ts
-/** อัปโหลด / ดาวน์โหลด รูปและเอกสาร (Report) */
+export type UploadedFileLike = {
 ```
 
-คอมเมนต์: อัปโหลด / ดาวน์โหลด รูปและเอกสาร (Report)
+### `parseKind`
 
-**บรรทัด 4**
+ฟังก์ชัน · export · [บรรทัด 40](../../../../../../backend/src/modules/attachments/attachments.service.ts#L40)
 
 ```ts
-@Injectable()
+export function parseKind( kind: string | undefined, ): AttachmentKind | undefined
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+'image' | 'file' (หน้าเว็บ) -> IMAGE | FILE (ฐานข้อมูล)
 
-**บรรทัด 5**
+### `toDto`
+
+ฟังก์ชัน · [บรรทัด 49](../../../../../../backend/src/modules/attachments/attachments.service.ts#L49)
 
 ```ts
-export class AttachmentsService {
+const toDto = (a: Attachment): AttachmentDto => ({
 ```
 
-เริ่มประกาศ class AttachmentsService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+### `AttachmentsService`
 
-**บรรทัด 6**
+Service / Provider · export · [บรรทัด 57](../../../../../../backend/src/modules/attachments/attachments.service.ts#L57)
 
 ```ts
-  /** รายการไฟล์แนบของรายการ */
+export class AttachmentsService
 ```
 
-คอมเมนต์: รายการไฟล์แนบของรายการ
+ไฟล์แนบของ Request / Work Order: metadata ใน PostgreSQL, ตัวไฟล์บน NAS (ADR-0004)
 
-**บรรทัด 7–9**
+#### `AttachmentsService.list`
+
+method · [บรรทัด 67](../../../../../../backend/src/modules/attachments/attachments.service.ts#L67)
 
 ```ts
-  async list(recordId: string, kind?: string) {
-    // TODO
-  }
+async list(owner: AttachmentOwner, kind?: string)
 ```
 
-ฟังก์ชัน list รับ รหัส Request, ชนิด (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+#### `AttachmentsService.upload`
 
-**บรรทัด 11**
+method · [บรรทัด 73](../../../../../../backend/src/modules/attachments/attachments.service.ts#L73)
 
 ```ts
-  /** + Image / + File (ย่อรูปก่อนเก็บ) */
+async upload( owner: AttachmentOwner, kindParam: string, file: UploadedFileLike | undefined, actor: AuthUser, )
 ```
 
-คอมเมนต์: + Image / + File (ย่อรูปก่อนเก็บ)
+อัปโหลด: ตรวจนามสกุล (allowlist) + magic bytes + ขนาด → เขียนลง NAS → บันทึก metadata
 
-**บรรทัด 12–14**
+#### `AttachmentsService.open`
+
+method · [บรรทัด 135](../../../../../../backend/src/modules/attachments/attachments.service.ts#L135)
 
 ```ts
-  async upload(recordId: string, kind: string, file: unknown, uploadedBy: string) {
-    // TODO
-  }
+async open(owner: AttachmentOwner, attachmentId: string)
 ```
 
-ฟังก์ชัน upload รับ รหัส Request, ชนิด, ไฟล์, uploadedBy (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+เปิดไฟล์เป็น stream
 
-**บรรทัด 16**
+#### `AttachmentsService.remove`
+
+method · [บรรทัด 149](../../../../../../backend/src/modules/attachments/attachments.service.ts#L149)
 
 ```ts
-  /** อ่านไฟล์สำหรับ View / Open / Download */
+async remove(owner: AttachmentOwner, attachmentId: string, actor: AuthUser)
 ```
 
-คอมเมนต์: อ่านไฟล์สำหรับ View / Open / Download
+#### `AttachmentsService.assertCanWrite`
 
-**บรรทัด 17–19**
+method · [บรรทัด 178](../../../../../../backend/src/modules/attachments/attachments.service.ts#L178)
 
 ```ts
-  async getFile(attachmentId: string) {
-    // TODO
-  }
+private async assertCanWrite(owner: AttachmentOwner, actor: AuthUser)
 ```
 
-ฟังก์ชัน getFile รับ รหัสไฟล์ (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+Work Order: แนบ / ลบไฟล์ได้เฉพาะผู้รับมอบหมาย ผู้เปิดงาน หรือผู้มีสิทธิ์จัดการ (Request ตรวจสิทธิ์ที่ controller แล้ว)
 
-**บรรทัด 21**
+### `sanitizeName`
+
+ฟังก์ชัน · export · [บรรทัด 193](../../../../../../backend/src/modules/attachments/attachments.service.ts#L193)
 
 ```ts
-  /** ลบไฟล์แนบ */
+export function sanitizeName(raw: string)
 ```
 
-คอมเมนต์: ลบไฟล์แนบ
-
-**บรรทัด 22–24**
-
-```ts
-  async remove(recordId: string, attachmentId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน remove รับ รหัส Request, รหัสไฟล์ (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 26**
-
-```ts
-  /** ลบไฟล์ทั้งหมดของรายการ (ตอนลบรายการ) */
-```
-
-คอมเมนต์: ลบไฟล์ทั้งหมดของรายการ (ตอนลบรายการ)
-
-**บรรทัด 27–29**
-
-```ts
-  async removeAllOfRecord(recordId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน removeAllOfRecord รับ รหัส Request (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 31**
-
-```ts
-  /** Download all images / files เป็น .zip */
-```
-
-คอมเมนต์: Download all images / files เป็น .zip
-
-**บรรทัด 32–34**
-
-```ts
-  async zipAll(recordId: string, kind: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน zipAll รับ รหัส Request, ชนิด (ทำงานแบบรอผล)
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 36**
-
-```ts
-  /** ย่อรูปให้ขนาดไม่เกินที่กำหนด */
-```
-
-คอมเมนต์: ย่อรูปให้ขนาดไม่เกินที่กำหนด
-
-**บรรทัด 37–39**
-
-```ts
-  async downscaleImage(file: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน downscaleImage รับ ไฟล์ (ทำงานแบบรอผล)
-- บรรทัด 38: ยังไม่ได้ทำ (TODO)
-- บรรทัด 39: ปิดฟังก์ชัน
-
-**บรรทัด 40**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+ชื่อไฟล์ที่แสดง: multer ส่งชื่อมาเป็น latin1 → แปลงเป็น UTF-8 (ชื่อไทย), ตัด path และอักขระควบคุม

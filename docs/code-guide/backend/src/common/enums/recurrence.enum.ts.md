@@ -1,79 +1,38 @@
 # `backend/src/common/enums/recurrence.enum.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/recurrence.enum.ts`](../../../../../../backend/src/common/enums/recurrence.enum.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/recurrence.enum.ts`](../../../../../../backend/src/common/enums/recurrence.enum.ts) · 9 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ชนิดรอบตรวจ — ผู้สร้างเลือกเองต่อแผน และรอบถัดไปนับจากวันที่กำหนดไว้เสมอ
+หน่วยของรอบตรวจซ้ำ (วัน / สัปดาห์ / เดือน / ปี)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`](../../modules/inspection-occurrences/dto/create-record.dto.ts.md)
+- [`backend/src/modules/inspection-occurrences/dto/update-record.dto.ts`](../../modules/inspection-occurrences/dto/update-record.dto.ts.md)
+- [`backend/src/modules/inspection-occurrences/entities/record.entity.ts`](../../modules/inspection-occurrences/entities/record.entity.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../../modules/inspection-occurrences/records.service.ts.md)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** ชนิดรอบตรวจ — ผู้สร้างเลือกเองต่อแผน; รอบถัดไปนับจากวันที่กำหนดไว้เสมอ (ไม่นับจากวันที่ตรวจเสร็จ) */
-```
+### `RecurrenceUnit`
 
-คอมเมนต์
-
-**บรรทัด 2**
-
-```ts
-export enum RecurrenceType {
-```
-
-เริ่มรายการ
-
-**บรรทัด 3**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 2](../../../../../../backend/src/common/enums/recurrence.enum.ts#L2)
 
 ```ts
-  EveryNDays = 'EVERY_N_DAYS',
+export const RecurrenceUnit = {
 ```
 
-EveryNDays — ทุก N วัน
+หน่วยของรอบตรวจ — ผู้สร้างเลือกตอนสร้าง Request; รอบถัดไปนับจากวันที่กำหนดไว้เสมอ (ไม่นับจากวันที่ตรวจเสร็จ)
 
-**บรรทัด 4**
+### `RecurrenceUnit`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 8](../../../../../../backend/src/common/enums/recurrence.enum.ts#L8)
 
 ```ts
-  Weekly = 'WEEKLY',
+export type RecurrenceUnit = (typeof RecurrenceUnit)[keyof typeof RecurrenceUnit];
 ```
-
-Weekly — รายสัปดาห์
-
-**บรรทัด 5**
-
-```ts
-  Monthly = 'MONTHLY',
-```
-
-Monthly — รายเดือน
-
-**บรรทัด 6**
-
-```ts
-  Yearly = 'YEARLY',
-```
-
-Yearly — รายปี
-
-**บรรทัด 7**
-
-```ts
-  Custom = 'CUSTOM',
-```
-
-Custom — กำหนดเอง
-
-**บรรทัด 8**
-
-```ts
-}
-```
-
-ปิดรายการ

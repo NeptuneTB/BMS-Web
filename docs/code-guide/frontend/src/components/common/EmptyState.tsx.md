@@ -1,10 +1,10 @@
 # `frontend/src/components/common/EmptyState.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/common/`](README.md) · ไฟล์จริง: [`frontend/src/components/common/EmptyState.tsx`](../../../../../../frontend/src/components/common/EmptyState.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/common/`](README.md) · ไฟล์จริง: [`frontend/src/components/common/EmptyState.tsx`](../../../../../../frontend/src/components/common/EmptyState.tsx) · 15 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ข้อความกลางกล่องเมื่อไม่มีข้อมูลหรือกำลังโหลด (ใช้ในแผงรายละเอียดและแผงจัดการบัญชี)
+ข้อความแสดงเมื่อไม่มีข้อมูล
 
 ## เชื่อมกับไฟล์อื่น
 
@@ -12,76 +12,18 @@
 
 - [`frontend/src/components/detail/DetailPanel.tsx`](../detail/DetailPanel.tsx.md)
 - [`frontend/src/pages/manage/ManagePanel.tsx`](../../pages/manage/ManagePanel.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../../pages/work-orders/WorkOrderDetail.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1–4**
+### `EmptyState`
 
-```tsx
-type EmptyStateProps = {
-  message?: string
-  children?: React.ReactNode
-}
-```
-
-รับค่า message (ข้อความ) และ children (สิ่งที่แสดงเพิ่มใต้ข้อความ เช่น ปุ่ม)
-
-**บรรทัด 6**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 7](../../../../../../frontend/src/components/common/EmptyState.tsx#L7)
 
 ```tsx
-/** สถานะไม่มีข้อมูล */
+export default function EmptyState({ message = 'ไม่มีข้อมูล', children }: EmptyStateProps)
 ```
 
-คอมเมนต์
-
-**บรรทัด 7**
-
-```tsx
-export default function EmptyState({ message = 'ไม่มีข้อมูล', children }: EmptyStateProps) {
-```
-
-ประกาศชิ้นส่วน (ข้อความเริ่มต้น "ไม่มีข้อมูล")
-
-**บรรทัด 8**
-
-```tsx
-  return (
-```
-
-เริ่มส่งคืนหน้าตา
-
-**บรรทัด 9**
-
-```tsx
-    <div className="empty">
-```
-
-กล่องสไตล์ empty
-
-**บรรทัด 10**
-
-```tsx
-      <p>{message}</p>
-```
-
-ข้อความ
-
-**บรรทัด 11**
-
-```tsx
-      {children}
-```
-
-สิ่งที่แสดงเพิ่ม
-
-**บรรทัด 12–14**
-
-```tsx
-    </div>
-  )
-}
-```
-
-ปิดกล่อง ปิดการส่งคืน และปิดชิ้นส่วน
+สถานะไม่มีข้อมูล

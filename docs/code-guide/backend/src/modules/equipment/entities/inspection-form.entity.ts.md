@@ -1,115 +1,29 @@
 # `backend/src/modules/equipment/entities/inspection-form.entity.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/entities/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/entities/inspection-form.entity.ts`](../../../../../../../backend/src/modules/equipment/entities/inspection-form.entity.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/entities/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/entities/inspection-form.entity.ts`](../../../../../../../backend/src/modules/equipment/entities/inspection-form.entity.ts) · 3 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-รูปร่างข้อมูลหัวข้อในแบบฟอร์มตรวจไฟฟ้า
+ชนิดข้อมูลหัวข้อในฟอร์มตรวจไฟฟ้า (นำมาจาก @bms/shared)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์ที่เรียกใช้ไฟล์นี้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/equipment/data/forms/form-hv.data.ts`](../data/forms/form-hv.data.ts.md)
-- [`backend/src/modules/equipment/data/forms/form-mdb.data.ts`](../data/forms/form-mdb.data.ts.md)
-- [`backend/src/modules/equipment/data/forms/form-trafo.data.ts`](../data/forms/form-trafo.data.ts.md)
+- [`packages/shared/src/index.ts`](../../../../../packages/shared/src/index.ts.md) — `InspectionField`, `InspectionFieldKind`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** ชนิดช่องในฟอร์มตรวจสอบไฟฟ้า */
-```
+### `InspectionField, InspectionFieldKind`
 
-คอมเมนต์: ชนิดช่องในฟอร์มตรวจสอบไฟฟ้า
-
-**บรรทัด 2**
+ส่งต่อ (re-export) · export · [บรรทัด 2](../../../../../../../backend/src/modules/equipment/entities/inspection-form.entity.ts#L2)
 
 ```ts
-export type InspectionFieldKind = 'status' | 'header' | 'options' | 'text' | 'ohm';
+export type { InspectionField, InspectionFieldKind } from '@bms/shared';
 ```
 
-ชนิดของหัวข้อ: status (ติ๊ก ปกติ/ต้องปรับปรุง), header (หัวข้อใหญ่), options (ตัวเลือก), text (ช่องพิมพ์), ohm (ค่าความต้านทาน)
-
-**บรรทัด 4**
-
-```ts
-/** หัวข้อตรวจสอบ 1 แถว */
-```
-
-คอมเมนต์: หัวข้อตรวจสอบ 1 แถว
-
-**บรรทัด 5**
-
-```ts
-export interface InspectionField {
-```
-
-เริ่มประกาศ รูปร่างข้อมูล InspectionField และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 6**
-
-```ts
-  k: string;
-```
-
-k — รหัสหัวข้อ (ข้อความ)
-
-**บรรทัด 7**
-
-```ts
-  label: string;
-```
-
-label — ชื่อที่แสดง (ข้อความ)
-
-**บรรทัด 8**
-
-```ts
-  kind: InspectionFieldKind;
-```
-
-kind — ชนิด (ชนิด InspectionFieldKind)
-
-**บรรทัด 9**
-
-```ts
-  level?: number; // ย่อหน้า
-```
-
-level — ระดับย่อหน้า (ตัวเลข, ไม่บังคับ) — ย่อหน้า
-
-**บรรทัด 10**
-
-```ts
-  opts?: string[];
-```
-
-opts — ตัวเลือก (รายการข้อความ, ไม่บังคับ)
-
-**บรรทัด 11**
-
-```ts
-  other?: boolean; // มีช่อง "อื่น ๆ"
-```
-
-other — มีตัวเลือกอื่นๆ ไหม (จริง/เท็จ, ไม่บังคับ) — มีช่อง "อื่น ๆ"
-
-**บรรทัด 12**
-
-```ts
-  cols?: number;
-```
-
-cols — จำนวนคอลัมน์ของตัวเลือก (ตัวเลข, ไม่บังคับ)
-
-**บรรทัด 13**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+หัวข้อแบบฟอร์มตรวจไฟฟ้า — ชนิดข้อมูลกลางอยู่ที่ @bms/shared (ใช้ร่วมกับหน้าเว็บ)

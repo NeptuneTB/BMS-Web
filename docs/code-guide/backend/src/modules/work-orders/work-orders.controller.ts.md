@@ -1,440 +1,191 @@
 # `backend/src/modules/work-orders/work-orders.controller.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/work-orders/`](README.md) · ไฟล์จริง: [`backend/src/modules/work-orders/work-orders.controller.ts`](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/work-orders/`](README.md) · ไฟล์จริง: [`backend/src/modules/work-orders/work-orders.controller.ts`](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts) · 167 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประตูรับคำขอจากหน้าเว็บของ "งานซ่อม (Work Order)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อให้ service ทำจริง ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+API Work Order: รายการ ผู้ที่มอบหมายได้ รายละเอียด เปิดงาน แก้ไข มอบหมาย เริ่มงาน ขอปิด อนุมัติ / ส่งกลับ ปิด ยกเลิก เปิดใหม่
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/work-orders/dto/create-work-orders.dto.ts`](dto/create-work-orders.dto.ts.md)
-- [`backend/src/modules/work-orders/dto/query-work-orders.dto.ts`](dto/query-work-orders.dto.ts.md)
-- [`backend/src/modules/work-orders/dto/update-work-orders.dto.ts`](dto/update-work-orders.dto.ts.md)
-- [`backend/src/modules/work-orders/work-orders.service.ts`](work-orders.service.ts.md)
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/decorators/current-user.decorator.ts`](../../common/decorators/current-user.decorator.ts.md) — `CurrentUser`
+- [`backend/src/common/decorators/permissions.decorator.ts`](../../common/decorators/permissions.decorator.ts.md) — `RequirePermissions`
+- [`backend/src/modules/work-orders/dto/work-order.dto.ts`](dto/work-order.dto.ts.md) — `AssignWorkOrderDto`, `CloseWorkOrderDto`, `CreateWorkOrderDto`, `UpdateWorkOrderDto`, `WorkOrderFilterDto`, `WorkOrderNoteDto`
+- [`backend/src/modules/work-orders/work-orders.service.ts`](work-orders.service.ts.md) — `WorkOrdersService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/swagger`, `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/work-orders/work-orders.module.ts`](work-orders.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `WorkOrdersController`
 
-```ts
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Body, Controller, Delete, Get, Param, Patch, Post, Query
-
-**บรรทัด 2**
+Controller (รับคำขอ API) · export · [บรรทัด 27](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L27)
 
 ```ts
-import { WorkOrdersService } from './work-orders.service.ts';
+export class WorkOrdersController
 ```
 
-ดึง WorkOrdersService (ตัวทำงาน) มาใช้ — จากไฟล์ work-orders.service.ts
+Work Order — ดูได้ทุกบทบาท, เปลี่ยนแปลงตามสิทธิ์ workOrders.*
 
-**บรรทัด 3**
+#### `WorkOrdersController.findAll`
+
+method · [บรรทัด 33](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L33)
+
+**API:** `GET /api/v1/work-orders`
 
 ```ts
-import { CreateWorkOrdersDto } from './dto/create-work-orders.dto.ts';
+findAll(@Query() f: WorkOrderFilterDto, @CurrentUser() user: AuthUser)
 ```
 
-ดึง CreateWorkOrdersDto (แบบฟอร์มข้อมูล) มาใช้ — จากไฟล์ create-work-orders.dto.ts
+รายการ (?status=OPEN,ASSIGNED&equipmentId=&requestId=&assignedTo=me&q=)
 
-**บรรทัด 4**
+#### `WorkOrdersController.assignees`
+
+method · [บรรทัด 39](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L39)
+
+**API:** `GET /api/v1/work-orders/assignees` — ต้องมีสิทธิ์ `workOrders.manage`
 
 ```ts
-import { UpdateWorkOrdersDto } from './dto/update-work-orders.dto.ts';
+assignees()
 ```
 
-ดึง UpdateWorkOrdersDto (แบบฟอร์มข้อมูล) มาใช้ — จากไฟล์ update-work-orders.dto.ts
+ผู้ที่มอบหมายงานให้ได้
 
-**บรรทัด 5**
+#### `WorkOrdersController.findOne`
+
+method · [บรรทัด 45](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L45)
+
+**API:** `GET /api/v1/work-orders/:id`
 
 ```ts
-import { QueryWorkOrdersDto } from './dto/query-work-orders.dto.ts';
+findOne(@Param('id', ParseUUIDPipe) id: string)
 ```
 
-ดึง QueryWorkOrdersDto (แบบฟอร์มข้อมูล) มาใช้ — จากไฟล์ query-work-orders.dto.ts
+#### `WorkOrdersController.create`
 
-**บรรทัด 7**
+method · [บรรทัด 51](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L51)
+
+**API:** `POST /api/v1/work-orders` — ต้องมีสิทธิ์ `workOrders.create`
 
 ```ts
-/** แจ้งซ่อม / Work Order / มอบหมาย / ติดตามสถานะ — /work-orders */
+create(@Body() dto: CreateWorkOrderDto, @CurrentUser() user: AuthUser)
 ```
 
-คอมเมนต์: แจ้งซ่อม / Work Order / มอบหมาย / ติดตามสถานะ — /work-orders
+เปิด Work Order — คืน { id, code }
 
-**บรรทัด 8**
+#### `WorkOrdersController.update`
+
+method · [บรรทัด 57](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L57)
+
+**API:** `PATCH /api/v1/work-orders/:id` — ต้องมีสิทธิ์ `workOrders.create`, `workOrders.manage`
 
 ```ts
-@Controller('work-orders')
+update( @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateWorkOrderDto, @CurrentUser() user: AuthUser, )
 ```
 
-ป้าย @Controller — ทุก URL ของตัวรับคำขอนี้ขึ้นต้นด้วย /api/v1/work-orders
+#### `WorkOrdersController.assign`
 
-**บรรทัด 9**
+method · [บรรทัด 68](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L68)
+
+**API:** `POST /api/v1/work-orders/:id/assign` — ต้องมีสิทธิ์ `workOrders.manage`
 
 ```ts
-export class WorkOrdersController {
+assign( @Param('id', ParseUUIDPipe) id: string, @Body() dto: AssignWorkOrderDto, @CurrentUser() user: AuthUser, )
 ```
 
-เริ่มประกาศ class WorkOrdersController (ตัวรับคำขอ) และส่งออกให้ไฟล์อื่นใช้
+#### `WorkOrdersController.start`
 
-**บรรทัด 10**
+method · [บรรทัด 80](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L80)
+
+**API:** `POST /api/v1/work-orders/:id/start` — ต้องมีสิทธิ์ `workOrders.work`, `workOrders.manage`
 
 ```ts
-  constructor(private readonly service: WorkOrdersService) {}
+start(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser)
 ```
 
-ขอใช้ WorkOrdersService (ตัวทำงาน) เก็บไว้ในชื่อ service — NestJS ส่งมาให้เองอัตโนมัติ
+เริ่มงาน (งานที่ยังไม่มีคนรับ = รับงานเอง)
 
-**บรรทัด 12**
+#### `WorkOrdersController.hold`
+
+method · [บรรทัด 87](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L87)
+
+**API:** `POST /api/v1/work-orders/:id/hold` — ต้องมีสิทธิ์ `workOrders.work`, `workOrders.manage`
 
 ```ts
-  /** รายการ */
+hold( @Param('id', ParseUUIDPipe) id: string, @Body() dto: WorkOrderNoteDto, @CurrentUser() user: AuthUser, )
 ```
 
-คอมเมนต์: รายการ
+#### `WorkOrdersController.requestClose`
 
-**บรรทัด 13**
+method · [บรรทัด 99](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L99)
+
+**API:** `POST /api/v1/work-orders/:id/request-close` — ต้องมีสิทธิ์ `workOrders.work`, `workOrders.manage`
 
 ```ts
-  @Get()
+requestClose( @Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseWorkOrderDto, @CurrentUser() user: AuthUser, )
 ```
 
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/work-orders
+ขอปิดงาน (ผลการซ่อม) → รอ Admin อนุมัติ
 
-**บรรทัด 14–16**
+#### `WorkOrdersController.approveClose`
+
+method · [บรรทัด 110](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L110)
+
+**API:** `POST /api/v1/work-orders/:id/approve-close` — ต้องมีสิทธิ์ `workOrders.manage`
 
 ```ts
-  findAll(@Query() query: QueryWorkOrdersDto) {
-    // TODO
-  }
+approveClose( @Param('id', ParseUUIDPipe) id: string, @Body() dto: WorkOrderNoteDto, @CurrentUser() user: AuthUser, )
 ```
 
-ฟังก์ชัน findAll รับ ตัวกรองจากส่วน ?... ของ URL
-- บรรทัด 15: ยังไม่ได้ทำ (TODO)
-- บรรทัด 16: ปิดฟังก์ชัน
+#### `WorkOrdersController.rejectClose`
 
-**บรรทัด 18**
+method · [บรรทัด 121](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L121)
+
+**API:** `POST /api/v1/work-orders/:id/reject-close` — ต้องมีสิทธิ์ `workOrders.manage`
 
 ```ts
-  /** รายละเอียด */
+rejectClose( @Param('id', ParseUUIDPipe) id: string, @Body() dto: WorkOrderNoteDto, @CurrentUser() user: AuthUser, )
 ```
 
-คอมเมนต์: รายละเอียด
+#### `WorkOrdersController.close`
 
-**บรรทัด 19**
+method · [บรรทัด 133](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L133)
+
+**API:** `POST /api/v1/work-orders/:id/close` — ต้องมีสิทธิ์ `workOrders.manage`
 
 ```ts
-  @Get(':id')
+close( @Param('id', ParseUUIDPipe) id: string, @Body() dto: CloseWorkOrderDto, @CurrentUser() user: AuthUser, )
 ```
 
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/work-orders/:id (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
+Admin ปิดงานเองทันที (ต้องมีผลการซ่อม)
 
-**บรรทัด 20–22**
+#### `WorkOrdersController.cancel`
+
+method · [บรรทัด 144](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L144)
+
+**API:** `POST /api/v1/work-orders/:id/cancel` — ต้องมีสิทธิ์ `workOrders.manage`
 
 ```ts
-  findOne(@Param('id') id: string) {
-    // TODO
-  }
+cancel( @Param('id', ParseUUIDPipe) id: string, @Body() dto: WorkOrderNoteDto, @CurrentUser() user: AuthUser, )
 ```
 
-ฟังก์ชัน findOne รับ รหัส จาก URL
-- บรรทัด 21: ยังไม่ได้ทำ (TODO)
-- บรรทัด 22: ปิดฟังก์ชัน
+#### `WorkOrdersController.comment`
 
-**บรรทัด 24**
+method · [บรรทัด 156](../../../../../../backend/src/modules/work-orders/work-orders.controller.ts#L156)
+
+**API:** `POST /api/v1/work-orders/:id/comments` — ต้องมีสิทธิ์ `workOrders.work`, `workOrders.create`, `workOrders.manage`
 
 ```ts
-  /** สร้าง */
+comment( @Param('id', ParseUUIDPipe) id: string, @Body() dto: WorkOrderNoteDto, @CurrentUser() user: AuthUser, )
 ```
 
-คอมเมนต์: สร้าง
-
-**บรรทัด 25**
-
-```ts
-  @Post()
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders
-
-**บรรทัด 26–28**
-
-```ts
-  create(@Body() dto: CreateWorkOrdersDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน create รับ ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 27: ยังไม่ได้ทำ (TODO)
-- บรรทัด 28: ปิดฟังก์ชัน
-
-**บรรทัด 30**
-
-```ts
-  /** แก้ไข */
-```
-
-คอมเมนต์: แก้ไข
-
-**บรรทัด 31**
-
-```ts
-  @Patch(':id')
-```
-
-ป้าย @Patch — ฟังก์ชันถัดไปรับคำขอชนิด PATCH (ขอแก้ข้อมูล) ที่ /api/v1/work-orders/:id (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 32–34**
-
-```ts
-  update(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน update รับ รหัส จาก URL, ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 36**
-
-```ts
-  /** ลบ */
-```
-
-คอมเมนต์: ลบ
-
-**บรรทัด 37**
-
-```ts
-  @Delete(':id')
-```
-
-ป้าย @Delete — ฟังก์ชันถัดไปรับคำขอชนิด DELETE (ขอลบ) ที่ /api/v1/work-orders/:id (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 38–40**
-
-```ts
-  remove(@Param('id') id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน remove รับ รหัส จาก URL
-- บรรทัด 39: ยังไม่ได้ทำ (TODO)
-- บรรทัด 40: ปิดฟังก์ชัน
-
-**บรรทัด 42**
-
-```ts
-  /** เปลี่ยนสถานะ */
-```
-
-คอมเมนต์: เปลี่ยนสถานะ
-
-**บรรทัด 43**
-
-```ts
-  @Post(':id/status')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders/:id/status (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 44–46**
-
-```ts
-  changeStatus(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน changeStatus รับ รหัส จาก URL, ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 45: ยังไม่ได้ทำ (TODO)
-- บรรทัด 46: ปิดฟังก์ชัน
-
-**บรรทัด 48**
-
-```ts
-  /** มอบหมาย */
-```
-
-คอมเมนต์: มอบหมาย
-
-**บรรทัด 49**
-
-```ts
-  @Post(':id/assign')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders/:id/assign (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 50–52**
-
-```ts
-  assign(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน assign รับ รหัส จาก URL, ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 51: ยังไม่ได้ทำ (TODO)
-- บรรทัด 52: ปิดฟังก์ชัน
-
-**บรรทัด 54**
-
-```ts
-  /** เพิ่ม task */
-```
-
-คอมเมนต์: เพิ่ม task
-
-**บรรทัด 55**
-
-```ts
-  @Post(':id/tasks')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders/:id/tasks (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 56–58**
-
-```ts
-  addTask(@Param('id') id: string, @Body() dto: CreateWorkOrdersDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน addTask รับ รหัส จาก URL, ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 57: ยังไม่ได้ทำ (TODO)
-- บรรทัด 58: ปิดฟังก์ชัน
-
-**บรรทัด 60**
-
-```ts
-  /** บันทึกการซ่อม */
-```
-
-คอมเมนต์: บันทึกการซ่อม
-
-**บรรทัด 61**
-
-```ts
-  @Post(':id/notes')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders/:id/notes (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 62–64**
-
-```ts
-  addRepairNote(@Param('id') id: string, @Body() dto: UpdateWorkOrdersDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน addRepairNote รับ รหัส จาก URL, ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 63: ยังไม่ได้ทำ (TODO)
-- บรรทัด 64: ปิดฟังก์ชัน
-
-**บรรทัด 66**
-
-```ts
-  /** ตรวจรับงาน */
-```
-
-คอมเมนต์: ตรวจรับงาน
-
-**บรรทัด 67**
-
-```ts
-  @Post(':id/verify')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders/:id/verify (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 68–70**
-
-```ts
-  verify(@Param('id') id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน verify รับ รหัส จาก URL
-- บรรทัด 69: ยังไม่ได้ทำ (TODO)
-- บรรทัด 70: ปิดฟังก์ชัน
-
-**บรรทัด 72**
-
-```ts
-  /** ปิดงาน */
-```
-
-คอมเมนต์: ปิดงาน
-
-**บรรทัด 73**
-
-```ts
-  @Post(':id/close')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/work-orders/:id/close (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 74–76**
-
-```ts
-  close(@Param('id') id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน close รับ รหัส จาก URL
-- บรรทัด 75: ยังไม่ได้ทำ (TODO)
-- บรรทัด 76: ปิดฟังก์ชัน
-
-**บรรทัด 78**
-
-```ts
-  /** ประวัติซ่อม */
-```
-
-คอมเมนต์: ประวัติซ่อม
-
-**บรรทัด 79**
-
-```ts
-  @Get('history/:equipmentId')
-```
-
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/work-orders/history/:equipmentId (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 80–82**
-
-```ts
-  history(@Param('equipmentId') equipmentId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน history รับ รหัสอุปกรณ์ จาก URL
-- บรรทัด 81: ยังไม่ได้ทำ (TODO)
-- บรรทัด 82: ปิดฟังก์ชัน
-
-**บรรทัด 83**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+บันทึกความคืบหน้า

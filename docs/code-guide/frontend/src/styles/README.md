@@ -1,9 +1,11 @@
 # `frontend/src/styles/`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+ตัวแปรสี / ขนาดกลางของหน้าเว็บ
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`variables.css`](variables.css.md) | ค่าสีและขนาดหลักของทั้งเว็บ (CSS variables) |
+| [`variables.css`](variables.css.md) | ตัวแปรสีและขนาดกลางของหน้าเว็บ (:root) |

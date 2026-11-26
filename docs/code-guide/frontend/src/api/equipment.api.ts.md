@@ -1,173 +1,88 @@
 # `frontend/src/api/equipment.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/equipment.api.ts`](../../../../../frontend/src/api/equipment.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/equipment.api.ts`](../../../../../frontend/src/api/equipment.api.ts) · 46 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันเรื่องอุปกรณ์ — ตรงกับโมดูล equipment ของ backend รูปแบบเดียวกับ auth.api.ts
+เรียก API อุปกรณ์: หมวด รายการ รายละเอียด แก้ไข ตัวเลือก Service และโครงฟอร์มตรวจ
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
-- [`frontend/src/types/device.ts`](../types/device.ts.md)
+- [`frontend/src/types/device.ts`](../types/device.ts.md) — `Device`, `DeviceCategory`, `FormType`, `InspectionField`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `mock`
+- [`frontend/src/api/client.ts`](client.ts.md) — `get`, `HttpError`, `patch`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/components/detail/DetailPanel.tsx`](../components/detail/DetailPanel.tsx.md)
 - [`frontend/src/pages/category/CategoryPage.tsx`](../pages/category/CategoryPage.tsx.md)
 - [`frontend/src/pages/my-request/AddRequestForm.tsx`](../pages/my-request/AddRequestForm.tsx.md)
+- [`frontend/src/pages/reports/index.tsx`](../pages/reports/index.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](../pages/work-orders/WorkOrderForm.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `listCategories`
 
-```ts
-/** อุปกรณ์ (backend: โมดูล equipment — เดิม devices) */
-```
-
-คอมเมนต์บอกว่าคู่กับโมดูลไหนของ backend
-
-**บรรทัด 2**
+ฟังก์ชัน · export · [บรรทัด 7](../../../../../frontend/src/api/equipment.api.ts#L7)
 
 ```ts
-import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
+export async function listCategories(): Promise<{ key: DeviceCategory; label: string }[]>
 ```
 
-ดึงชนิดข้อมูล: อุปกรณ์ (Device), หมวด, ชนิดแบบฟอร์ม, หัวข้อในแบบฟอร์ม
+หมวดอุปกรณ์
 
-**บรรทัด 3**
+### `listEquipment`
+
+ฟังก์ชัน · export · [บรรทัด 13](../../../../../frontend/src/api/equipment.api.ts#L13)
 
 ```ts
-import { env } from '../config/env'
+export async function listEquipment(cat?: DeviceCategory): Promise<Device[]>
 ```
 
-ดึงค่าตั้ง
+รายการอุปกรณ์ (ทั้งหมด หรือเฉพาะหมวด)
 
-**บรรทัด 5–6**
+### `getEquipment`
+
+ฟังก์ชัน · export · [บรรทัด 19](../../../../../frontend/src/api/equipment.api.ts#L19)
 
 ```ts
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
+export async function getEquipment(id: string): Promise<Device | null>
 ```
 
-ฟังก์ชันย่อโหลด backend ปลอม
+อุปกรณ์ 1 ตัว
 
-**บรรทัด 8–13**
+### `updateEquipment`
+
+ฟังก์ชัน · export · [บรรทัด 30](../../../../../frontend/src/api/equipment.api.ts#L30)
 
 ```ts
-/** หมวดอุปกรณ์ */
-export async function listCategories(): Promise<{ key: DeviceCategory; label: string }[]> {
-  if (env.useMock) return (await mock()).listCategories()
-  // TODO: GET /equipment/categories
-  return []
-}
+export async function updateEquipment(id: string, data: Partial<Pick<Device, 'model' | 'sn' | 'location'>>): Promise<void>
 ```
 
-listCategories — รายชื่อหมวด (key เช่น ups และชื่อแสดงผล เช่น UPS): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+แก้ไข Model / S/N / Location
 
-**บรรทัด 15–20**
+### `getServiceOptions`
+
+ฟังก์ชัน · export · [บรรทัด 36](../../../../../frontend/src/api/equipment.api.ts#L36)
 
 ```ts
-/** รายการอุปกรณ์ (ทั้งหมด หรือเฉพาะหมวด) */
-export async function listEquipment(cat?: DeviceCategory): Promise<Device[]> {
-  if (env.useMock) return (await mock()).listEquipment(cat)
-  // TODO: GET /equipment?cat=
-  return []
-}
+export async function getServiceOptions(equipmentId: string): Promise<string[]>
 ```
 
-listEquipment — รายการอุปกรณ์ทั้งหมด หรือเฉพาะหมวดที่ระบุ: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+ตัวเลือก Service
 
-**บรรทัด 22–27**
+### `getInspectionForm`
+
+ฟังก์ชัน · export · [บรรทัด 42](../../../../../frontend/src/api/equipment.api.ts#L42)
 
 ```ts
-/** อุปกรณ์ 1 ตัว */
-export async function getEquipment(id: string): Promise<Device | null> {
-  if (env.useMock) return (await mock()).getEquipment(id)
-  // TODO: GET /equipment/:id
-  return null
-}
+export async function getInspectionForm(formType: FormType): Promise<InspectionField[]>
 ```
 
-getEquipment — ข้อมูลอุปกรณ์ 1 ตัวตามรหัส: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
-
-**บรรทัด 29**
-
-```ts
-/** แก้ไข Model / S/N / Location */
-```
-
-คอมเมนต์
-
-**บรรทัด 30**
-
-```ts
-export async function updateEquipment(id: string, data: Partial<Pick<Device, 'model' | 'sn' | 'location'>>): Promise<void> {
-```
-
-updateEquipment — แก้อุปกรณ์ได้แค่ 3 ช่อง: Model, S/N (เลขเครื่อง), ตำแหน่ง
-
-**บรรทัด 31–33**
-
-```ts
-  if (env.useMock) return (await mock()).updateEquipment(id, data)
-  // TODO: PATCH /equipment/:id
-}
-```
-
-ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / ปิดฟังก์ชัน
-
-**บรรทัด 35–40**
-
-```ts
-/** ตัวเลือก Service */
-export async function getServiceOptions(equipmentId: string): Promise<string[]> {
-  if (env.useMock) return (await mock()).getServiceOptions(equipmentId)
-  // TODO: GET /equipment/:id/service-options
-  return []
-}
-```
-
-getServiceOptions — ตัวเลือกบริการของอุปกรณ์นั้น (เช่น PM, ซ่อม) ใช้ในช่อง Service: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
-
-**บรรทัด 42–47**
-
-```ts
-/** โครงฟอร์มตรวจสอบไฟฟ้า (trafo / mdb / hv) */
-export async function getInspectionForm(formType: FormType): Promise<InspectionField[]> {
-  if (env.useMock) return (await mock()).getInspectionForm(formType)
-  // TODO: GET /inspection-forms/:formType
-  return []
-}
-```
-
-getInspectionForm — หัวข้อแบบฟอร์มตรวจไฟฟ้าตามชนิด (หม้อแปลง / แรงต่ำ / แรงสูง): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
-
-**บรรทัด 49–53**
-
-```ts
-/** เพิ่มอุปกรณ์ — ไม่ได้ใช้: รายการอุปกรณ์ล็อกไว้ตายตัว (ไม่มีหน้าเพิ่มอุปกรณ์บนเว็บ) */
-export function createEquipment(data: unknown) {
-  // TODO: POST /equipment
-  void data
-}
-```
-
-createEquipment — เพิ่มอุปกรณ์: ไม่ได้ใช้ เพราะรายการอุปกรณ์ล็อกไว้ตายตัว ไม่มีหน้าเพิ่มอุปกรณ์บนเว็บ (บรรทัด 52 แตะค่าไว้กันเครื่องมือตรวจโค้ดเตือน)
-
-**บรรทัด 55–59**
-
-```ts
-/** category / type / model */
-export function listCatalog(kind: string) {
-  // TODO: GET /equipment-catalog?kind=
-  void kind
-}
-```
-
-listCatalog — ข้อมูลอ้างอิง (หมวด / ชนิด / รุ่น): ยังไม่ได้ทำ
+โครงฟอร์มตรวจสอบไฟฟ้า (trafo / mdb / hv)

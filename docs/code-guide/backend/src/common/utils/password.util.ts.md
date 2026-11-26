@@ -1,112 +1,50 @@
 # `backend/src/common/utils/password.util.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/utils/`](README.md) · ไฟล์จริง: [`backend/src/common/utils/password.util.ts`](../../../../../../backend/src/common/utils/password.util.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/utils/`](README.md) · ไฟล์จริง: [`backend/src/common/utils/password.util.ts`](../../../../../../backend/src/common/utils/password.util.ts) · 17 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวช่วยเรื่องรหัสผ่าน (ทำงานได้แล้ว): แปลงรหัสผ่านเป็น hash ด้วย bcrypt ก่อนเก็บ และตรวจรหัสตอนล็อกอิน
-hash คือการแปลงทางเดียว — จาก hash ย้อนกลับเป็นรหัสผ่านไม่ได้ ระบบจึงไม่เคยเก็บรหัสผ่านจริง
+แฮช / ตรวจรหัสผ่านด้วย bcrypt (ไม่เก็บรหัสผ่านจริง) และค่าแฮชจำลองไว้กันการเดาว่ามี username นี้หรือไม่
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ไลบรารีภายนอก:** `bcrypt`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-> เลขบรรทัดตรงกับไฟล์จริง
+- [`backend/src/modules/auth/auth.service.ts`](../../modules/auth/auth.service.ts.md)
+- [`backend/src/modules/users/users.service.ts`](../../modules/users/users.service.ts.md)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import bycrpt from 'bcrypt';
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึงไลบรารี bcrypt (ชื่อตัวแปรสะกดผิดเป็น bycrpt แต่ใช้งานได้ปกติ)
+### `hashPassword`
 
-**บรรทัด 3**
-
-```ts
-/** แฮชรหัสผ่านก่อนเก็บ */
-```
-
-คอมเมนต์
-
-**บรรทัด 4**
+ฟังก์ชัน · export · [บรรทัด 6](../../../../../../backend/src/common/utils/password.util.ts#L6)
 
 ```ts
-export async function hashPassword(plain: string) {
+export async function hashPassword(plain: string)
 ```
 
-ฟังก์ชัน hashPassword รับรหัสผ่านจริง
+แฮชรหัสผ่านก่อนเก็บ (ไม่เคยเก็บรหัสผ่านจริง)
 
-**บรรทัด 5**
+### `verifyPassword`
+
+ฟังก์ชัน · export · [บรรทัด 11](../../../../../../backend/src/common/utils/password.util.ts#L11)
 
 ```ts
-  const saltRounds = 10;
+export async function verifyPassword(plain: string, hash: string)
 ```
 
-ความยากในการคำนวณ (10 รอบ) — ยิ่งมากยิ่งเดายาก แต่ช้าลง
+เทียบรหัสผ่านกับค่าแฮช
 
-**บรรทัด 6**
+### `DUMMY_HASH`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 16](../../../../../../backend/src/common/utils/password.util.ts#L16)
 
 ```ts
-  const hash = await bycrpt.hash(plain, saltRounds);
+export const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', ROUNDS);
 ```
 
-แปลงเป็น hash (bcrypt ใส่ค่าสุ่ม salt ให้เอง รหัสเดียวกันจึงได้ hash ไม่ซ้ำกัน)
-
-**บรรทัด 7**
-
-```ts
-  return hash;
-```
-
-ส่ง hash กลับ (นำไปเก็บในฐานข้อมูล)
-
-**บรรทัด 8**
-
-```ts
-}
-```
-
-ปิดฟังก์ชัน
-
-**บรรทัด 10**
-
-```ts
-/** เทียบรหัสผ่านกับค่าแฮช */
-```
-
-คอมเมนต์
-
-**บรรทัด 11**
-
-```ts
-export async function verifyPassword(plain: string, hash: string) {
-```
-
-ฟังก์ชัน verifyPassword รับรหัสที่พิมพ์มาและ hash ที่เก็บไว้
-
-**บรรทัด 12**
-
-```ts
-  const isMatch = await bycrpt.compare(plain, hash);
-```
-
-ให้ bcrypt ตรวจว่าตรงกันไหม
-
-**บรรทัด 13**
-
-```ts
-  return isMatch;
-```
-
-ส่งผล จริง/เท็จ กลับ
-
-**บรรทัด 14**
-
-```ts
-}
-```
-
-ปิดฟังก์ชัน
+hash จำลองไว้เทียบเมื่อไม่พบ username — ให้เวลาตอบเท่ากับกรณีพบ (กันเดาว่ามีบัญชีนี้ไหม)

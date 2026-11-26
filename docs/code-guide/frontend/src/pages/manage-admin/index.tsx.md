@@ -1,61 +1,31 @@
 # `frontend/src/pages/manage-admin/index.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/manage-admin/`](README.md) · ไฟล์จริง: [`frontend/src/pages/manage-admin/index.tsx`](../../../../../../frontend/src/pages/manage-admin/index.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/manage-admin/`](README.md) · ไฟล์จริง: [`frontend/src/pages/manage-admin/index.tsx`](../../../../../../frontend/src/pages/manage-admin/index.tsx) · 7 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-หน้าจัดการบัญชีกลุ่ม Admin (Super Admin + Admin) — เรียกหน้าจัดการบัญชีกลาง
+หน้าจัดการบัญชี Admin / Super Admin (ใช้ ManageAccountsPage)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/pages/manage/ManageAccountsPage.tsx`](../manage/ManageAccountsPage.tsx.md)
+- [`frontend/src/pages/manage/ManageAccountsPage.tsx`](../manage/ManageAccountsPage.tsx.md) — `ManageAccountsPage`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/app/router/routes.tsx`](../../app/router/routes.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `ManageAdmin`
 
-```tsx
-import ManageAccountsPage from '../manage/ManageAccountsPage'
-```
-
-ดึงหน้าจัดการบัญชีกลาง
-
-**บรรทัด 3**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 4](../../../../../../frontend/src/pages/manage-admin/index.tsx#L4)
 
 ```tsx
-/** หน้าจัดการบัญชี (admin) */
+export default function ManageAdmin()
 ```
 
-คอมเมนต์
-
-**บรรทัด 4**
-
-```tsx
-export default function ManageAdmin() {
-```
-
-ประกาศหน้า ManageAdmin
-
-**บรรทัด 5**
-
-```tsx
-  return <ManageAccountsPage kind="admin" />
-```
-
-แสดงหน้าจัดการบัญชี กลุ่ม admin
-
-**บรรทัด 6**
-
-```tsx
-}
-```
-
-ปิดหน้า
+หน้าจัดการบัญชี (admin)

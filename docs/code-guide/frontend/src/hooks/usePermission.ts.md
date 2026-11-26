@@ -1,19 +1,18 @@
 # `frontend/src/hooks/usePermission.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/hooks/`](README.md) · ไฟล์จริง: [`frontend/src/hooks/usePermission.ts`](../../../../../frontend/src/hooks/usePermission.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/hooks/`](README.md) · ไฟล์จริง: [`frontend/src/hooks/usePermission.ts`](../../../../../frontend/src/hooks/usePermission.ts) · 47 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตารางสิทธิ์ตามบทบาท — ตอบคำถามว่าผู้ใช้ที่ล็อกอินอยู่ทำสิ่งต่าง ๆ ได้ไหม ใช้ซ่อน/แสดงปุ่มและเมนู
-เป็นแค่การซ่อนเพื่อความสะดวก backend ต้องตรวจสิทธิ์ซ้ำเสมอ
+usePermission() — ตรวจสิทธิ์ของผู้ใช้ปัจจุบันเพื่อซ่อน / แสดงเมนูและปุ่ม (backend ตรวจซ้ำทุกครั้ง)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/hooks/useAuth.ts`](useAuth.ts.md)
-- [`frontend/src/types/user.ts`](../types/user.ts.md)
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/types/permission.ts`](../types/permission.ts.md) — `DEFAULT_PERMISSIONS`, `Permission`
+- [`frontend/src/hooks/useAuth.ts`](useAuth.ts.md) — `useAuth`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
@@ -22,158 +21,39 @@
 - [`frontend/src/components/detail/DetailPanel.tsx`](../components/detail/DetailPanel.tsx.md)
 - [`frontend/src/components/detail/MoreMenu.tsx`](../components/detail/MoreMenu.tsx.md)
 - [`frontend/src/components/layout/Sidebar.tsx`](../components/layout/Sidebar.tsx.md)
+- [`frontend/src/pages/dashboard/index.tsx`](../pages/dashboard/index.tsx.md)
+- [`frontend/src/pages/settings/index.tsx`](../pages/settings/index.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../pages/work-orders/WorkOrderDetail.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](../pages/work-orders/WorkOrderForm.tsx.md)
+- [`frontend/src/pages/work-orders/index.tsx`](../pages/work-orders/index.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `usePermission`
 
-```ts
-import { env } from '../config/env'
-```
-
-ดึงค่าตั้ง (ดูว่าเปิดบังคับล็อกอินไหม)
-
-**บรรทัด 2**
-
-```ts
-import type { Role } from '../types/user'
-```
-
-ดึงชนิดข้อมูลบทบาท (SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER)
-
-**บรรทัด 3**
+ฟังก์ชัน · export · [บรรทัด 9](../../../../../frontend/src/hooks/usePermission.ts#L9)
 
 ```ts
-import { useAuth } from './useAuth'
+export function usePermission()
 ```
 
-ดึงทางลัดถามว่าใครล็อกอินอยู่
+สิทธิ์ของผู้ใช้ปัจจุบัน — ใช้ซ่อน/แสดงเมนูและปุ่มเพื่อ UX เท่านั้น (backend ตรวจซ้ำทุกครั้ง)
+ระบบจริง: สิทธิ์มากับบัญชีจาก backend (ตาราง role_permissions — Super Admin ปรับได้ที่ Settings)
 
-**บรรทัด 5**
+#### `usePermission › has`
+
+ฟังก์ชันย่อย · [บรรทัด 13](../../../../../frontend/src/hooks/usePermission.ts#L13)
 
 ```ts
-/** ตารางสิทธิ์ตามบทบาท (Perm ใน mockup) — ซ่อนปุ่มเพื่อ UX เท่านั้น backend ต้องตรวจซ้ำ */
+const has = (...p: Permission[]) => all || p.some((x) => perms.has(x))
 ```
 
-คอมเมนต์
+### `PermissionKey`
 
-**บรรทัด 6**
+ชนิดข้อมูล (type) · export · [บรรทัด 46](../../../../../frontend/src/hooks/usePermission.ts#L46)
 
 ```ts
-export function usePermission() {
+export type PermissionKey = Exclude<keyof ReturnType<typeof usePermission>, 'has'>
 ```
-
-ประกาศฟังก์ชัน usePermission
-
-**บรรทัด 7**
-
-```ts
-  const { user: u } = useAuth()
-```
-
-หยิบผู้ใช้ที่ล็อกอินอยู่ (ตั้งชื่อย่อว่า u)
-
-**บรรทัด 8**
-
-```ts
-  // ช่วงยังไม่เปิดระบบล็อกอิน (VITE_AUTH_ENABLED=false) ให้เห็นทุกเมนู/ทุกปุ่ม
-```
-
-คอมเมนต์อธิบายบรรทัดถัดไป
-
-**บรรทัด 9**
-
-```ts
-  const all = !env.authEnabled
-```
-
-all = "อนุญาตทุกอย่าง" — จริงเมื่อไม่ได้เปิดบังคับล็อกอิน (ช่วงพัฒนา ให้เห็นทุกปุ่ม)
-
-**บรรทัด 10**
-
-```ts
-  const is = (...roles: Role[]) => all || (!!u && roles.includes(u.role))
-```
-
-ฟังก์ชันย่อ is(...): ตอบ "ได้" ถ้าอนุญาตทุกอย่าง หรือมีผู้ใช้ล็อกอินอยู่และบทบาทของเขาอยู่ในรายการที่ระบุ
-
-**บรรทัด 11**
-
-```ts
-  return {
-```
-
-เริ่มส่งคืนรายการสิทธิ์
-
-**บรรทัด 12–13**
-
-```ts
-    /** Technician + Admin + Super Admin แก้ไขได้ */
-    canEdit: () => is('TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'),
-```
-
-แก้ไขข้อมูลได้: Technician, Admin, Super Admin
-
-**บรรทัด 14–15**
-
-```ts
-    /** Admin + Super Admin ลบได้ */
-    canDelete: () => is('ADMIN', 'SUPER_ADMIN'),
-```
-
-ลบได้: Admin, Super Admin
-
-**บรรทัด 16–17**
-
-```ts
-    /** Admin + Super Admin เห็น My Request */
-    canMyRequest: () => is( 'ADMIN', 'SUPER_ADMIN'),
-```
-
-เห็นเมนู My Request (แจ้งงาน): เฉพาะ Admin และ Super Admin — Viewer ไม่มี
-
-**บรรทัด 18–19**
-
-```ts
-    /** Admin + Super Admin จัดการบัญชี Technician / Viewer */
-    canManageStaff: () => is('ADMIN', 'SUPER_ADMIN'),
-```
-
-จัดการบัญชีช่างและผู้ใช้ทั่วไปได้: Admin, Super Admin
-
-**บรรทัด 20–21**
-
-```ts
-    /** Super Admin จัดการบัญชี Admin */
-    canManageAdmins: () => is('SUPER_ADMIN'),
-```
-
-จัดการบัญชี Admin ได้: Super Admin เท่านั้น
-
-**บรรทัด 22–23**
-
-```ts
-    /** Admin + Super Admin อนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order */
-    canApprove: () => is('ADMIN', 'SUPER_ADMIN'),
-```
-
-อนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิดงานซ่อมได้: Admin, Super Admin
-
-**บรรทัด 24–25**
-
-```ts
-  }
-}
-```
-
-ปิดรายการและปิดฟังก์ชัน
-
-**บรรทัด 27**
-
-```ts
-export type PermissionKey = keyof ReturnType<typeof usePermission>
-```
-
-สร้างชนิดข้อมูล PermissionKey = ชื่อสิทธิ์ที่มีในรายการ (canEdit, canDelete, ...) ให้ไฟล์อื่นใช้ระบุสิทธิ์โดยไม่พิมพ์ผิด

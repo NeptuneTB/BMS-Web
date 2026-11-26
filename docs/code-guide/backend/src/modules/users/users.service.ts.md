@@ -1,319 +1,173 @@
 # `backend/src/modules/users/users.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/users.service.ts`](../../../../../../backend/src/modules/users/users.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/users.service.ts`](../../../../../../backend/src/modules/users/users.service.ts) · 229 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "บัญชีผู้ใช้" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+กฎของบัญชีผู้ใช้: ใครจัดการบทบาทไหนได้, ห้ามลบ / ระงับ Super Admin คนสุดท้ายหรือตัวเอง, ความยาวรหัสผ่าน, ระงับ / รีเซ็ตแล้ว token เก่าใช้ไม่ได้
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/enums/role.enum.ts`](../../common/enums/role.enum.ts.md) — `Role`
+- [`packages/shared/src/index.ts`](../../../../packages/shared/src/index.ts.md) — `manageableRoles`
+- [`backend/src/common/utils/password.util.ts`](../../common/utils/password.util.ts.md) — `hashPassword`, `verifyPassword`
+- [`backend/src/config/app.config.ts`](../../config/app.config.ts.md) — `appConfig`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `User`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/users/dto/create-user.dto.ts`](dto/create-user.dto.ts.md) — `CreateUserDto`
+- [`backend/src/modules/users/dto/update-user.dto.ts`](dto/update-user.dto.ts.md) — `UpdateProfileDto`, `UpdateUserDto`
+- [`backend/src/modules/users/users.repository.ts`](users.repository.ts.md) — `toPublicUser`, `UsersRepository`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/users/profile.controller.ts`](profile.controller.ts.md)
 - [`backend/src/modules/users/users.controller.ts`](users.controller.ts.md)
 - [`backend/src/modules/users/users.module.ts`](users.module.ts.md)
+- [`backend/src/modules/users/users.service.spec.ts`](users.service.spec.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `UsersService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 25](../../../../../../backend/src/modules/users/users.service.ts#L25)
 
 ```ts
-/** จัดการบัญชีผู้ใช้ทั้งหมด */
+export class UsersService
 ```
 
-คอมเมนต์: จัดการบัญชีผู้ใช้ทั้งหมด
+จัดการบัญชีผู้ใช้ทั้งหมด
 
-**บรรทัด 4**
+#### `UsersService.findAll`
+
+method · [บรรทัด 33](../../../../../../backend/src/modules/users/users.service.ts#L33)
 
 ```ts
-@Injectable()
+async findAll(roles?: Role[])
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+รายการบัญชี (กรองตามบทบาทได้)
 
-**บรรทัด 5**
+#### `UsersService.findById`
+
+method · [บรรทัด 37](../../../../../../backend/src/modules/users/users.service.ts#L37)
 
 ```ts
-export class UsersService {
+async findById(id: string)
 ```
 
-เริ่มประกาศ class UsersService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+#### `UsersService.create`
 
-**บรรทัด 6**
+method · [บรรทัด 42](../../../../../../backend/src/modules/users/users.service.ts#L42)
 
 ```ts
-  /** รายการบัญชี (กรองตามบทบาทได้) */
+async create(dto: CreateUserDto, actor: AuthUser)
 ```
 
-คอมเมนต์: รายการบัญชี (กรองตามบทบาทได้)
+เพิ่มบัญชี
 
-**บรรทัด 7–9**
+#### `UsersService.update`
+
+method · [บรรทัด 69](../../../../../../backend/src/modules/users/users.service.ts#L69)
 
 ```ts
-  async findAll(role?: string) {
-    // TODO
-  }
+async update(id: string, dto: UpdateUserDto, actor: AuthUser)
 ```
 
-ฟังก์ชัน findAll รับ role (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+แก้ไขบัญชี
 
-**บรรทัด 11**
+#### `UsersService.setActive`
+
+method · [บรรทัด 108](../../../../../../backend/src/modules/users/users.service.ts#L108)
 
 ```ts
-  /** ค้นบัญชีจาก id */
+async setActive(id: string, active: boolean, actor: AuthUser)
 ```
 
-คอมเมนต์: ค้นบัญชีจาก id
+ระงับ / เปิดใช้งานบัญชี
 
-**บรรทัด 12–14**
+#### `UsersService.remove`
+
+method · [บรรทัด 113](../../../../../../backend/src/modules/users/users.service.ts#L113)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+async remove(id: string, actor: AuthUser)
 ```
 
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+ลบบัญชี (ห้ามลบตัวเอง / Super Admin คนสุดท้าย)
 
-**บรรทัด 16**
+#### `UsersService.resetPassword`
+
+method · [บรรทัด 133](../../../../../../backend/src/modules/users/users.service.ts#L133)
 
 ```ts
-  /** ค้นบัญชีจาก username (ไม่สนตัวพิมพ์เล็ก/ใหญ่) */
+async resetPassword(id: string, newPassword: string, actor: AuthUser)
 ```
 
-คอมเมนต์: ค้นบัญชีจาก username (ไม่สนตัวพิมพ์เล็ก/ใหญ่)
+Admin รีเซ็ตรหัสผ่าน (ตัด session เดิมของบัญชีนั้น)
 
-**บรรทัด 17–19**
+#### `UsersService.changePassword`
+
+method · [บรรทัด 152](../../../../../../backend/src/modules/users/users.service.ts#L152)
 
 ```ts
-  async findByUsername(username: string) {
-    // TODO
-  }
+async changePassword( userId: string, oldPassword: string, newPassword: string, )
 ```
 
-ฟังก์ชัน findByUsername รับ ชื่อผู้ใช้ (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+ผู้ใช้เปลี่ยนรหัสผ่านตัวเอง — คืน tokenVersion ใหม่ให้ออก cookie ใหม่
 
-**บรรทัด 21**
+#### `UsersService.updateProfile`
+
+method · [บรรทัด 175](../../../../../../backend/src/modules/users/users.service.ts#L175)
 
 ```ts
-  /** เพิ่มบัญชี (ตรวจ username ซ้ำ / รูปแบบ / รหัสผ่าน >= 6 ตัว) */
+async updateProfile(userId: string, dto: UpdateProfileDto)
 ```
 
-คอมเมนต์: เพิ่มบัญชี (ตรวจ username ซ้ำ / รูปแบบ / รหัสผ่าน >= 6 ตัว)
+แก้ไขโปรไฟล์ตัวเอง
 
-**บรรทัด 22–24**
+#### `UsersService.updateAvatar`
+
+method · [บรรทัด 180](../../../../../../backend/src/modules/users/users.service.ts#L180)
 
 ```ts
-  async create(dto: unknown) {
-    // TODO
-  }
+async updateAvatar( userId: string, file: { buffer: Buffer; mimetype: string; size: number } | undefined, )
 ```
 
-ฟังก์ชัน create รับ ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
+รูปโปรไฟล์ — หน้าเว็บย่อรูปแล้ว (~320px) เก็บเป็น data URL
 
-**บรรทัด 26**
+#### `UsersService.assertPasswordPolicy`
+
+method · [บรรทัด 194](../../../../../../backend/src/modules/users/users.service.ts#L194)
 
 ```ts
-  /** แก้ไขบัญชี */
+assertPasswordPolicy(pw: string)
 ```
 
-คอมเมนต์: แก้ไขบัญชี
+ตรวจนโยบายรหัสผ่าน
 
-**บรรทัด 27–29**
+#### `UsersService.assertSuperAdminRemains`
+
+method · [บรรทัด 202](../../../../../../backend/src/modules/users/users.service.ts#L202)
 
 ```ts
-  async update(id: string, dto: unknown) {
-    // TODO
-  }
+async assertSuperAdminRemains( u: User, next: { role: Role; active: boolean } | null, )
 ```
 
-ฟังก์ชัน update รับ รหัส, ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
+กันไม่ให้ Super Admin ที่ใช้งานอยู่เหลือ 0 คน (next = null คือกำลังลบ)
 
-**บรรทัด 31**
+#### `UsersService.assertCanManage`
+
+method · [บรรทัด 218](../../../../../../backend/src/modules/users/users.service.ts#L218)
 
 ```ts
-  /** ลบบัญชี (ห้ามลบตัวเอง) */
+assertCanManage(actor: AuthUser, targetRole: Role)
 ```
 
-คอมเมนต์: ลบบัญชี (ห้ามลบตัวเอง)
-
-**บรรทัด 32–34**
-
-```ts
-  async remove(id: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน remove รับ รหัส, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 36**
-
-```ts
-  /** ระงับ / เปิดใช้งานบัญชี (ห้ามระงับตัวเอง) */
-```
-
-คอมเมนต์: ระงับ / เปิดใช้งานบัญชี (ห้ามระงับตัวเอง)
-
-**บรรทัด 37–39**
-
-```ts
-  async setActive(id: string, active: boolean, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน setActive รับ รหัส, active, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 38: ยังไม่ได้ทำ (TODO)
-- บรรทัด 39: ปิดฟังก์ชัน
-
-**บรรทัด 41**
-
-```ts
-  /** Admin รีเซ็ตรหัสผ่าน */
-```
-
-คอมเมนต์: Admin รีเซ็ตรหัสผ่าน
-
-**บรรทัด 42–44**
-
-```ts
-  async resetPassword(id: string, newPassword: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน resetPassword รับ รหัส, รหัสผ่านใหม่ (ทำงานแบบรอผล)
-- บรรทัด 43: ยังไม่ได้ทำ (TODO)
-- บรรทัด 44: ปิดฟังก์ชัน
-
-**บรรทัด 46**
-
-```ts
-  /** ผู้ใช้เปลี่ยนรหัสผ่านตัวเอง */
-```
-
-คอมเมนต์: ผู้ใช้เปลี่ยนรหัสผ่านตัวเอง
-
-**บรรทัด 47–49**
-
-```ts
-  async changePassword(userId: string, oldPassword: string, newPassword: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน changePassword รับ รหัสผู้ใช้, รหัสผ่านเดิม, รหัสผ่านใหม่ (ทำงานแบบรอผล)
-- บรรทัด 48: ยังไม่ได้ทำ (TODO)
-- บรรทัด 49: ปิดฟังก์ชัน
-
-**บรรทัด 51**
-
-```ts
-  /** แก้ไขโปรไฟล์ตัวเอง (Edit profile) */
-```
-
-คอมเมนต์: แก้ไขโปรไฟล์ตัวเอง (Edit profile)
-
-**บรรทัด 52–54**
-
-```ts
-  async updateProfile(userId: string, dto: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน updateProfile รับ รหัสผู้ใช้, ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 53: ยังไม่ได้ทำ (TODO)
-- บรรทัด 54: ปิดฟังก์ชัน
-
-**บรรทัด 56**
-
-```ts
-  /** อัปโหลดรูปโปรไฟล์ */
-```
-
-คอมเมนต์: อัปโหลดรูปโปรไฟล์
-
-**บรรทัด 57–59**
-
-```ts
-  async updateAvatar(userId: string, file: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน updateAvatar รับ รหัสผู้ใช้, ไฟล์ (ทำงานแบบรอผล)
-- บรรทัด 58: ยังไม่ได้ทำ (TODO)
-- บรรทัด 59: ปิดฟังก์ชัน
-
-**บรรทัด 61**
-
-```ts
-  /** กันไม่ให้ Super Admin ที่ใช้งานอยู่เหลือ 0 คน */
-```
-
-คอมเมนต์: กันไม่ให้ Super Admin ที่ใช้งานอยู่เหลือ 0 คน
-
-**บรรทัด 62–64**
-
-```ts
-  assertSuperAdminRemains(targetId: string, patch: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน assertSuperAdminRemains รับ บัญชีเป้าหมาย, ข้อมูลที่แก้
-- บรรทัด 63: ยังไม่ได้ทำ (TODO)
-- บรรทัด 64: ปิดฟังก์ชัน
-
-**บรรทัด 66**
-
-```ts
-  /** ตรวจสิทธิ์จัดการบัญชี (Admin จัดการ Admin/Super Admin ไม่ได้) */
-```
-
-คอมเมนต์: ตรวจสิทธิ์จัดการบัญชี (Admin จัดการ Admin/Super Admin ไม่ได้)
-
-**บรรทัด 67–69**
-
-```ts
-  assertCanManage(actorId: string, targetRole: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน assertCanManage รับ ผู้ที่ทำรายการ, บทบาทของบัญชีเป้าหมาย
-- บรรทัด 68: ยังไม่ได้ทำ (TODO)
-- บรรทัด 69: ปิดฟังก์ชัน
-
-**บรรทัด 70**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+Admin จัดการได้แค่ Technician / Viewer — บัญชี Admin / Super Admin ต้องเป็น Super Admin

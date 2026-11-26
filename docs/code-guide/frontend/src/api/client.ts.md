@@ -1,133 +1,115 @@
 # `frontend/src/api/client.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/client.ts`](../../../../../frontend/src/api/client.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/client.ts`](../../../../../frontend/src/api/client.ts) · 70 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวส่งคำขอไปหา backend กลาง — ตั้งใจให้ทุกไฟล์ใน api/ ส่งคำขอผ่านตัวนี้เมื่อมี backend จริง (แนบ token ล็อกอินให้อัตโนมัติ)
-ตอนนี้ทุกฟังก์ชันยังว่าง (TODO) และยังไม่มีไฟล์ไหนเรียกใช้
+ตัวกลางเรียก backend: ต่อ URL, ส่ง cookie, แปลง error เป็น HttpError และฟังก์ชัน get / post / patch / del / upload
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/types/api.ts`](../types/api.ts.md) — `ApiError`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-> เลขบรรทัดตรงกับไฟล์จริง
+- [`frontend/src/api/attachments.api.ts`](attachments.api.ts.md)
+- [`frontend/src/api/auth.api.ts`](auth.api.ts.md)
+- [`frontend/src/api/client-config.api.ts`](client-config.api.ts.md)
+- [`frontend/src/api/dashboard.api.ts`](dashboard.api.ts.md)
+- [`frontend/src/api/equipment.api.ts`](equipment.api.ts.md)
+- [`frontend/src/api/inspections.api.ts`](inspections.api.ts.md)
+- [`frontend/src/api/notifications.api.ts`](notifications.api.ts.md)
+- [`frontend/src/api/profile.api.ts`](profile.api.ts.md)
+- [`frontend/src/api/reports.api.ts`](reports.api.ts.md)
+- [`frontend/src/api/settings.api.ts`](settings.api.ts.md)
+- [`frontend/src/api/users.api.ts`](users.api.ts.md)
+- [`frontend/src/api/work-orders.api.ts`](work-orders.api.ts.md)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import { env } from '../config/env'
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึงค่าตั้ง (จะใช้ที่อยู่ API)
+### `HttpError`
 
-**บรรทัด 3**
-
-```ts
-void env
-```
-
-แตะค่าไว้กันเครื่องมือตรวจโค้ดเตือนว่าไม่ได้ใช้
-
-**บรรทัด 5–8**
-
-```ts
-/** เรียก API (แนบ token อัตโนมัติ) */
-export function request(method: string, path: string, body?: unknown) {
-  // TODO
-}
-```
-
-request — ส่งคำขอทั่วไป ระบุชนิด (GET/POST/...) ที่อยู่ และข้อมูลที่ส่ง: ยังไม่ได้ทำ
-
-**บรรทัด 10–13**
+Class · export · [บรรทัด 5](../../../../../frontend/src/api/client.ts#L5)
 
 ```ts
-/** GET */
-export function get(path: string) {
-  // TODO
-}
+export class HttpError extends Error
 ```
 
-get — ขอดูข้อมูล: ยังไม่ได้ทำ
+error จาก backend (status = HTTP status code)
 
-**บรรทัด 15–18**
+### `apiUrl`
+
+ฟังก์ชัน · export · [บรรทัด 16](../../../../../frontend/src/api/client.ts#L16)
 
 ```ts
-/** POST */
-export function post(path: string, body?: unknown) {
-  // TODO
-}
+export function apiUrl(path: string, query?: Record<string, string | number | undefined>)
 ```
 
-post — ขอสร้างข้อมูล: ยังไม่ได้ทำ
+ต่อ path กับ VITE_API_URL — query ที่เป็น undefined / '' ไม่ใส่
 
-**บรรทัด 20–23**
+### `request`
+
+ฟังก์ชัน · export · [บรรทัด 24](../../../../../frontend/src/api/client.ts#L24)
 
 ```ts
-/** PATCH */
-export function patch(path: string, body?: unknown) {
-  // TODO
-}
+export async function request<T>( method: string, path: string, body?: unknown, query?: Record<string, string | number | undefined>, ): Promise<T>
 ```
 
-patch — ขอแก้ข้อมูล: ยังไม่ได้ทำ
+เรียก API — คืน JSON (ไม่มีเนื้อหา = null)
 
-**บรรทัด 25–28**
+### `get`
+
+ฟังก์ชัน · export · [บรรทัด 48](../../../../../frontend/src/api/client.ts#L48)
 
 ```ts
-/** DELETE */
-export function del(path: string) {
-  // TODO
-}
+export const get = <T>(path: string, query?: Record<string, string | number | undefined>) => request<T>('GET', path, undefined, query)
 ```
 
-del — ขอลบข้อมูล: ยังไม่ได้ทำ
+### `post`
 
-**บรรทัด 30–33**
+ฟังก์ชัน · export · [บรรทัด 49](../../../../../frontend/src/api/client.ts#L49)
 
 ```ts
-/** อัปโหลดไฟล์ (multipart) */
-export function upload(path: string, file: File) {
-  // TODO
-}
+export const post = <T = void>(path: string, body?: unknown) => request<T>('POST', path, body ?? {})
 ```
 
-upload — อัปโหลดไฟล์: ยังไม่ได้ทำ
+### `patch`
 
-**บรรทัด 35–38**
+ฟังก์ชัน · export · [บรรทัด 50](../../../../../frontend/src/api/client.ts#L50)
 
 ```ts
-/** ดาวน์โหลดไฟล์เป็น Blob */
-export function download(path: string) {
-  // TODO
-}
+export const patch = <T = void>(path: string, body?: unknown) => request<T>('PATCH', path, body ?? {})
 ```
 
-download — ดาวน์โหลดไฟล์: ยังไม่ได้ทำ
+### `del`
 
-**บรรทัด 40–43**
+ฟังก์ชัน · export · [บรรทัด 51](../../../../../frontend/src/api/client.ts#L51)
 
 ```ts
-/** อ่าน token ที่เก็บไว้ */
-export function getToken() {
-  // TODO
-}
+export const del = <T = void>(path: string) => request<T>('DELETE', path)
 ```
 
-getToken — อ่าน token (บัตรผ่านหลังล็อกอิน) ที่เก็บไว้: ยังไม่ได้ทำ
+### `upload`
 
-**บรรทัด 45–48**
+ฟังก์ชัน · export · [บรรทัด 54](../../../../../frontend/src/api/client.ts#L54)
 
 ```ts
-/** เก็บ / ลบ token */
-export function setToken(token: string | null) {
-  // TODO
-}
+export function upload<T>(path: string, file: Blob, name?: string)
 ```
 
-setToken — เก็บหรือลบ token: ยังไม่ได้ทำ
+อัปโหลดไฟล์ (multipart field "file")
+
+### `download`
+
+ฟังก์ชัน · export · [บรรทัด 61](../../../../../frontend/src/api/client.ts#L61)
+
+```ts
+export async function download(path: string, query?: Record<string, string | number | undefined>): Promise<Blob | null>
+```
+
+ดาวน์โหลดไฟล์เป็น Blob (ไม่พบ = null)

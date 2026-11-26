@@ -1,48 +1,35 @@
 # `frontend/src/api/dashboard.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/dashboard.api.ts`](../../../../../frontend/src/api/dashboard.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/dashboard.api.ts`](../../../../../frontend/src/api/dashboard.api.ts) · 13 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันดึงตัวเลขสำหรับหน้า Dashboard — ยังไม่ได้ทำ
+เรียก API ตัวเลข Dashboard
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`frontend/src/types/dashboard.ts`](../types/dashboard.ts.md) — `DashboardSummary`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `realBackendOnly`
+- [`frontend/src/api/client.ts`](client.ts.md) — `get`
+- [`frontend/src/api/status-codes.ts`](status-codes.ts.md) — `withThaiStatus`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-**บรรทัด 1–4**
+- [`frontend/src/pages/dashboard/index.tsx`](../pages/dashboard/index.tsx.md)
 
-```ts
-/** ตัวเลขสรุป */
-export function getSummary() {
-  // TODO
-}
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-getSummary — ตัวเลขสรุป (จำนวนอุปกรณ์ งานครบกำหนด เลยกำหนด ฯลฯ)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 6–9**
+### `getDashboard`
 
-```ts
-/** ผลงานแยกมิติ */
-export function getPerformance(dimension: string) {
-  // TODO
-}
-```
-
-getPerformance — ผลงานแยกตามมิติที่เลือก (เช่น แยกตามช่าง)
-
-**บรรทัด 11–14**
+ฟังก์ชัน · export · [บรรทัด 8](../../../../../frontend/src/api/dashboard.api.ts#L8)
 
 ```ts
-/** แนวโน้ม */
-export function getTrend(metric: string, from: string, to: string) {
-  // TODO
-}
+export async function getDashboard(): Promise<DashboardSummary>
 ```
 
-getTrend — แนวโน้มตัวเลขในช่วงวันที่กำหนด
+ตัวเลข Dashboard

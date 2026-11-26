@@ -1,55 +1,7 @@
 # `infrastructure/scripts/dev-up.sh`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `infrastructure/scripts/`](README.md) · ไฟล์จริง: [`infrastructure/scripts/dev-up.sh`](../../../../infrastructure/scripts/dev-up.sh)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `infrastructure/scripts/`](README.md) · ไฟล์จริง: [`infrastructure/scripts/dev-up.sh`](../../../../infrastructure/scripts/dev-up.sh) · 4 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สคริปต์เปิดฐานข้อมูลและ Redis สำหรับพัฒนา
-
-## เชื่อมกับไฟล์อื่น
-
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
-
-## อธิบายทีละบรรทัด
-
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1**
-
-```bash
-#!/usr/bin/env bash
-```
-
-บอกเครื่องว่าใช้โปรแกรม bash รันสคริปต์นี้
-
-**บรรทัด 2**
-
-```bash
-# เปิด PostgreSQL + Redis สำหรับ dev
-```
-
-คอมเมนต์
-
-**บรรทัด 3**
-
-```bash
-set -euo pipefail
-```
-
-ตั้งค่าให้หยุดทันทีถ้าคำสั่งใดพลาด / ถ้าใช้ตัวแปรที่ไม่มี / ถ้าคำสั่งในท่อพลาด (กันทำต่อทั้งที่พังแล้ว)
-
-**บรรทัด 4**
-
-```bash
-cd "$(dirname "$0")/../docker"
-```
-
-ย้ายไปโฟลเดอร์ docker (อ้างจากที่อยู่ของสคริปต์เอง จึงรันจากโฟลเดอร์ไหนก็ได้)
-
-**บรรทัด 5**
-
-```bash
-docker compose --env-file .env up -d
-```
-
-เปิดบริการทั้งหมดใน docker-compose.yml โดยใช้ค่าจาก .env แบบทำงานเบื้องหลัง (-d)
+เปิด PostgreSQL + Redis ของเครื่องพัฒนา (docker compose)

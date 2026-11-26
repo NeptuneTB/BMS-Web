@@ -1,82 +1,35 @@
 # `backend/src/integrations/file-storage/file-storage.module.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/integrations/file-storage/`](README.md) · ไฟล์จริง: [`backend/src/integrations/file-storage/file-storage.module.ts`](../../../../../../backend/src/integrations/file-storage/file-storage.module.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/integrations/file-storage/`](README.md) · ไฟล์จริง: [`backend/src/integrations/file-storage/file-storage.module.ts`](../../../../../../backend/src/integrations/file-storage/file-storage.module.ts) · 26 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โมดูลที่เก็บไฟล์ — ตอนนี้สร้างทั้งแบบ NFS และ S3 ไว้ ยังไม่ได้เลือกตามค่าตั้ง (TODO)
+โมดูลที่เก็บไฟล์: เลือกใช้ NAS (NfsStorageService) แล้วให้โมดูลอื่นใช้ผ่าน FILE_STORAGE
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/integrations/file-storage/nfs-storage.service.ts`](nfs-storage.service.ts.md)
-- [`backend/src/integrations/file-storage/s3-storage.service.ts`](s3-storage.service.ts.md)
+- [`backend/src/config/storage.config.ts`](../../config/storage.config.ts.md) — `storageConfig`
+- [`backend/src/integrations/file-storage/file-storage.interface.ts`](file-storage.interface.ts.md) — `FILE_STORAGE`
+- [`backend/src/integrations/file-storage/nfs-storage.service.ts`](nfs-storage.service.ts.md) — `NfsStorageService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/app.module.ts`](../../app.module.ts.md)
-- [`backend/src/worker/worker.module.ts`](../../worker/worker.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `FileStorageModule`
 
-```ts
-import { Global, Module } from '@nestjs/common';
-```
-
-ดึงป้าย @Global และ @Module
-
-**บรรทัด 2**
-
-```ts
-import { NfsStorageService } from './nfs-storage.service.ts';
-```
-
-ดึงที่เก็บแบบ NFS
-
-**บรรทัด 3**
-
-```ts
-import { S3StorageService } from './s3-storage.service.ts';
-```
-
-ดึงที่เก็บแบบ S3
-
-**บรรทัด 5**
-
-```ts
-/** TODO: provide FILE_STORAGE ตาม storageConfig.provider */
-```
-
-ป้ายยังไม่ได้ทำ: เลือกที่เก็บตามค่าตั้ง
-
-**บรรทัด 6**
-
-```ts
-@Global()
-```
-
-ทุกโมดูลใช้ได้
-
-**บรรทัด 7–10**
-
-```ts
-@Module({
-  providers: [NfsStorageService, S3StorageService],
-  exports: [NfsStorageService, S3StorageService],
-})
-```
-
-สร้างที่เก็บทั้งสองแบบ และให้ยืมออกไป
-
-**บรรทัด 11**
+Module (ทะเบียนโมดูล) · export · [บรรทัด 7](../../../../../../backend/src/integrations/file-storage/file-storage.module.ts#L7)
 
 ```ts
 export class FileStorageModule {}
 ```
 
-ประกาศ class FileStorageModule
+ที่เก็บไฟล์: ใช้ NAS ผ่าน NFS (ADR-0004) — inject ด้วย @Inject(FILE_STORAGE)

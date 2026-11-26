@@ -1,82 +1,25 @@
 # `backend/vitest.config.ts`
 
-> [หน้ารวม](../README.md) · [โฟลเดอร์ `backend/`](README.md) · ไฟล์จริง: [`backend/vitest.config.ts`](../../../backend/vitest.config.ts)
+[หน้ารวม](../README.md) · [โฟลเดอร์ `backend/`](README.md) · ไฟล์จริง: [`backend/vitest.config.ts`](../../../backend/vitest.config.ts) · 13 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ค่าตั้งของ Vitest (เครื่องมือรันเทสต์) สำหรับเทสต์ทีละส่วน
+ค่าตั้งเครื่องมือทดสอบ Vitest สำหรับ unit test (npm test)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ไลบรารีภายนอก:** `vitest/config`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-import { defineConfig } from 'vitest/config';
-```
+### `default`
 
-ดึงตัวช่วยเขียนค่าตั้ง
-
-**บรรทัด 3**
+ส่งออกหลัก (export default) · export · [บรรทัด 3](../../../backend/vitest.config.ts#L3)
 
 ```ts
 export default defineConfig({
 ```
-
-เริ่มค่าตั้ง
-
-**บรรทัด 4–6**
-
-```ts
-  // Resolves the path aliases declared in tsconfig.json, including the ones
-  // added by `nest g library`. Requires Vite 8, which ships this option.
-  resolve: { tsconfigPaths: true },
-```
-
-ให้เข้าใจทางลัด path ที่ตั้งไว้ใน tsconfig.json (คอมเมนต์อธิบายมาจากแม่แบบ)
-
-**บรรทัด 7**
-
-```ts
-  test: {
-```
-
-เริ่มค่าตั้งเทสต์
-
-**บรรทัด 8**
-
-```ts
-    globals: true,
-```
-
-ให้ใช้ describe / it / expect ได้โดยไม่ต้อง import
-
-**บรรทัด 9**
-
-```ts
-    root: './',
-```
-
-โฟลเดอร์รากของเทสต์
-
-**บรรทัด 10**
-
-```ts
-    include: ['**/*.spec.ts'],
-```
-
-รันเฉพาะไฟล์ที่ลงท้ายด้วย .spec.ts
-
-**บรรทัด 11–12**
-
-```ts
-  },
-});
-```
-
-ปิดค่าตั้ง

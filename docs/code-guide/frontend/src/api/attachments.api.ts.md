@@ -1,111 +1,105 @@
 # `frontend/src/api/attachments.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/attachments.api.ts`](../../../../../frontend/src/api/attachments.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/attachments.api.ts`](../../../../../frontend/src/api/attachments.api.ts) · 54 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันเรื่องไฟล์แนบ (รูป/เอกสาร) ของ Request — รูปแบบเดียวกับ auth.api.ts
+เรียก API ไฟล์แนบของ Request: รายการ อัปโหลด (ย่อรูปก่อนส่ง) ดาวน์โหลด ลบ และสร้าง URL เปิดไฟล์
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
-- [`frontend/src/types/attachment.ts`](../types/attachment.ts.md)
+- [`frontend/src/types/attachment.ts`](../types/attachment.ts.md) — `Attachment`, `AttachmentKind`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `mock`
+- [`frontend/src/api/client.ts`](client.ts.md) — `apiUrl`, `del`, `download`, `get`, `upload`
+- [`frontend/src/utils/file.ts`](../utils/file.ts.md) — `downscaleImage`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`frontend/src/api/inspections.api.ts`](inspections.api.ts.md)
+- [`frontend/src/api/work-orders.api.ts`](work-orders.api.ts.md)
 - [`frontend/src/components/detail/sections/ReportSection.tsx`](../components/detail/sections/ReportSection.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `attachmentUrl`
 
-```ts
-import type { Attachment, AttachmentKind } from '../types/attachment'
-```
-
-ดึงชนิดข้อมูลไฟล์แนบ และชนิดไฟล์ (image = รูป / file = เอกสาร)
-
-**บรรทัด 2**
+ฟังก์ชัน · export · [บรรทัด 8](../../../../../frontend/src/api/attachments.api.ts#L8)
 
 ```ts
-import { env } from '../config/env'
+export const attachmentUrl = (recordId: string, attachmentId: string) => apiUrl(`/records/${recordId}/attachments/${attachmentId}`)
 ```
 
-ดึงค่าตั้ง
+URL เปิดไฟล์ (cookie ล็อกอินแนบไปเอง — ใช้กับ <img src> / ลิงก์เปิดไฟล์ได้)
 
-**บรรทัด 4–5**
+### `withUrl`
+
+ฟังก์ชัน · [บรรทัด 9](../../../../../frontend/src/api/attachments.api.ts#L9)
 
 ```ts
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
+const withUrl = (recordId: string, a: Attachment): Attachment => ({ ...a, url: attachmentUrl(recordId, a.id) })
 ```
 
-ฟังก์ชันย่อโหลด backend ปลอม
+### `listAttachments`
 
-**บรรทัด 7–12**
+ฟังก์ชัน · export · [บรรทัด 12](../../../../../frontend/src/api/attachments.api.ts#L12)
 
 ```ts
-/** รายการไฟล์แนบ */
-export async function listAttachments(recordId: string, kind?: AttachmentKind): Promise<Attachment[]> {
-  if (env.useMock) return (await mock()).listAttachments(recordId, kind)
-  // TODO: GET /records/:id/attachments?kind=
-  return []
-}
+export async function listAttachments(recordId: string, kind?: AttachmentKind): Promise<Attachment[]>
 ```
 
-listAttachments — รายการไฟล์แนบของ Request (เลือกเฉพาะรูปหรือเฉพาะเอกสารได้): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+รายการไฟล์แนบ
 
-**บรรทัด 14–18**
+### `uploadTo`
+
+ฟังก์ชัน · export · [บรรทัด 18](../../../../../frontend/src/api/attachments.api.ts#L18)
 
 ```ts
-/** + Image / + File */
-export async function uploadAttachment(recordId: string, kind: AttachmentKind, file: File): Promise<void> {
-  if (env.useMock) return (await mock()).uploadAttachment(recordId, kind, file)
-  // TODO: POST /records/:id/attachments (multipart)
-}
+export async function uploadTo(base: string, kind: AttachmentKind, file: File): Promise<void>
 ```
 
-uploadAttachment — อัปโหลดไฟล์ (ปุ่ม + Image / + File): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต (multipart = รูปแบบส่งไฟล์)
+อัปโหลดไปที่ path — รูปย่อก่อนส่ง (ประหยัดพื้นที่ NAS / เน็ต) ย่อไม่ได้ใช้ไฟล์เดิม
 
-**บรรทัด 20–25**
+### `uploadAttachment`
+
+ฟังก์ชัน · export · [บรรทัด 30](../../../../../frontend/src/api/attachments.api.ts#L30)
 
 ```ts
-/** View / Open / Download — คืนไฟล์เป็น Blob */
-export async function downloadAttachment(recordId: string, attachmentId: string): Promise<Blob | null> {
-  if (env.useMock) return (await mock()).downloadAttachment(recordId, attachmentId)
-  // TODO: GET /records/:id/attachments/:attachmentId
-  return null
-}
+export async function uploadAttachment(recordId: string, kind: AttachmentKind, file: File): Promise<void>
 ```
 
-downloadAttachment — ดาวน์โหลด/เปิดไฟล์ 1 ไฟล์: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
++ Image / + File
 
-**บรรทัด 27–32**
+### `downloadAttachment`
+
+ฟังก์ชัน · export · [บรรทัด 36](../../../../../frontend/src/api/attachments.api.ts#L36)
 
 ```ts
-/** Download all images / files เป็น .zip */
-export async function downloadAllZip(recordId: string, kind: AttachmentKind): Promise<Blob | null> {
-  if (env.useMock) return (await mock()).downloadAllZip(recordId, kind)
-  // TODO: GET /records/:id/attachments.zip?kind=
-  return null
-}
+export async function downloadAttachment(recordId: string, attachmentId: string): Promise<Blob | null>
 ```
 
-downloadAllZip — ดาวน์โหลดรูปทั้งหมดหรือเอกสารทั้งหมดรวมเป็นไฟล์ .zip: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+View / Open / Download — คืนไฟล์เป็น Blob
 
-**บรรทัด 34–38**
+### `downloadAllZip`
+
+ฟังก์ชัน · export · [บรรทัด 42](../../../../../frontend/src/api/attachments.api.ts#L42)
 
 ```ts
-/** ลบไฟล์แนบ */
-export async function deleteAttachment(recordId: string, attachmentId: string): Promise<void> {
-  if (env.useMock) return (await mock()).deleteAttachment(recordId, attachmentId)
-  // TODO: DELETE /records/:id/attachments/:attachmentId
-}
+export async function downloadAllZip(recordId: string, kind: AttachmentKind): Promise<Blob | null>
 ```
 
-deleteAttachment — ลบไฟล์แนบ: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+Download all images / files เป็น .zip
+
+### `deleteAttachment`
+
+ฟังก์ชัน · export · [บรรทัด 50](../../../../../frontend/src/api/attachments.api.ts#L50)
+
+```ts
+export async function deleteAttachment(recordId: string, attachmentId: string): Promise<void>
+```
+
+ลบไฟล์แนบ

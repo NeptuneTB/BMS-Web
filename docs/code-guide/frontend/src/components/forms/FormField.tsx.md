@@ -1,59 +1,21 @@
 # `frontend/src/components/forms/FormField.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/forms/`](README.md) · ไฟล์จริง: [`frontend/src/components/forms/FormField.tsx`](../../../../../../frontend/src/components/forms/FormField.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/forms/`](README.md) · ไฟล์จริง: [`frontend/src/components/forms/FormField.tsx`](../../../../../../frontend/src/components/forms/FormField.tsx) · 11 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงช่องกรอกฟอร์มที่แสดงข้อความผิดพลาดใต้ช่อง — ยังไม่ได้ทำ
+ช่องฟอร์มพร้อมข้อความ error (โครงเปล่า ยังไม่ถูกใช้)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `FormField`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–5**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 8](../../../../../../frontend/src/components/forms/FormField.tsx#L8)
 
 ```tsx
-type FormFieldProps = {
-  name: string
-  label: string
-  children?: React.ReactNode
-}
+export default function FormField(_props: FormFieldProps)
 ```
 
-รับค่า name (ชื่อช่อง), label (ป้ายชื่อ), children (ตัวช่องกรอก)
-
-**บรรทัด 7**
-
-```tsx
-/** ช่องฟอร์มที่ผูกกับ React Hook Form + แสดง error จาก Zod */
-```
-
-คอมเมนต์: ตั้งใจใช้คู่กับ React Hook Form และ Zod (เครื่องมือจัดการฟอร์มและตรวจข้อมูล)
-
-**บรรทัด 8**
-
-```tsx
-export default function FormField(_props: FormFieldProps) {
-```
-
-ประกาศชิ้นส่วน (ยังไม่ใช้ค่าที่รับมา)
-
-**บรรทัด 9**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 10**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+ช่องฟอร์มที่ผูกกับ React Hook Form + แสดง error จาก Zod

@@ -1,258 +1,84 @@
 # `backend/src/modules/inspection-occurrences/entities/record.entity.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/entities/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/entities/record.entity.ts`](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/entities/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/entities/record.entity.ts`](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts) · 83 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-รูปร่างข้อมูลของ "รอบตรวจ / Request / ปฏิทิน" — บอกว่าข้อมูลหนึ่งรายการมีช่องอะไรบ้าง ชนิดอะไร
+รูปแบบข้อมูล Request ที่ส่งให้หน้าเว็บ: รายการเต็ม / แบบย่อ, ผู้ลงนาม, ไฟล์แนบ, งานที่กำลังจะมาถึง, คำขอเลื่อน/ข้ามรอบ
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/common/enums/record-status.enum.ts`](../../../common/enums/record-status.enum.ts.md)
-- [`backend/src/modules/attachments/entities/attachment.entity.ts`](../../attachments/entities/attachment.entity.ts.md)
+- [`backend/src/common/enums/record-status.enum.ts`](../../../common/enums/record-status.enum.ts.md) — `RecordStatus`
+- [`backend/src/common/enums/recurrence.enum.ts`](../../../common/enums/recurrence.enum.ts.md) — `RecurrenceUnit`
+- [`backend/src/modules/equipment/entities/equipment.entity.ts`](../../equipment/entities/equipment.entity.ts.md) — `Equipment`
 
-## อธิบายทีละบรรทัด
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-> เลขบรรทัดตรงกับไฟล์จริง
+- [`backend/src/modules/inspection-occurrences/record.mapper.ts`](../record.mapper.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../records.service.ts.md)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import type { RecordStatus } from '../../../common/enums/record-status.enum.ts';
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึงชนิดข้อมูล RecordStatus มาใช้ — จากไฟล์ record-status.enum.ts
+### `SignatureBlock`
 
-**บรรทัด 2**
-
-```ts
-import type { Attachment } from '../../attachments/entities/attachment.entity.ts';
-```
-
-ดึงชนิดข้อมูล Attachment มาใช้ — จากไฟล์ attachment.entity.ts
-
-**บรรทัด 4**
-
-```ts
-/** ผู้ลงนาม (Service Person / Customer) */
-```
-
-คอมเมนต์: ผู้ลงนาม (Service Person / Customer)
-
-**บรรทัด 5**
+ชนิดข้อมูล (type) · export · [บรรทัด 6](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts#L6)
 
 ```ts
 export interface SignatureBlock {
 ```
 
-เริ่มประกาศ รูปร่างข้อมูล SignatureBlock และส่งออกให้ไฟล์อื่นใช้
+ผู้ลงนาม (Service Person / Customer)
 
-**บรรทัด 6**
+### `AttachmentInfo`
 
-```ts
-  company: string;
-```
-
-company — บริษัท (ข้อความ)
-
-**บรรทัด 7**
+ชนิดข้อมูล (type) · export · [บรรทัด 14](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts#L14)
 
 ```ts
-  name: string;
+export interface AttachmentInfo {
 ```
 
-name — ชื่อ (ข้อความ)
+ไฟล์แนบแบบย่อ (หน้าเว็บสร้าง URL เองจาก id)
 
-**บรรทัด 8**
+### `MaintenanceRecord`
 
-```ts
-  signature: string; // data URL ของลายเซ็น
-```
-
-signature — รูปลายเซ็น (ข้อความ) — data URL ของลายเซ็น
-
-**บรรทัด 9**
-
-```ts
-  date: string; // YYYY-MM-DD
-```
-
-date — วันที่ (ข้อความ) — YYYY-MM-DD
-
-**บรรทัด 10**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
-
-**บรรทัด 12**
-
-```ts
-/** รายการ Request / งานตรวจสอบ 1 รายการ */
-```
-
-คอมเมนต์: รายการ Request / งานตรวจสอบ 1 รายการ
-
-**บรรทัด 13**
+ชนิดข้อมูล (type) · export · [บรรทัด 22](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts#L22)
 
 ```ts
 export interface MaintenanceRecord {
 ```
 
-เริ่มประกาศ รูปร่างข้อมูล MaintenanceRecord และส่งออกให้ไฟล์อื่นใช้
+รายการ Request / งานตรวจสอบ 1 รายการ (เวลาเป็น ms ตั้งแต่ epoch) — สถานะเป็นรหัส หน้าเว็บแปลงเป็นภาษาไทย
 
-**บรรทัด 14**
+### `RecordSummary`
 
-```ts
-  id: string; // เช่น R0001
-```
-
-id — รหัส (ข้อความ) — เช่น R0001
-
-**บรรทัด 15**
+ชนิดข้อมูล (type) · export · [บรรทัด 49](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts#L49)
 
 ```ts
-  deviceId: string;
+export interface RecordSummary {
 ```
 
-deviceId — รหัสอุปกรณ์ (ข้อความ)
+รายการแบบย่อ + อุปกรณ์ (Home / My Request / ปฏิทิน)
 
-**บรรทัด 16**
+### `NotificationItem`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 59](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts#L59)
 
 ```ts
-  date: string; // YYYY-MM-DD
+export interface NotificationItem {
 ```
 
-date — วันที่ (ข้อความ) — YYYY-MM-DD
+รายการแจ้งเตือนในกระดิ่ง / งานที่กำลังจะมาถึง
 
-**บรรทัด 17**
+### `ScheduleChangeInfo`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 69](../../../../../../../backend/src/modules/inspection-occurrences/entities/record.entity.ts#L69)
 
 ```ts
-  status: RecordStatus;
+export interface ScheduleChangeInfo {
 ```
 
-status — สถานะ (ชนิด RecordStatus)
-
-**บรรทัด 18**
-
-```ts
-  service: string;
-```
-
-service — บริการ (ข้อความ)
-
-**บรรทัด 19**
-
-```ts
-  description: string;
-```
-
-description — รายละเอียด (ข้อความ)
-
-**บรรทัด 20**
-
-```ts
-  location: string;
-```
-
-location — ตำแหน่ง (ข้อความ)
-
-**บรรทัด 21**
-
-```ts
-  servicePerson: SignatureBlock;
-```
-
-servicePerson — ผู้ลงนามฝั่งช่าง (ชนิด SignatureBlock)
-
-**บรรทัด 22**
-
-```ts
-  customer: SignatureBlock;
-```
-
-customer — ผู้ลงนามฝั่งลูกค้า (ชนิด SignatureBlock)
-
-**บรรทัด 23**
-
-```ts
-  inspection: Record<string, unknown>; // ผลตรวจของฟอร์มไฟฟ้า (key = InspectionField.k)
-```
-
-inspection — ค่าที่กรอกในแบบฟอร์มตรวจ (ชนิด Record<string, unknown>) — ผลตรวจของฟอร์มไฟฟ้า (key = InspectionField.k)
-
-**บรรทัด 24**
-
-```ts
-  images: Attachment[];
-```
-
-images — รูปที่แนบ (ชนิด Attachment[])
-
-**บรรทัด 25**
-
-```ts
-  files: Attachment[];
-```
-
-files — เอกสารที่แนบ (ชนิด Attachment[])
-
-**บรรทัด 26**
-
-```ts
-  createdBy: string; // username ผู้แจ้ง
-```
-
-createdBy — ผู้สร้าง (ข้อความ) — username ผู้แจ้ง
-
-**บรรทัด 27**
-
-```ts
-  createdAt: number;
-```
-
-createdAt — เวลาที่สร้าง (ตัวเลข)
-
-**บรรทัด 28**
-
-```ts
-  autoConfirmHours?: number | null; // ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (null = Admin ต้องยืนยันเอง) — กำหนดตอนสร้าง Request
-```
-
-autoConfirmHours — ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (ไม่บังคับ; null = Admin ต้องยืนยันเอง) กำหนดตอนสร้าง Request
-
-**บรรทัด 29**
-
-```ts
-  submittedAt?: number | null; // เวลาที่ช่างส่งงาน (เข้าสถานะ Pending Confirmation)
-```
-
-submittedAt — เวลาที่ช่างส่งงาน (เข้าสถานะ รอการยืนยัน) ใช้เริ่มนับเวลายืนยันอัตโนมัติ
-
-**บรรทัด 30**
-
-```ts
-  confirmedBy?: string | null; // ผู้ยืนยัน — 'auto' = ระบบยืนยันอัตโนมัติ
-```
-
-confirmedBy — ผู้ยืนยัน (username) หรือ 'auto' ถ้าระบบยืนยันอัตโนมัติ
-
-**บรรทัด 31**
-
-```ts
-  confirmedAt?: number | null;
-```
-
-confirmedAt — เวลาที่ยืนยัน
-
-**บรรทัด 32**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+คำขอเลื่อน / ข้ามรอบ

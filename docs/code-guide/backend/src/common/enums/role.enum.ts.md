@@ -1,79 +1,47 @@
 # `backend/src/common/enums/role.enum.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/role.enum.ts`](../../../../../../backend/src/common/enums/role.enum.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/role.enum.ts`](../../../../../../backend/src/common/enums/role.enum.ts) · 12 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-รายชื่อบทบาทผู้ใช้ 4 แบบ (ตรงกับหน้าเว็บ)
+บทบาทผู้ใช้ 4 แบบ: SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
 
 ## เชื่อมกับไฟล์อื่น
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-- [`backend/src/common/decorators/roles.decorator.ts`](../decorators/roles.decorator.ts.md)
+- [`backend/src/common/auth/auth-user.ts`](../auth/auth-user.ts.md)
+- [`backend/src/modules/notifications/dto/notification-rule.dto.ts`](../../modules/notifications/dto/notification-rule.dto.ts.md)
+- [`backend/src/modules/notifications/notification-generator.service.ts`](../../modules/notifications/notification-generator.service.ts.md)
+- [`backend/src/modules/roles-permissions/permissions.service.ts`](../../modules/roles-permissions/permissions.service.ts.md)
+- [`backend/src/modules/roles-permissions/roles-permissions.controller.ts`](../../modules/roles-permissions/roles-permissions.controller.ts.md)
+- [`backend/src/modules/roles-permissions/roles-permissions.service.ts`](../../modules/roles-permissions/roles-permissions.service.ts.md)
 - [`backend/src/modules/users/dto/create-user.dto.ts`](../../modules/users/dto/create-user.dto.ts.md)
 - [`backend/src/modules/users/dto/update-user.dto.ts`](../../modules/users/dto/update-user.dto.ts.md)
 - [`backend/src/modules/users/entities/user.entity.ts`](../../modules/users/entities/user.entity.ts.md)
+- [`backend/src/modules/users/users.controller.ts`](../../modules/users/users.controller.ts.md)
+- [`backend/src/modules/users/users.repository.ts`](../../modules/users/users.repository.ts.md)
+- [`backend/src/modules/users/users.service.ts`](../../modules/users/users.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1–4**
+### `Role`
 
-```ts
-/**
- * บทบาทผู้ใช้ (ADR-0002)
- * mockup เดิม: admin L1 → SuperAdmin, admin L2 → Admin, tech → Technician, user → Viewer
- */
-```
-
-คอมเมนต์: บทบาทตาม ADR-0002 และการจับคู่กับบทบาทเดิมใน mockup
-
-**บรรทัด 5**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 5](../../../../../../backend/src/common/enums/role.enum.ts#L5)
 
 ```ts
-export enum Role {
+export const Role = {
 ```
 
-เริ่มรายการ Role
+บทบาทผู้ใช้ (ADR-0002)
+mockup เดิม: admin L1 → SuperAdmin, admin L2 → Admin, tech → Technician, user → Viewer
 
-**บรรทัด 6**
+### `Role`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 11](../../../../../../backend/src/common/enums/role.enum.ts#L11)
 
 ```ts
-  SuperAdmin = 'SUPER_ADMIN', // จัดการบัญชีได้ทุกบทบาท รวม Admin คนอื่น
+export type Role = (typeof Role)[keyof typeof Role];
 ```
-
-SuperAdmin — จัดการบัญชีได้ทุกบทบาท รวม Admin คนอื่น
-
-**บรรทัด 7**
-
-```ts
-  Admin = 'ADMIN', // จัดการบัญชีช่าง/ผู้ใช้ทั่วไป + อนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order
-```
-
-Admin — จัดการบัญชีช่าง/ผู้ใช้ทั่วไป, แจ้งงาน (My Request) และอนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิดงานซ่อม
-
-**บรรทัด 8**
-
-```ts
-  Technician = 'TECHNICIAN', // กรอกผลตรวจ + ส่งคำขอเลื่อน/ข้ามรอบ
-```
-
-Technician — กรอกผลตรวจ และส่งคำขอเลื่อน/ข้ามรอบ
-
-**บรรทัด 9**
-
-```ts
-  Viewer = 'VIEWER', // ดูอย่างเดียว + My Request
-```
-
-Viewer — ดูข้อมูลอย่างเดียว (ไม่มี My Request)
-
-**บรรทัด 10**
-
-```ts
-}
-```
-
-ปิดรายการ

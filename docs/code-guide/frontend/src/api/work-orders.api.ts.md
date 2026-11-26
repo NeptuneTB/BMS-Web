@@ -1,114 +1,173 @@
 # `frontend/src/api/work-orders.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/work-orders.api.ts`](../../../../../frontend/src/api/work-orders.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/work-orders.api.ts`](../../../../../frontend/src/api/work-orders.api.ts) · 113 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันเรื่องงานซ่อม (Work Order) — ยังไม่ได้ทำทุกฟังก์ชัน (มีแค่ชื่อกับ TODO) และยังไม่มีหน้าไหนเรียกใช้
+เรียก API Work Order: รายการ รายละเอียด เปิดงาน แก้ไข มอบหมาย เปลี่ยนสถานะ ไฟล์แนบ — แปลงสถานะเป็นภาษาไทย
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`frontend/src/types/attachment.ts`](../types/attachment.ts.md) — `Attachment`, `AttachmentKind`
+- [`frontend/src/types/work-order.ts`](../types/work-order.ts.md) — `Assignee`, `WorkOrder`, `WorkOrderDetail`, `WorkOrderPriority`, `WorkOrderStatus`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `realBackendOnly`
+- [`frontend/src/api/client.ts`](client.ts.md) — `apiUrl`, `del`, `download`, `get`, `patch`, `post`
+- [`frontend/src/api/attachments.api.ts`](attachments.api.ts.md) — `uploadTo`
+- [`frontend/src/api/status-codes.ts`](status-codes.ts.md) — `statusToThai`, `woPriorityToCode`, `woPriorityToThai`, `woStatusToCode`, `woStatusToThai`, `RecordStatusCode`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-**บรรทัด 1–4**
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../pages/work-orders/WorkOrderDetail.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](../pages/work-orders/WorkOrderForm.tsx.md)
+- [`frontend/src/pages/work-orders/index.tsx`](../pages/work-orders/index.tsx.md)
 
-```ts
-/** รายการ */
-export function listWorkOrders(query?: unknown) {
-  // TODO
-}
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-listWorkOrders — รายการงานซ่อม (กรองได้)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 6–9**
+### `fromApi`
 
-```ts
-/** รายละเอียด */
-export function getWorkOrder(id: string) {
-  // TODO
-}
-```
-
-getWorkOrder — รายละเอียดงานซ่อม 1 งาน
-
-**บรรทัด 11–14**
+ฟังก์ชัน · [บรรทัด 9](../../../../../frontend/src/api/work-orders.api.ts#L9)
 
 ```ts
-/** แจ้งซ่อม */
-export function createWorkOrder(data: unknown) {
-  // TODO
-}
+const fromApi = <T extends WorkOrder>(w: T): T => ({ ...w, status: woStatusToThai(w.status), priority: woPriorityToThai(w.priority) })
 ```
 
-createWorkOrder — แจ้งซ่อม (สร้างงานใหม่)
+### `workOrderAttachmentUrl`
 
-**บรรทัด 16–19**
+ฟังก์ชัน · export · [บรรทัด 12](../../../../../frontend/src/api/work-orders.api.ts#L12)
 
 ```ts
-/** เปลี่ยนสถานะ */
-export function changeWorkOrderStatus(id: string, to: string, note?: string) {
-  // TODO
-}
+export const workOrderAttachmentUrl = (id: string, attachmentId: string) => apiUrl(`/work-orders/${id}/attachments/${attachmentId}`)
 ```
 
-changeWorkOrderStatus — เปลี่ยนสถานะงาน พร้อมหมายเหตุ
+URL เปิดไฟล์แนบของ Work Order
 
-**บรรทัด 21–24**
+### `WorkOrderFilter`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 14](../../../../../frontend/src/api/work-orders.api.ts#L14)
 
 ```ts
-/** มอบหมาย */
-export function assignWorkOrder(id: string, userId: string) {
-  // TODO
-}
+export interface WorkOrderFilter {
 ```
 
-assignWorkOrder — มอบหมายงานให้ช่าง
+### `listWorkOrders`
 
-**บรรทัด 26–29**
+ฟังก์ชัน · export · [บรรทัด 22](../../../../../frontend/src/api/work-orders.api.ts#L22)
 
 ```ts
-/** บันทึกซ่อม */
-export function addWorkOrderNote(id: string, note: string) {
-  // TODO
-}
+export async function listWorkOrders(f: WorkOrderFilter = {}): Promise<WorkOrder[]>
 ```
 
-addWorkOrderNote — บันทึกข้อความการซ่อม
+### `getWorkOrder`
 
-**บรรทัด 31–34**
+ฟังก์ชัน · export · [บรรทัด 34](../../../../../frontend/src/api/work-orders.api.ts#L34)
 
 ```ts
-/** ประวัติซ่อม */
-export function getRepairHistory(equipmentId: string) {
-  // TODO
-}
+export async function getWorkOrder(id: string): Promise<WorkOrderDetail>
 ```
 
-getRepairHistory — ประวัติการซ่อมของอุปกรณ์
+#### `getWorkOrder › url`
 
-**บรรทัด 36–39**
+ฟังก์ชันย่อย · [บรรทัด 37](../../../../../frontend/src/api/work-orders.api.ts#L37)
 
 ```ts
-/** ขอปิดงาน (สถานะเป็น รออนุมัติปิดงาน) */
-export function requestCloseWorkOrder(id: string, note?: string) {
-  // TODO: POST /work-orders/:id/close-request
-}
+const url = (a: Attachment) => ({ ...a, url: workOrderAttachmentUrl(id, a.id) })
 ```
 
-requestCloseWorkOrder — ขอปิดงาน สถานะจะเป็น "รออนุมัติปิดงาน"
+### `WorkOrderInput`
 
-**บรรทัด 41–44**
+ชนิดข้อมูล (type) · export · [บรรทัด 51](../../../../../frontend/src/api/work-orders.api.ts#L51)
 
 ```ts
-/** Admin อนุมัติ / ไม่อนุมัติ การปิดงาน */
-export function decideCloseWorkOrder(id: string, approve: boolean, note?: string) {
-  // TODO: POST /work-orders/:id/close/approve | /reject
-}
+export interface WorkOrderInput {
 ```
 
-decideCloseWorkOrder — Admin อนุมัติหรือไม่อนุมัติการปิดงาน
+### `createWorkOrder`
+
+ฟังก์ชัน · export · [บรรทัด 62](../../../../../frontend/src/api/work-orders.api.ts#L62)
+
+```ts
+export async function createWorkOrder(data: WorkOrderInput): Promise<{ id: string; code: string }>
+```
+
+เปิด Work Order — คืน { id, code }
+
+### `updateWorkOrder`
+
+ฟังก์ชัน · export · [บรรทัด 67](../../../../../frontend/src/api/work-orders.api.ts#L67)
+
+```ts
+export async function updateWorkOrder( id: string, data: Partial<{ title: string; description: string; priority: WorkOrderPriority; dueDate: string | null }>, ): Promise<void>
+```
+
+### `listAssignees`
+
+ฟังก์ชัน · export · [บรรทัด 75](../../../../../frontend/src/api/work-orders.api.ts#L75)
+
+```ts
+export async function listAssignees(): Promise<Assignee[]>
+```
+
+### `assignWorkOrder`
+
+ฟังก์ชัน · export · [บรรทัด 80](../../../../../frontend/src/api/work-orders.api.ts#L80)
+
+```ts
+export async function assignWorkOrder(id: string, assignedToId: string): Promise<void>
+```
+
+### `WorkOrderAction`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 86](../../../../../frontend/src/api/work-orders.api.ts#L86)
+
+```ts
+export type WorkOrderAction = 'start' | 'hold' | 'request-close' | 'approve-close' | 'reject-close' | 'close' | 'cancel'
+```
+
+การเปลี่ยนสถานะ (ตรงกับ endpoint ของ backend)
+
+### `workOrderAction`
+
+ฟังก์ชัน · export · [บรรทัด 88](../../../../../frontend/src/api/work-orders.api.ts#L88)
+
+```ts
+export async function workOrderAction(id: string, action: WorkOrderAction, body: { note?: string; repairNotes?: string } = {}): Promise<void>
+```
+
+### `addWorkOrderComment`
+
+ฟังก์ชัน · export · [บรรทัด 94](../../../../../frontend/src/api/work-orders.api.ts#L94)
+
+```ts
+export async function addWorkOrderComment(id: string, note: string): Promise<void>
+```
+
+บันทึกความคืบหน้า
+
+### `uploadWorkOrderAttachment`
+
+ฟังก์ชัน · export · [บรรทัด 99](../../../../../frontend/src/api/work-orders.api.ts#L99)
+
+```ts
+export async function uploadWorkOrderAttachment(id: string, kind: AttachmentKind, file: File): Promise<void>
+```
+
+### `deleteWorkOrderAttachment`
+
+ฟังก์ชัน · export · [บรรทัด 104](../../../../../frontend/src/api/work-orders.api.ts#L104)
+
+```ts
+export async function deleteWorkOrderAttachment(id: string, attachmentId: string): Promise<void>
+```
+
+### `downloadWorkOrderAttachment`
+
+ฟังก์ชัน · export · [บรรทัด 109](../../../../../frontend/src/api/work-orders.api.ts#L109)
+
+```ts
+export async function downloadWorkOrderAttachment(id: string, attachmentId: string): Promise<Blob | null>
+```

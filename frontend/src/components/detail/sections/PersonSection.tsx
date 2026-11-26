@@ -9,7 +9,6 @@ type PersonSectionProps = {
   title: string
   value: SignatureBlock
   canEdit: boolean
-  /** ค่าเริ่มต้นตอนกด Edit ถ้าช่องยังว่าง (เช่น ช่างที่ล็อกอิน -> Service Person) */
   defaults?: Partial<Pick<SignatureBlock, 'company' | 'name'>>
   onSave: (v: SignatureBlock) => Promise<void>
 }

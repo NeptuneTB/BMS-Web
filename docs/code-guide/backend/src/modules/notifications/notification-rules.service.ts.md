@@ -1,117 +1,67 @@
 # `backend/src/modules/notifications/notification-rules.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/notifications/`](README.md) · ไฟล์จริง: [`backend/src/modules/notifications/notification-rules.service.ts`](../../../../../../backend/src/modules/notifications/notification-rules.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/notifications/`](README.md) · ไฟล์จริง: [`backend/src/modules/notifications/notification-rules.service.ts`](../../../../../../backend/src/modules/notifications/notification-rules.service.ts) · 73 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-กฎการแจ้งเตือน: แจ้งล่วงหน้ากี่วัน แจ้งใครบ้าง
+อ่าน / แก้กฎแจ้งเตือน (หนึ่งแถวต่อชนิด)
 
 ## เชื่อมกับไฟล์อื่น
 
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/enums/notification-type.enum.ts`](../../common/enums/notification-type.enum.ts.md) — `NotificationType`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/notifications/dto/notification-rule.dto.ts`](dto/notification-rule.dto.ts.md) — `UpdateNotificationRuleDto`
+- [`backend/src/modules/notifications/notification-rules.meta.ts`](notification-rules.meta.ts.md) — `RULE_META`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
+
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`backend/src/modules/notifications/notification-generator.service.ts`](notification-generator.service.ts.md)
+- [`backend/src/modules/notifications/notifications.controller.ts`](notifications.controller.ts.md)
 - [`backend/src/modules/notifications/notifications.module.ts`](notifications.module.ts.md)
+- [`backend/src/worker/worker.module.ts`](../../worker/worker.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `NotificationRulesService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 10](../../../../../../backend/src/modules/notifications/notification-rules.service.ts#L10)
 
 ```ts
-/** กฎแจ้งเตือน (ปรับได้จาก Settings ไม่ hardcode) */
+export class NotificationRulesService
 ```
 
-คอมเมนต์: กฎแจ้งเตือน (ปรับได้จาก Settings ไม่ hardcode)
+กฎแจ้งเตือน (Settings) — หนึ่งแถวต่อชนิด ใส่ค่าตั้งต้นไว้ใน migration
 
-**บรรทัด 4**
+#### `NotificationRulesService.list`
+
+method · [บรรทัด 17](../../../../../../backend/src/modules/notifications/notification-rules.service.ts#L17)
 
 ```ts
-@Injectable()
+async list()
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+#### `NotificationRulesService.get`
 
-**บรรทัด 5**
+method · [บรรทัด 35](../../../../../../backend/src/modules/notifications/notification-rules.service.ts#L35)
 
 ```ts
-export class NotificationRulesService {
+get(type: NotificationType)
 ```
 
-เริ่มประกาศ class NotificationRulesService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+กฎของชนิดนี้ (null = ไม่มีแถว = ปิด)
 
-**บรรทัด 6**
+#### `NotificationRulesService.update`
+
+method · [บรรทัด 39](../../../../../../backend/src/modules/notifications/notification-rules.service.ts#L39)
 
 ```ts
-  /** อ่านกฎ: 7 / 3 / 1 วันก่อน, วันครบกำหนด, เกินกำหนด */
+async update(type: string, dto: UpdateNotificationRuleDto, actor: AuthUser)
 ```
-
-คอมเมนต์: อ่านกฎ: 7 / 3 / 1 วันก่อน, วันครบกำหนด, เกินกำหนด
-
-**บรรทัด 7–9**
-
-```ts
-  async getRules() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getRules (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** คำนวณว่าต้องแจ้งเมื่อไร ใครบ้าง */
-```
-
-คอมเมนต์: คำนวณว่าต้องแจ้งเมื่อไร ใครบ้าง
-
-**บรรทัด 12–14**
-
-```ts
-  async planNotifications(occurrenceId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน planNotifications รับ รหัสรอบตรวจ (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** กันส่งซ้ำ */
-```
-
-คอมเมนต์: กันส่งซ้ำ
-
-**บรรทัด 17–19**
-
-```ts
-  buildIdempotencyKey(occurrenceId: string, ruleKey: string, channel: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน buildIdempotencyKey รับ รหัสรอบตรวจ, ruleKey, ช่องทาง
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 20**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

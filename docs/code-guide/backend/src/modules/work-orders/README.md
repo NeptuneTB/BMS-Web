@@ -1,20 +1,20 @@
 # `backend/src/modules/work-orders/`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+Work Order (ใบสั่งงานซ่อม): เปิดงาน → มอบหมาย → ทำงาน → ขอปิด → Admin อนุมัติปิด พร้อมประวัติทุกขั้น
 
 ## โฟลเดอร์ย่อย
 
-| โฟลเดอร์ | จำนวนไฟล์ |
-|---|---|
-| [`dto/`](dto/README.md) | 3 |
-| [`entities/`](entities/README.md) | 1 |
-| [`tests/`](tests/README.md) | 1 |
+| โฟลเดอร์ | จำนวนไฟล์ | มีอะไร |
+|---|---|---|
+| [`dto/`](dto/README.md) | 1 | แบบฟอร์มข้อมูลของ Work Order: เปิดงาน แก้ไข มอบหมาย ปิดงาน ตัวกรอง |
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`work-orders.controller.ts`](work-orders.controller.ts.md) | ประตูรับคำขอจากหน้าเว็บของ "งานซ่อม (Work Order)" |
-| [`work-orders.module.ts`](work-orders.module.ts.md) | ประกอบร่างโมดูล "งานซ่อม (Work Order)" |
-| [`work-orders.repository.ts`](work-orders.repository.ts.md) | ตัวติดต่อฐานข้อมูลของ "งานซ่อม (Work Order)" |
-| [`work-orders.service.ts`](work-orders.service.ts.md) | ตัวทำงานหลักของ "งานซ่อม (Work Order)" |
+| [`work-order.mapper.ts`](work-order.mapper.ts.md) | แปลงแถว Work Order และประวัติในฐานข้อมูลเป็นรูปแบบที่หน้าเว็บใช้ |
+| [`work-orders.controller.ts`](work-orders.controller.ts.md) | API Work Order: รายการ ผู้ที่มอบหมายได้ รายละเอียด เปิดงาน แก้ไข มอบหมาย เริ่มงาน ขอปิด อนุมัติ / ส่งกลับ ปิด ยกเลิก เปิดใหม่ |
+| [`work-orders.module.ts`](work-orders.module.ts.md) | ทะเบียนโมดูล Work Order |
+| [`work-orders.service.ts`](work-orders.service.ts.md) | กฎของ Work Order: ลำดับสถานะที่เปลี่ยนได้, ใครทำขั้นไหนได้ (ผู้รับมอบหมาย / ผู้เปิด / Admin), ออกเลขที่ WO-ปี-ลำดับ, บันทึกประวัติทุกขั้น และเขียน event ลง outbox |

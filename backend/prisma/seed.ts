@@ -1,6 +1,91 @@
-/** สร้างข้อมูลตั้งต้น (roles, permissions, reference data, ข้อมูลตัวอย่างจาก mockup) */
-async function main() {
-  // TODO
+import bcrypt from 'bcrypt';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../src/generated/prisma/client.ts';
+import { DEVICES } from '@bms/shared';
+import { DEMO_ACCOUNTS } from '@bms/shared/demo';
+
+try {
+  process.loadEnvFile('.env');
+} catch {
 }
 
-await main();
+const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }),
+});
+const BCRYPT_ROUNDS = 12;
+
+async function seedEquipment() {
+  let added = 0;
+  for (const [i, d] of DEVICES.entries()) {
+    const fixed = {
+      cat: d.cat,
+      name: d.name,
+      tag: d.tag ?? null,
+      form: d.form,
+      hasDetail: d.hasDetail,
+      sortOrder: i,
+    };
+    const exists = await prisma.equipment.findUnique({ where: { id: d.id } });
+    if (exists)
+      await prisma.equipment.update({ where: { id: d.id }, data: fixed });
+    else {
+      await prisma.equipment.create({
+        data: {
+          id: d.id,
+          ...fixed,
+          model: d.model,
+          sn: d.sn,
+          location: d.location,
+        },
+      });
+      added++;
+    }
+  }
+  console.log(`อุปกรณ์: ${DEVICES.length} ตัว (เพิ่มใหม่ ${added})`);
+}
+
+async function seedUsers() {
+  if (process.env.SEED_DEMO_USERS === 'true') {
+    for (const a of DEMO_ACCOUNTS) {
+      const { password, ...rest } = a;
+      await prisma.user.upsert({
+        where: { username: a.username },
+        update: {},
+        create: {
+          ...rest,
+          passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS),
+        },
+      });
+    }
+    console.log(`บัญชีทดสอบ: ${DEMO_ACCOUNTS.length} บัญชี (เฉพาะเครื่องพัฒนา)`);
+  }
+
+  const count = await prisma.user.count();
+  const username = process.env.SEED_ADMIN_USERNAME?.trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD ?? '';
+  if (count === 0 && username) {
+    if (password.length < 12)
+      throw new Error('SEED_ADMIN_PASSWORD ต้องยาวอย่างน้อย 12 ตัวอักษร');
+    await prisma.user.create({
+      data: {
+        username,
+        passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS),
+        role: 'SUPER_ADMIN',
+        firstName: 'Super',
+        lastName: 'Admin',
+      },
+    });
+    console.log(`สร้าง Super Admin คนแรก: ${username}`);
+  } else if (count === 0) {
+    console.log(
+      'ยังไม่มีบัญชี — ตั้ง SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD (หรือ SEED_DEMO_USERS=true บนเครื่องพัฒนา) แล้วรันใหม่',
+    );
+  }
+}
+
+try {
+  await seedEquipment();
+  await seedUsers();
+} finally {
+  await prisma.$disconnect();
+}

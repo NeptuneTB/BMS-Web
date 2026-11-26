@@ -1,318 +1,156 @@
 # `backend/src/modules/work-orders/work-orders.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/work-orders/`](README.md) · ไฟล์จริง: [`backend/src/modules/work-orders/work-orders.service.ts`](../../../../../../backend/src/modules/work-orders/work-orders.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/work-orders/`](README.md) · ไฟล์จริง: [`backend/src/modules/work-orders/work-orders.service.ts`](../../../../../../backend/src/modules/work-orders/work-orders.service.ts) · 475 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "งานซ่อม (Work Order)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+กฎของ Work Order: ลำดับสถานะที่เปลี่ยนได้, ใครทำขั้นไหนได้ (ผู้รับมอบหมาย / ผู้เปิด / Admin), ออกเลขที่ WO-ปี-ลำดับ, บันทึกประวัติทุกขั้น และเขียน event ลง outbox
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `can`, `AuthUser`
+- [`backend/src/common/enums/work-order-status.enum.ts`](../../common/enums/work-order-status.enum.ts.md) — `OPEN_WORK_ORDER_STATUSES`, `WorkOrderStatus`
+- [`backend/src/common/utils/date.util.ts`](../../common/utils/date.util.ts.md) — `isYmd`, `parseYmd`, `todayStr`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Prisma`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/outbox/outbox.service.ts`](../outbox/outbox.service.ts.md) — `OutboxService`
+- [`backend/src/modules/roles-permissions/permissions.service.ts`](../roles-permissions/permissions.service.ts.md) — `PermissionsService`
+- [`backend/src/modules/work-orders/dto/work-order.dto.ts`](dto/work-order.dto.ts.md) — `CreateWorkOrderDto`, `UpdateWorkOrderDto`, `WorkOrderFilterDto`, `WORK_ORDER_STATUSES`
+- [`backend/src/modules/work-orders/work-order.mapper.ts`](work-order.mapper.ts.md) — `LIST_INCLUDE`, `PERSON`, `toEvent`, `toWorkOrder`, `WorkOrderRow`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/work-orders/work-orders.controller.ts`](work-orders.controller.ts.md)
 - [`backend/src/modules/work-orders/work-orders.module.ts`](work-orders.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `WorkOrderAction`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+ชนิดข้อมูล (type) · export · [บรรทัด 72](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L72)
 
 ```ts
-/** แจ้งซ่อม / Work Order / มอบหมาย / ติดตามสถานะ */
+export type WorkOrderAction = keyof typeof ACTIONS;
 ```
 
-คอมเมนต์: แจ้งซ่อม / Work Order / มอบหมาย / ติดตามสถานะ
+### `WorkOrdersService`
 
-**บรรทัด 4**
+Service / Provider · export · [บรรทัด 88](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L88)
 
 ```ts
-@Injectable()
+export class WorkOrdersService
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+Work Order (ใบสั่งงานซ่อม): เปิดงาน → มอบหมาย → ทำงาน → ขอปิดงาน → Admin อนุมัติปิด
+ทุกการเปลี่ยนแปลงเก็บใน work_order_events (ประวัติการซ่อม) + audit log, แจ้งเตือนผ่าน outbox
 
-**บรรทัด 5**
+#### `WorkOrdersService.findAll`
+
+method · [บรรทัด 97](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L97)
 
 ```ts
-export class WorkOrdersService {
+async findAll(f: WorkOrderFilterDto, user: AuthUser)
 ```
 
-เริ่มประกาศ class WorkOrdersService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+#### `WorkOrdersService.findOne`
 
-**บรรทัด 6**
+method · [บรรทัด 131](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L131)
 
 ```ts
-  /** รายการ */
+async findOne(id: string)
 ```
 
-คอมเมนต์: รายการ
+รายละเอียด + ประวัติ + ไฟล์แนบ
 
-**บรรทัด 7–9**
+#### `WorkOrdersService.assignees`
+
+method · [บรรทัด 167](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L167)
 
 ```ts
-  async findAll(query: unknown) {
-    // TODO
-  }
+async assignees()
 ```
 
-ฟังก์ชัน findAll รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+ผู้ที่มอบหมายงานให้ได้ (บัญชีที่ใช้งานอยู่ และบทบาทมีสิทธิ์ทำงานตาม Work Order)
 
-**บรรทัด 11**
+#### `WorkOrdersService.create`
+
+method · [บรรทัด 185](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L185)
 
 ```ts
-  /** รายละเอียด */
+async create(dto: CreateWorkOrderDto, actor: AuthUser)
 ```
 
-คอมเมนต์: รายละเอียด
+#### `WorkOrdersService.update`
 
-**บรรทัด 12–14**
+method · [บรรทัด 262](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L262)
 
 ```ts
-  async findOne(id: string) {
-    // TODO
-  }
+async update(id: string, dto: UpdateWorkOrderDto, actor: AuthUser)
 ```
 
-ฟังก์ชัน findOne รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+แก้หัวข้อ / รายละเอียด / ความเร่งด่วน / กำหนดเสร็จ — ผู้มีสิทธิ์จัดการ หรือผู้เปิดงานขณะยังไม่มีคนรับ
 
-**บรรทัด 16**
+#### `WorkOrdersService.assign`
+
+method · [บรรทัด 306](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L306)
 
 ```ts
-  /** สร้าง */
+async assign(id: string, assignedToId: string, actor: AuthUser)
 ```
 
-คอมเมนต์: สร้าง
+มอบหมาย / เปลี่ยนผู้รับผิดชอบ (OPEN → ASSIGNED, สถานะอื่นคงเดิม)
 
-**บรรทัด 17–19**
+#### `WorkOrdersService.act`
+
+method · [บรรทัด 347](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L347)
 
 ```ts
-  async create(dto: unknown, actorId: string) {
-    // TODO
-  }
+async act( id: string, action: WorkOrderAction, input: { note?: string; repairNotes?: string }, actor: AuthUser, )
 ```
 
-ฟังก์ชัน create รับ ข้อมูลที่ส่งมา, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+เปลี่ยนสถานะตามตาราง ACTIONS
 
-**บรรทัด 21**
+#### `WorkOrdersService.comment`
+
+method · [บรรทัด 431](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L431)
 
 ```ts
-  /** แก้ไข */
+async comment(id: string, note: string, actor: AuthUser)
 ```
 
-คอมเมนต์: แก้ไข
+บันทึกความคืบหน้า (ไม่เปลี่ยนสถานะ) — ผู้รับมอบหมาย ผู้เปิดงาน หรือผู้มีสิทธิ์จัดการ
 
-**บรรทัด 22–24**
+#### `WorkOrdersService.assertAssignee`
+
+method · [บรรทัด 452](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L452)
 
 ```ts
-  async update(id: string, dto: unknown, actorId: string) {
-    // TODO
-  }
+private async assertAssignee(userId: string)
 ```
 
-ฟังก์ชัน update รับ รหัส, ข้อมูลที่ส่งมา, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
+ผู้รับมอบหมายต้องเป็นบัญชีที่ใช้งานอยู่ และบทบาทมีสิทธิ์ทำงานตาม Work Order
 
-**บรรทัด 26**
+#### `WorkOrdersService.nextCode`
+
+method · [บรรทัด 461](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L461)
 
 ```ts
-  /** ลบ */
+private async nextCode(tx: Prisma.TransactionClient)
 ```
 
-คอมเมนต์: ลบ
+เลขที่ถัดไปของปีนี้ (เวลาไทย) เช่น WO-2026-0007
 
-**บรรทัด 27–29**
+### `WorkOrderDto`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 473](../../../../../../backend/src/modules/work-orders/work-orders.service.ts#L473)
 
 ```ts
-  async remove(id: string, actorId: string) {
-    // TODO
-  }
+export type WorkOrderDto = ReturnType<typeof toWorkOrder>;
 ```
-
-ฟังก์ชัน remove รับ รหัส, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 31**
-
-```ts
-  /** เปลี่ยนสถานะตาม workflow */
-```
-
-คอมเมนต์: เปลี่ยนสถานะตาม workflow
-
-**บรรทัด 32–34**
-
-```ts
-  async changeStatus(id: string, to: string, note: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน changeStatus รับ รหัส, สถานะใหม่, หมายเหตุ, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 36**
-
-```ts
-  /** มอบหมาย */
-```
-
-คอมเมนต์: มอบหมาย
-
-**บรรทัด 37–39**
-
-```ts
-  async assign(id: string, userId: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน assign รับ รหัส, รหัสผู้ใช้, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 38: ยังไม่ได้ทำ (TODO)
-- บรรทัด 39: ปิดฟังก์ชัน
-
-**บรรทัด 41**
-
-```ts
-  /** เพิ่ม task */
-```
-
-คอมเมนต์: เพิ่ม task
-
-**บรรทัด 42–44**
-
-```ts
-  async addTask(id: string, dto: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน addTask รับ รหัส, ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 43: ยังไม่ได้ทำ (TODO)
-- บรรทัด 44: ปิดฟังก์ชัน
-
-**บรรทัด 46**
-
-```ts
-  /** แก้ task */
-```
-
-คอมเมนต์: แก้ task
-
-**บรรทัด 47–49**
-
-```ts
-  async updateTask(taskId: string, dto: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน updateTask รับ รหัสงานย่อย, ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 48: ยังไม่ได้ทำ (TODO)
-- บรรทัด 49: ปิดฟังก์ชัน
-
-**บรรทัด 51**
-
-```ts
-  /** บันทึกการซ่อม */
-```
-
-คอมเมนต์: บันทึกการซ่อม
-
-**บรรทัด 52–54**
-
-```ts
-  async addRepairNote(id: string, note: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน addRepairNote รับ รหัส, หมายเหตุ, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 53: ยังไม่ได้ทำ (TODO)
-- บรรทัด 54: ปิดฟังก์ชัน
-
-**บรรทัด 56**
-
-```ts
-  /** ตรวจรับงาน */
-```
-
-คอมเมนต์: ตรวจรับงาน
-
-**บรรทัด 57–59**
-
-```ts
-  async verify(id: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน verify รับ รหัส, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 58: ยังไม่ได้ทำ (TODO)
-- บรรทัด 59: ปิดฟังก์ชัน
-
-**บรรทัด 61**
-
-```ts
-  /** ปิดงาน */
-```
-
-คอมเมนต์: ปิดงาน
-
-**บรรทัด 62–64**
-
-```ts
-  async close(id: string, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน close รับ รหัส, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 63: ยังไม่ได้ทำ (TODO)
-- บรรทัด 64: ปิดฟังก์ชัน
-
-**บรรทัด 66**
-
-```ts
-  /** ประวัติการซ่อมของอุปกรณ์ */
-```
-
-คอมเมนต์: ประวัติการซ่อมของอุปกรณ์
-
-**บรรทัด 67–69**
-
-```ts
-  async history(equipmentId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน history รับ รหัสอุปกรณ์ (ทำงานแบบรอผล)
-- บรรทัด 68: ยังไม่ได้ทำ (TODO)
-- บรรทัด 69: ปิดฟังก์ชัน
-
-**บรรทัด 70**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

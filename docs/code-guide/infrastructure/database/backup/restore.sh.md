@@ -1,39 +1,19 @@
 # `infrastructure/database/backup/restore.sh`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `infrastructure/database/backup/`](README.md) · ไฟล์จริง: [`infrastructure/database/backup/restore.sh`](../../../../../infrastructure/database/backup/restore.sh)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `infrastructure/database/backup/`](README.md) · ไฟล์จริง: [`infrastructure/database/backup/restore.sh`](../../../../../infrastructure/database/backup/restore.sh) · 92 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สคริปต์กู้ฐานข้อมูลจากไฟล์สำรอง — ยังไม่ได้ทำ (เป้า RTO 4 ชม.)
+ทดสอบ restore ลงฐานข้อมูลชั่วคราว (--verify) หรือ restore ทับฐานข้อมูลจริง (หยุดระบบระหว่างทำ) แล้วสรุปจำนวนแถว
 
-## เชื่อมกับไฟล์อื่น
+## ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
-
-## อธิบายทีละบรรทัด
-
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1**
-
-```bash
-#!/usr/bin/env bash
-```
-
-ใช้ bash รันสคริปต์
-
-**บรรทัด 2**
-
-```bash
-# Restore จาก backup (ดู docs/runbooks/database-restore.md)
-```
-
-คอมเมนต์: ขั้นตอนดูใน docs/runbooks/database-restore.md
-
-**บรรทัด 3**
-
-```bash
-# TODO
-```
-
-ยังไม่ได้ทำ
+| ส่วน | บรรทัด | คำอธิบาย |
+|---|---|---|
+| ฟังก์ชัน: `compose` | [12](../../../../../infrastructure/database/backup/restore.sh#L12) |  |
+| ฟังก์ชัน: `app` | [13](../../../../../infrastructure/database/backup/restore.sh#L13) |  |
+| ฟังก์ชัน: `psql_admin` | [14](../../../../../infrastructure/database/backup/restore.sh#L14) |  |
+| ฟังก์ชัน: `log` | [15](../../../../../infrastructure/database/backup/restore.sh#L15) |  |
+| ฟังก์ชัน: `usage` | [17](../../../../../infrastructure/database/backup/restore.sh#L17) | วิธีใช้คำสั่ง |
+| ฟังก์ชัน: `restore_into` | [48](../../../../../infrastructure/database/backup/restore.sh#L48) | สร้างฐานข้อมูลเปล่าแล้ว restore (--exit-on-error: พังกลางทาง = หยุด ไม่ได้ข้อมูลครึ่ง ๆ) |
+| ฟังก์ชัน: `summary` | [57](../../../../../infrastructure/database/backup/restore.sh#L57) | จำนวนแถวของตารางหลัก |

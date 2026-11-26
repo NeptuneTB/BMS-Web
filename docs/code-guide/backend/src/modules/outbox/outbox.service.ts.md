@@ -1,137 +1,111 @@
 # `backend/src/modules/outbox/outbox.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/outbox/`](README.md) · ไฟล์จริง: [`backend/src/modules/outbox/outbox.service.ts`](../../../../../../backend/src/modules/outbox/outbox.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/outbox/`](README.md) · ไฟล์จริง: [`backend/src/modules/outbox/outbox.service.ts`](../../../../../../backend/src/modules/outbox/outbox.service.ts) · 85 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "คิวงานเบื้องหลัง (Outbox)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+เขียน event ลงตาราง outbox_events ใน transaction เดียวกับข้อมูลธุรกิจ, ให้ Worker จองแถวไปส่ง (FOR UPDATE SKIP LOCKED) และบันทึกผลส่ง / ส่งไม่สำเร็จ
 
 ## เชื่อมกับไฟล์อื่น
 
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Prisma`
+- [`backend/src/modules/outbox/outbox.events.ts`](outbox.events.ts.md) — `OutboxEventType`, `OutboxPayloads`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
+
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../inspection-occurrences/records.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/schedule-changes.service.ts`](../inspection-occurrences/schedule-changes.service.ts.md)
 - [`backend/src/modules/outbox/outbox.module.ts`](outbox.module.ts.md)
+- [`backend/src/modules/work-orders/work-orders.service.ts`](../work-orders/work-orders.service.ts.md)
+- [`backend/src/worker/outbox-dispatcher.service.ts`](../../worker/outbox-dispatcher.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `ClaimedEvent`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+ชนิดข้อมูล (type) · export · [บรรทัด 7](../../../../../../backend/src/modules/outbox/outbox.service.ts#L7)
 
 ```ts
-/** Outbox Pattern: เขียน event ใน transaction เดียวกับข้อมูลธุรกิจ */
+export interface ClaimedEvent {
 ```
 
-คอมเมนต์: Outbox Pattern: เขียน event ใน transaction เดียวกับข้อมูลธุรกิจ
+แถวที่ Worker ดึงไปส่ง
 
-**บรรทัด 4**
+### `MAX_DISPATCH_ATTEMPTS`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 15](../../../../../../backend/src/modules/outbox/outbox.service.ts#L15)
 
 ```ts
-@Injectable()
+export const MAX_DISPATCH_ATTEMPTS = 10;
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+ส่งเข้า queue ไม่สำเร็จกี่ครั้งแล้วเลิก (FAILED)
 
-**บรรทัด 5**
+### `OutboxService`
+
+Service / Provider · export · [บรรทัด 21](../../../../../../backend/src/modules/outbox/outbox.service.ts#L21)
 
 ```ts
-export class OutboxService {
+export class OutboxService
 ```
 
-เริ่มประกาศ class OutboxService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+Outbox Pattern (architecture 8.4): เขียน event ใน transaction เดียวกับข้อมูลธุรกิจ
+→ ข้อมูลบันทึกสำเร็จแต่ Redis ล่ม ก็ไม่ทำให้งานต่อเนื่อง (แจ้งเตือน / รอบถัดไป) หาย
 
-**บรรทัด 6**
+#### `OutboxService.add`
+
+method · [บรรทัด 26](../../../../../../backend/src/modules/outbox/outbox.service.ts#L26)
 
 ```ts
-  /** เขียน outbox_events ใน transaction เดียวกัน */
+add<T extends OutboxEventType>( tx: Prisma.TransactionClient, type: T, payload: OutboxPayloads[T], )
 ```
 
-คอมเมนต์: เขียน outbox_events ใน transaction เดียวกัน
+เพิ่ม event — ส่ง `tx` ของ $transaction มาเพื่อให้สำเร็จ/ล้มพร้อมข้อมูลธุรกิจ
 
-**บรรทัด 7–9**
+#### `OutboxService.claim`
+
+method · [บรรทัด 40](../../../../../../backend/src/modules/outbox/outbox.service.ts#L40)
 
 ```ts
-  async enqueue(tx: unknown, type: string, payload: unknown, idempotencyKey: string) {
-    // TODO
-  }
+claim(limit = 50)
 ```
 
-ฟังก์ชัน enqueue รับ tx, ชนิด, payload, idempotencyKey (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+จอง event ที่ถึงเวลาส่ง (FOR UPDATE SKIP LOCKED: Worker หลายตัวไม่ได้ event เดียวกัน)
+— ตั้งสถานะ DISPATCHED ไปก่อน ถ้าส่งเข้า queue ไม่สำเร็จค่อยคืนเป็น PENDING
 
-**บรรทัด 11**
+#### `OutboxService.markDispatchFailed`
+
+method · [บรรทัด 54](../../../../../../backend/src/modules/outbox/outbox.service.ts#L54)
 
 ```ts
-  /** ดึง event ที่ยังไม่ส่ง (lock กันซ้ำ) */
+async markDispatchFailed(e: ClaimedEvent, error: string)
 ```
 
-คอมเมนต์: ดึง event ที่ยังไม่ส่ง (lock กันซ้ำ)
+ส่งเข้า queue ไม่สำเร็จ → ลองใหม่ภายหลัง (เว้นนานขึ้นเรื่อย ๆ) หรือ FAILED เมื่อครบจำนวนครั้ง
 
-**บรรทัด 12–14**
+#### `OutboxService.markProcessFailed`
+
+method · [บรรทัด 69](../../../../../../backend/src/modules/outbox/outbox.service.ts#L69)
 
 ```ts
-  async fetchPending(limit: number) {
-    // TODO
-  }
+async markProcessFailed(id: bigint, error: string)
 ```
 
-ฟังก์ชัน fetchPending รับ limit (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+processor ทำงานไม่สำเร็จจนหมดจำนวนครั้งที่ BullMQ ลองใหม่
 
-**บรรทัด 16**
+#### `OutboxService.stats`
+
+method · [บรรทัด 77](../../../../../../backend/src/modules/outbox/outbox.service.ts#L77)
 
 ```ts
-  /** ทำเครื่องหมายว่าส่งเข้าคิวแล้ว */
+async stats()
 ```
 
-คอมเมนต์: ทำเครื่องหมายว่าส่งเข้าคิวแล้ว
-
-**บรรทัด 17–19**
-
-```ts
-  async markDispatched(eventId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน markDispatched รับ eventId (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** บันทึกความล้มเหลว + เพิ่ม retry count */
-```
-
-คอมเมนต์: บันทึกความล้มเหลว + เพิ่ม retry count
-
-**บรรทัด 22–24**
-
-```ts
-  async markFailed(eventId: string, error: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน markFailed รับ eventId, ข้อผิดพลาด (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 25**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+สรุปจำนวนตามสถานะ (ดูสุขภาพระบบ)

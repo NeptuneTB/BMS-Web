@@ -1,19 +1,19 @@
 # `backend/src/common/`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+ของใช้ร่วมกันทุกโมดูล: ยามตรวจล็อกอิน / สิทธิ์, decorator, ตัวเลือกตายตัว (enum), ตัวจัดการ error และตัวช่วยเล็ก ๆ
 
 ## โฟลเดอร์ย่อย
 
-| โฟลเดอร์ | จำนวนไฟล์ |
-|---|---|
-| [`constants/`](constants/README.md) | 2 |
-| [`decorators/`](decorators/README.md) | 5 |
-| [`dto/`](dto/README.md) | 2 |
-| [`enums/`](enums/README.md) | 8 |
-| [`filters/`](filters/README.md) | 2 |
-| [`guards/`](guards/README.md) | 4 |
-| [`interceptors/`](interceptors/README.md) | 4 |
-| [`permissions/`](permissions/README.md) | 1 |
-| [`pipes/`](pipes/README.md) | 3 |
-| [`utils/`](utils/README.md) | 2 |
-| [`validators/`](validators/README.md) | 2 |
+| โฟลเดอร์ | จำนวนไฟล์ | มีอะไร |
+|---|---|---|
+| [`auth/`](auth/README.md) | 1 | ชนิดข้อมูลของผู้ใช้ที่ล็อกอินอยู่ (แนบไปกับทุกคำขอ) |
+| [`constants/`](constants/README.md) | 1 | ค่าคงที่ที่ใช้หลายที่ เช่น ชื่อคิวงานของ BullMQ |
+| [`decorators/`](decorators/README.md) | 4 | ป้ายที่ติดบนฟังก์ชันของ controller เพื่อบอกเงื่อนไข เช่น ไม่ต้องล็อกอิน (@Public) / ต้องมีสิทธิ์ (@RequirePermissions) |
+| [`dto/`](dto/README.md) | 1 | รูปแบบข้อมูลกลางที่ API ส่งกลับ (เช่น รูปแบบ error) |
+| [`enums/`](enums/README.md) | 7 | รายการตัวเลือกตายตัว: บทบาท, หมวดอุปกรณ์, สถานะงาน, สถานะ Work Order, หน่วยของรอบตรวจ, ชนิดแจ้งเตือน |
+| [`filters/`](filters/README.md) | 3 | ตัวแปลง error ทุกชนิดให้เป็นข้อความรูปแบบเดียวกันก่อนส่งให้หน้าเว็บ |
+| [`guards/`](guards/README.md) | 2 | ยามตรวจคำขอก่อนถึง controller: ล็อกอินแล้วหรือยัง (AuthGuard) และมีสิทธิ์ไหม (PermissionsGuard) |
+| [`utils/`](utils/README.md) | 5 | ตัวช่วยเล็ก ๆ: วันที่ (เวลาไทย / รอบตรวจ), รหัสผ่าน (bcrypt), token ล็อกอิน |
+| [`validators/`](validators/README.md) | 2 | ตัวตรวจข้อมูล เช่น ตรวจเนื้อไฟล์ที่อัปโหลดว่าเป็นชนิดเดียวกับนามสกุลจริง |

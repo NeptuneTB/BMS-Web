@@ -1,186 +1,133 @@
 # `frontend/src/constants/status.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/constants/`](README.md) · ไฟล์จริง: [`frontend/src/constants/status.ts`](../../../../../frontend/src/constants/status.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/constants/`](README.md) · ไฟล์จริง: [`frontend/src/constants/status.ts`](../../../../../frontend/src/constants/status.ts) · 60 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-รายชื่อสถานะงาน สีของป้ายสถานะ สถานะที่เฉพาะ Admin ตั้งได้ และตัวช่วยเรื่องเวลายืนยันอัตโนมัติ
+สถานะงาน (ข้อความไทย), สถานะที่เฉพาะ Admin ตั้งได้, สีป้ายสถานะ, ตัวเลือกเวลายืนยันอัตโนมัติ / รอบตรวจ และสถานะ / ความเร่งด่วนของ Work Order
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/types/record.ts`](../types/record.ts.md)
+- [`packages/shared/src/index.ts`](../../../packages/shared/src/index.ts.md) — `RECORD_STATUS_TH`, `RECURRENCE_UNIT_TH`, `recurrenceLabel`, `WO_PRIORITY_TH`
+- [`frontend/src/types/record.ts`](../types/record.ts.md) — `RecordStatus`, `RecurrenceUnit`
+- [`frontend/src/types/work-order.ts`](../types/work-order.ts.md) — `WorkOrderPriority`, `WorkOrderStatus`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`frontend/src/components/detail/MoreMenu.tsx`](../components/detail/MoreMenu.tsx.md)
 - [`frontend/src/components/detail/sections/RequestSection.tsx`](../components/detail/sections/RequestSection.tsx.md)
 - [`frontend/src/components/ui/StatusBadge.tsx`](../components/ui/StatusBadge.tsx.md)
 - [`frontend/src/pages/my-request/AddRequestForm.tsx`](../pages/my-request/AddRequestForm.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../pages/work-orders/WorkOrderDetail.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](../pages/work-orders/WorkOrderForm.tsx.md)
+- [`frontend/src/pages/work-orders/index.tsx`](../pages/work-orders/index.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `STATUSES`
 
-```ts
-import type { RecordStatus } from '../types/record'
-```
-
-ดึงนิยามสถานะงาน
-
-**บรรทัด 3**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 6](../../../../../frontend/src/constants/status.ts#L6)
 
 ```ts
-/** สถานะงานทั้งหมด */
+export const STATUSES = Object.values(RECORD_STATUS_TH) as RecordStatus[]
 ```
 
-คอมเมนต์
+สถานะงานทั้งหมด
 
-**บรรทัด 4**
+### `ADMIN_ONLY_STATUSES`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 9](../../../../../frontend/src/constants/status.ts#L9)
 
 ```ts
-export const STATUSES: RecordStatus[] = ['รอดำเนินการ', 'กำลังดำเนินการ', 'รอการยืนยัน', 'เสร็จสิ้น', 'ยกเลิก']
+export const ADMIN_ONLY_STATUSES: RecordStatus[] = ['เสร็จสิ้น', 'ข้ามรอบ']
 ```
 
-STATUSES — รายการสถานะเรียงตามลำดับ (รวม รอการยืนยัน) ใช้เป็นตัวเลือกในช่อง Work Status
+สถานะที่เฉพาะ Admin / Super Admin ตั้งได้ (ช่างต้องส่งเป็น รอการยืนยัน ก่อน)
 
-**บรรทัด 6**
+### `OPEN_STATUSES`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 12](../../../../../frontend/src/constants/status.ts#L12)
 
 ```ts
-/** สถานะที่เฉพาะ Admin / Super Admin ตั้งได้ (ช่างต้องส่งเป็น รอการยืนยัน ก่อน) */
+export const OPEN_STATUSES: RecordStatus[] = ['รอดำเนินการ', 'กำลังดำเนินการ']
 ```
 
-คอมเมนต์
+สถานะที่ยังต้องทำงาน (ขอเลื่อน / ข้ามรอบได้)
 
-**บรรทัด 7**
+### `STATUS_CLASS`
 
-```ts
-export const ADMIN_ONLY_STATUSES: RecordStatus[] = ['เสร็จสิ้น']
-```
-
-ADMIN_ONLY_STATUSES — สถานะที่เฉพาะ Admin / Super Admin ตั้งได้: เสร็จสิ้น (ช่างต้องส่งเป็น รอการยืนยัน ก่อน)
-
-**บรรทัด 9**
-
-```ts
-/** class ของป้ายสถานะ */
-```
-
-คอมเมนต์
-
-**บรรทัด 10**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 15](../../../../../frontend/src/constants/status.ts#L15)
 
 ```ts
 export const STATUS_CLASS: Record<RecordStatus, string> = {
 ```
 
-STATUS_CLASS — จับคู่สถานะกับชื่อ class ใน CSS ซึ่งกำหนดสีของป้าย
+class ของป้ายสถานะ
 
-**บรรทัด 11**
+### `AUTO_CONFIRM_UNITS`
 
-```ts
-  รอดำเนินการ: 'st-pending',
-```
-
-รอดำเนินการ → st-pending
-
-**บรรทัด 12**
-
-```ts
-  กำลังดำเนินการ: 'st-progress',
-```
-
-กำลังดำเนินการ → st-progress
-
-**บรรทัด 13**
-
-```ts
-  รอการยืนยัน: 'st-review',
-```
-
-รอการยืนยัน → st-review (ป้ายสีม่วงอ่อน)
-
-**บรรทัด 14**
-
-```ts
-  เสร็จสิ้น: 'st-done',
-```
-
-เสร็จสิ้น → st-done
-
-**บรรทัด 15**
-
-```ts
-  ยกเลิก: 'st-cancel',
-```
-
-ยกเลิก → st-cancel
-
-**บรรทัด 16**
-
-```ts
-}
-```
-
-ปิดรายการ
-
-**บรรทัด 18**
-
-```ts
-/** ตัวเลือกเวลายืนยันอัตโนมัติ (หน่วยที่ผู้ใช้เลือกได้ — เก็บจริงเป็นชั่วโมง) */
-```
-
-คอมเมนต์
-
-**บรรทัด 19–22**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 25](../../../../../frontend/src/constants/status.ts#L25)
 
 ```ts
 export const AUTO_CONFIRM_UNITS = [
-  { key: 'hour', label: 'ชั่วโมง', hours: 1 },
-  { key: 'day', label: 'วัน', hours: 24 },
-] as const
 ```
 
-AUTO_CONFIRM_UNITS — หน่วยเวลายืนยันอัตโนมัติที่ผู้ใช้เลือกได้: ชั่วโมง (1 ชั่วโมง) และ วัน (24 ชั่วโมง) — เก็บจริงเป็นจำนวนชั่วโมงเสมอ
+ตัวเลือกเวลายืนยันอัตโนมัติ (หน่วยที่ผู้ใช้เลือกได้ — เก็บจริงเป็นชั่วโมง)
 
-**บรรทัด 24**
+### `autoConfirmLabel`
+
+ฟังก์ชัน · export · [บรรทัด 31](../../../../../frontend/src/constants/status.ts#L31)
 
 ```ts
-/** ข้อความแสดงระยะเวลายืนยันอัตโนมัติ เช่น "3 วัน" / "12 ชั่วโมง" */
+export function autoConfirmLabel(hours?: number | null)
 ```
 
-คอมเมนต์
+ข้อความแสดงระยะเวลายืนยันอัตโนมัติ เช่น "3 วัน" / "12 ชั่วโมง"
 
-**บรรทัด 25**
+### `RECURRENCE_UNITS`
+
+ฟังก์ชัน · export · [บรรทัด 37](../../../../../frontend/src/constants/status.ts#L37)
 
 ```ts
-export function autoConfirmLabel(hours?: number | null) {
+export const RECURRENCE_UNITS = (Object.keys(RECURRENCE_UNIT_TH) as RecurrenceUnit[]).map((key) => ({ key, label: RECURRENCE_UNIT_TH[key] }))
 ```
 
-ฟังก์ชัน autoConfirmLabel รับจำนวนชั่วโมง — คืนข้อความสำหรับแสดงผล
+หน่วยรอบตรวจ (ลำดับในช่องเลือก)
 
-**บรรทัด 26**
+### `WO_STATUS_CLASS`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 42](../../../../../frontend/src/constants/status.ts#L42)
 
 ```ts
-  if (!hours) return 'ไม่ยืนยันอัตโนมัติ (Admin ต้องยืนยันเอง)'
+export const WO_STATUS_CLASS: Record<WorkOrderStatus, string> = {
 ```
 
-ไม่มีค่า → "ไม่ยืนยันอัตโนมัติ (Admin ต้องยืนยันเอง)"
+### `WO_PRIORITIES`
 
-**บรรทัด 27**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 51](../../../../../frontend/src/constants/status.ts#L51)
 
 ```ts
-  return hours % 24 === 0 ? `ยืนยันอัตโนมัติหลังส่งงาน ${hours / 24} วัน` : `ยืนยันอัตโนมัติหลังส่งงาน ${hours} ชั่วโมง`
+export const WO_PRIORITIES = Object.values(WO_PRIORITY_TH) as WorkOrderPriority[]
 ```
 
-ถ้าหาร 24 ลงตัวแสดงเป็นวัน (เช่น 72 → 3 วัน) ไม่งั้นแสดงเป็นชั่วโมง
+### `WO_PRIORITY_CLASS`
 
-**บรรทัด 28**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 52](../../../../../frontend/src/constants/status.ts#L52)
 
 ```ts
-}
+export const WO_PRIORITY_CLASS: Record<WorkOrderPriority, string> = {
 ```
 
-ปิดฟังก์ชัน
+### `WO_OPEN_STATUSES`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 59](../../../../../frontend/src/constants/status.ts#L59)
+
+```ts
+export const WO_OPEN_STATUSES: WorkOrderStatus[] = ['เปิดงาน', 'มอบหมายแล้ว', 'กำลังดำเนินการ', 'พักงาน', 'รออนุมัติปิดงาน']
+```
+
+สถานะที่ยังไม่จบ

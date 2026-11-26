@@ -1,155 +1,96 @@
 # `backend/src/modules/attachments/attachments.repository.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/attachments/`](README.md) · ไฟล์จริง: [`backend/src/modules/attachments/attachments.repository.ts`](../../../../../../backend/src/modules/attachments/attachments.repository.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/attachments/`](README.md) · ไฟล์จริง: [`backend/src/modules/attachments/attachments.repository.ts`](../../../../../../backend/src/modules/attachments/attachments.repository.ts) · 51 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวติดต่อฐานข้อมูลของ "ไฟล์แนบ (รูป/เอกสาร)" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+อ่าน / เขียนข้อมูลไฟล์แนบในฐานข้อมูล (ตัวไฟล์อยู่บน NAS)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `AttachmentKind`, `Prisma`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
+- [`backend/src/modules/attachments/attachments.controller.ts`](attachments.controller.ts.md)
+- [`backend/src/modules/attachments/attachments.module.ts`](attachments.module.ts.md)
+- [`backend/src/modules/attachments/attachments.service.ts`](attachments.service.ts.md)
 
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** อ่าน/เขียน metadata ไฟล์แนบ ผ่าน Prisma */
-```
+### `AttachmentOwner`
 
-คอมเมนต์: อ่าน/เขียน metadata ไฟล์แนบ ผ่าน Prisma
-
-**บรรทัด 4**
+ชนิดข้อมูล (type) · export · [บรรทัด 6](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L6)
 
 ```ts
-@Injectable()
+export type AttachmentOwner = { type: 'request' | 'work-order'; id: string };
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+เจ้าของไฟล์แนบ: Request หรือ Work Order
 
-**บรรทัด 5**
+### `ownerWhere`
+
+ฟังก์ชัน · [บรรทัด 8](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L8)
 
 ```ts
-export class AttachmentsRepository {
+const ownerWhere = (o: AttachmentOwner): Prisma.AttachmentWhereInput =>
 ```
 
-เริ่มประกาศ class AttachmentsRepository (ตัวติดต่อฐานข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+### `AttachmentsRepository`
 
-**บรรทัด 6**
+Service / Provider · export · [บรรทัด 12](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L12)
 
 ```ts
-  /** ค้นรายการ */
+export class AttachmentsRepository
 ```
 
-คอมเมนต์: ค้นรายการ
+อ่าน/เขียน metadata ไฟล์แนบ ผ่าน Prisma (ตัวไฟล์อยู่บน NAS)
 
-**บรรทัด 7–9**
+#### `AttachmentsRepository.findByOwner`
+
+method · [บรรทัด 16](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L16)
 
 ```ts
-  async findMany(filter: unknown) {
-    // TODO
-  }
+findByOwner(owner: AttachmentOwner, kind?: AttachmentKind)
 ```
 
-ฟังก์ชัน findMany รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+#### `AttachmentsRepository.findOne`
 
-**บรรทัด 11**
+method · [บรรทัด 23](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L23)
 
 ```ts
-  /** ค้นจาก id */
+findOne(owner: AttachmentOwner, id: string)
 ```
 
-คอมเมนต์: ค้นจาก id
+#### `AttachmentsRepository.findOwner`
 
-**บรรทัด 12–14**
+method · [บรรทัด 30](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L30)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+async findOwner(owner: AttachmentOwner)
 ```
 
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+Request: มีอยู่ไหม / Work Order: ผู้เกี่ยวข้อง (null = ไม่พบ)
 
-**บรรทัด 16**
+#### `AttachmentsRepository.create`
+
+method · [บรรทัด 43](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L43)
 
 ```ts
-  /** สร้าง */
+create(data: Prisma.AttachmentUncheckedCreateInput)
 ```
 
-คอมเมนต์: สร้าง
+#### `AttachmentsRepository.delete`
 
-**บรรทัด 17–19**
+method · [บรรทัด 47](../../../../../../backend/src/modules/attachments/attachments.repository.ts#L47)
 
 ```ts
-  async create(data: unknown) {
-    // TODO
-  }
+delete(id: string)
 ```
-
-ฟังก์ชัน create รับ ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** แก้ไข */
-```
-
-คอมเมนต์: แก้ไข
-
-**บรรทัด 22–24**
-
-```ts
-  async update(id: string, data: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน update รับ รหัส, ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 26**
-
-```ts
-  /** ลบ */
-```
-
-คอมเมนต์: ลบ
-
-**บรรทัด 27–29**
-
-```ts
-  async delete(id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน delete รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 30**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

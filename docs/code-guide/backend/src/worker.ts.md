@@ -1,82 +1,39 @@
 # `backend/src/worker.ts`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/src/`](README.md) · ไฟล์จริง: [`backend/src/worker.ts`](../../../../backend/src/worker.ts)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/src/`](README.md) · ไฟล์จริง: [`backend/src/worker.ts`](../../../../backend/src/worker.ts) · 11 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-จุดเริ่มต้นของ Worker (โปรแกรมทำงานเบื้องหลัง แยกจาก API) — สั่ง npm run dev:worker
-Worker ไม่รับคำขอจากหน้าเว็บ แต่ทำงานตามเวลาและตามคิว เช่น สร้างรอบตรวจล่วงหน้า สร้างแจ้งเตือน
+จุดเริ่มต้นของ Worker: เปิดโปรแกรมงานเบื้องหลัง (WorkerModule) แยกจาก API — ไม่มีหน้าเว็บ / ไม่รับคำขอ HTTP
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/worker/worker.module.ts`](worker/worker.module.ts.md)
+- [`backend/src/worker/worker.module.ts`](worker/worker.module.ts.md) — `WorkerModule`
 
-## อธิบายทีละบรรทัด
+**ใช้ไลบรารีภายนอก:** `@nestjs/core`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import { NestFactory } from '@nestjs/core';
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึงตัวสร้างแอป NestJS
+### `bootstrap`
 
-**บรรทัด 2**
+ฟังก์ชัน · [บรรทัด 5](../../../../backend/src/worker.ts#L5)
 
 ```ts
-import { WorkerModule } from './worker/worker.module.ts';
+async function bootstrap()
 ```
 
-ดึงทะเบียนของ Worker
+Entry point ของ Background Worker (รันแยก process จาก API)
 
-**บรรทัด 4**
+### `await bootstrap();`
 
-```ts
-/** Entry point ของ Background Worker (รันแยก process จาก API) */
-```
-
-คอมเมนต์
-
-**บรรทัด 5**
-
-```ts
-async function bootstrap() {
-```
-
-ฟังก์ชัน bootstrap
-
-**บรรทัด 6**
-
-```ts
-  const app = await NestFactory.createApplicationContext(WorkerModule);
-```
-
-สร้างแอปแบบ "ไม่มีเว็บเซิร์ฟเวอร์" (มีแค่ส่วนประกอบภายใน ไม่เปิดพอร์ต)
-
-**บรรทัด 7**
-
-```ts
-  app.enableShutdownHooks();
-```
-
-เมื่อถูกสั่งปิด ปิดการเชื่อมต่ออย่างเรียบร้อย
-
-**บรรทัด 8**
-
-```ts
-}
-```
-
-ปิดฟังก์ชัน
-
-**บรรทัด 9**
+คำสั่งเริ่มทำงาน · [บรรทัด 10](../../../../backend/src/worker.ts#L10)
 
 ```ts
 await bootstrap();
 ```
-
-เริ่มทำงาน

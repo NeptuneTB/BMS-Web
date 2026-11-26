@@ -1,10 +1,10 @@
 # `frontend/src/constants/date.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/constants/`](README.md) · ไฟล์จริง: [`frontend/src/constants/date.ts`](../../../../../frontend/src/constants/date.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/constants/`](README.md) · ไฟล์จริง: [`frontend/src/constants/date.ts`](../../../../../frontend/src/constants/date.ts) · 39 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ชื่อเดือนและชื่อวันแบบย่อ ทั้งภาษาไทยและภาษาอังกฤษ สำหรับแสดงในปฏิทิน
+ชื่อเดือน / วันภาษาไทยและอังกฤษ (ใช้ในปฏิทิน)
 
 ## เชื่อมกับไฟล์อื่น
 
@@ -12,114 +12,38 @@
 
 - [`frontend/src/components/calendar/CalendarModal.tsx`](../components/calendar/CalendarModal.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `THAI_MONTHS`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 1](../../../../../frontend/src/constants/date.ts#L1)
 
 ```ts
 export const THAI_MONTHS = [
 ```
 
-เริ่มรายการชื่อเดือนภาษาไทย (เรียงจากเดือนที่ 1)
+### `THAI_DOW`
 
-**บรรทัด 2–13**
-
-```ts
-  "มกราคม",
-  "กุมภาพันธ์",
-  "มีนาคม",
-  "เมษายน",
-  "พฤษภาคม",
-  "มิถุนายน",
-  "กรกฎาคม",
-  "สิงหาคม",
-  "กันยายน",
-  "ตุลาคม",
-  "พฤศจิกายน",
-  "ธันวาคม",
-```
-
-มกราคม ถึง ธันวาคม
-
-**บรรทัด 14**
-
-```ts
-];
-```
-
-ปิดรายการ
-
-**บรรทัด 15**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 15](../../../../../frontend/src/constants/date.ts#L15)
 
 ```ts
 export const THAI_DOW = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."];
 ```
 
-ชื่อวันแบบย่อภาษาไทย เริ่มจากวันอาทิตย์ (อา. จ. อ. พ. พฤ. ศ. ส.)
+### `ENGLISH_MONTHS`
 
-**บรรทัด 16**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 16](../../../../../frontend/src/constants/date.ts#L16)
 
 ```ts
 export const ENGLISH_MONTHS = [
 ```
 
-เริ่มรายการชื่อเดือนภาษาอังกฤษ
+### `ENGLISH_DOW`
 
-**บรรทัด 17–28**
-
-```ts
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-```
-
-January ถึง December
-
-**บรรทัด 29**
-
-```ts
-];
-```
-
-ปิดรายการ
-
-**บรรทัด 30**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 30](../../../../../frontend/src/constants/date.ts#L30)
 
 ```ts
 export const ENGLISH_DOW = [
 ```
-
-เริ่มรายการชื่อวันแบบย่อภาษาอังกฤษ
-
-**บรรทัด 31–37**
-
-```ts
-  "Sun.",
-  "Mon.",
-  "Tue.",
-  "Wed.",
-  "Thu.",
-  "Fri.",
-  "Sat.",
-```
-
-Sun. ถึง Sat. (เริ่มจากวันอาทิตย์)
-
-**บรรทัด 38**
-
-```ts
-];
-```
-
-ปิดรายการ

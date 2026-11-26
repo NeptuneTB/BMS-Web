@@ -1,70 +1,59 @@
 # `frontend/src/api/settings.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/settings.api.ts`](../../../../../frontend/src/api/settings.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/settings.api.ts`](../../../../../frontend/src/api/settings.api.ts) · 30 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันเรื่องค่าตั้งระบบและบทบาท/สิทธิ์ — ยังไม่ได้ทำ
+เรียก API หน้า Settings: กฎแจ้งเตือน และสิทธิ์ตามบทบาท
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`frontend/src/types/notification.ts`](../types/notification.ts.md) — `NotificationRule`, `NotificationType`
+- [`frontend/src/types/permission.ts`](../types/permission.ts.md) — `Permission`, `PermissionInfo`, `RolePermissions`
+- [`frontend/src/types/user.ts`](../types/user.ts.md) — `Role`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `realBackendOnly`
+- [`frontend/src/api/client.ts`](client.ts.md) — `get`, `request`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-**บรรทัด 1–4**
+- [`frontend/src/pages/settings/NotificationRules.tsx`](../pages/settings/NotificationRules.tsx.md)
+- [`frontend/src/pages/settings/RolesPermissions.tsx`](../pages/settings/RolesPermissions.tsx.md)
 
-```ts
-/** ค่าตั้งระบบ */
-export function getSettings() {
-  // TODO
-}
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-getSettings — อ่านค่าตั้งระบบ
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 6–9**
+### `getNotificationRules`
 
-```ts
-/** แก้ค่าตั้ง */
-export function updateSetting(key: string, value: unknown) {
-  // TODO
-}
-```
-
-updateSetting — แก้ค่าตั้ง 1 ค่า
-
-**บรรทัด 11–14**
+ฟังก์ชัน · export · [บรรทัด 8](../../../../../frontend/src/api/settings.api.ts#L8)
 
 ```ts
-/** กฎแจ้งเตือน */
-export function getNotificationRules() {
-  // TODO
-}
+export async function getNotificationRules(): Promise<NotificationRule[]>
 ```
 
-getNotificationRules — กฎการแจ้งเตือน (แจ้งล่วงหน้ากี่วัน)
+### `updateNotificationRule`
 
-**บรรทัด 16–19**
+ฟังก์ชัน · export · [บรรทัด 13](../../../../../frontend/src/api/settings.api.ts#L13)
 
 ```ts
-/** Role */
-export function listRoles() {
-  // TODO
-}
+export async function updateNotificationRule( type: NotificationType, data: Partial<Pick<NotificationRule, 'enabled' | 'daysBefore' | 'recipientRoles'>>, ): Promise<NotificationRule>
 ```
 
-listRoles — รายการบทบาท
+### `getRolePermissions`
 
-**บรรทัด 21–24**
+ฟังก์ชัน · export · [บรรทัด 21](../../../../../frontend/src/api/settings.api.ts#L21)
 
 ```ts
-/** กำหนด permission */
-export function setRolePermissions(roleId: string, permissions: string[]) {
-  // TODO
-}
+export async function getRolePermissions(): Promise<{ permissions: PermissionInfo[]; roles: RolePermissions[] }>
 ```
 
-setRolePermissions — กำหนดสิทธิ์ของบทบาท
+### `setRolePermissions`
+
+ฟังก์ชัน · export · [บรรทัด 26](../../../../../frontend/src/api/settings.api.ts#L26)
+
+```ts
+export async function setRolePermissions(role: Role, permissions: Permission[]): Promise<RolePermissions>
+```

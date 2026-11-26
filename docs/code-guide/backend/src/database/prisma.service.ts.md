@@ -1,90 +1,74 @@
 # `backend/src/database/prisma.service.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/database/`](README.md) · ไฟล์จริง: [`backend/src/database/prisma.service.ts`](../../../../../backend/src/database/prisma.service.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/database/`](README.md) · ไฟล์จริง: [`backend/src/database/prisma.service.ts`](../../../../../backend/src/database/prisma.service.ts) · 23 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวเชื่อมฐานข้อมูล PostgreSQL กลาง — ทุก repository จะอ่าน/เขียนฐานข้อมูลผ่านตัวนี้ ยังไม่ได้ทำ (ต้องสร้าง schema ก่อน)
+ตัวเชื่อมต่อ PostgreSQL (Prisma Client) — เปิดการเชื่อมต่อตอนเริ่ม และปิดตอนระบบหยุด
 
 ## เชื่อมกับไฟล์อื่น
 
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- `../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../prisma/schema.prisma.md) — `PrismaClient`
+- [`backend/src/config/app.config.ts`](../config/app.config.ts.md) — `appConfig`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@prisma/adapter-pg`
+
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
+- [`backend/src/common/guards/auth.guard.ts`](../common/guards/auth.guard.ts.md)
 - [`backend/src/database/database.module.ts`](database.module.ts.md)
+- [`backend/src/modules/attachments/attachments.repository.ts`](../modules/attachments/attachments.repository.ts.md)
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../modules/audit-logs/audit-logs.service.ts.md)
+- [`backend/src/modules/dashboard/dashboard.service.ts`](../modules/dashboard/dashboard.service.ts.md)
+- [`backend/src/modules/equipment/equipment.repository.ts`](../modules/equipment/equipment.repository.ts.md)
+- [`backend/src/modules/health/health.service.ts`](../modules/health/health.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/auto-confirm.service.ts`](../modules/inspection-occurrences/auto-confirm.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.repository.ts`](../modules/inspection-occurrences/records.repository.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../modules/inspection-occurrences/records.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/recurrence.service.ts`](../modules/inspection-occurrences/recurrence.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/schedule-changes.service.ts`](../modules/inspection-occurrences/schedule-changes.service.ts.md)
+- [`backend/src/modules/notifications/notification-generator.service.ts`](../modules/notifications/notification-generator.service.ts.md)
+- [`backend/src/modules/notifications/notification-rules.service.ts`](../modules/notifications/notification-rules.service.ts.md)
+- [`backend/src/modules/notifications/notifications.service.ts`](../modules/notifications/notifications.service.ts.md)
+- [`backend/src/modules/outbox/outbox.service.ts`](../modules/outbox/outbox.service.ts.md)
+- [`backend/src/modules/reports/reports.service.ts`](../modules/reports/reports.service.ts.md)
+- [`backend/src/modules/roles-permissions/permissions.service.ts`](../modules/roles-permissions/permissions.service.ts.md)
+- [`backend/src/modules/roles-permissions/roles-permissions.service.ts`](../modules/roles-permissions/roles-permissions.service.ts.md)
+- [`backend/src/modules/users/users.repository.ts`](../modules/users/users.repository.ts.md)
+- [`backend/src/modules/work-orders/work-orders.service.ts`](../modules/work-orders/work-orders.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `PrismaService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงป้าย @Injectable
-
-**บรรทัด 3**
-
-```ts
-/** Prisma Client (เชื่อม PostgreSQL) — ติดตั้ง @prisma/client แล้วค่อย extends PrismaClient */
-```
-
-คอมเมนต์: ติดตั้ง Prisma Client แล้วค่อยต่อยอด
-
-**บรรทัด 4**
-
-```ts
-@Injectable()
-```
-
-ป้าย @Injectable
-
-**บรรทัด 5**
+Service / Provider · export · [บรรทัด 7](../../../../../backend/src/database/prisma.service.ts#L7)
 
 ```ts
-export class PrismaService {
+export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy
 ```
 
-ประกาศ class PrismaService
+Prisma Client (เชื่อม PostgreSQL ผ่าน @prisma/adapter-pg) — ใช้ร่วมกันทั้ง API และ Worker
 
-**บรรทัด 6–9**
+#### `PrismaService.onModuleInit`
+
+method · [บรรทัด 14](../../../../../backend/src/database/prisma.service.ts#L14)
 
 ```ts
-  /** เชื่อมต่อฐานข้อมูลตอนเริ่ม */
-  async onModuleInit() {
-    // TODO
-  }
+async onModuleInit()
 ```
 
-onModuleInit — NestJS เรียกเองตอนเริ่ม: เชื่อมฐานข้อมูล (ยังไม่ได้ทำ)
+เชื่อมต่อฐานข้อมูลตอนเริ่ม
 
-**บรรทัด 11–14**
+#### `PrismaService.onModuleDestroy`
+
+method · [บรรทัด 19](../../../../../backend/src/database/prisma.service.ts#L19)
 
 ```ts
-  /** ปิดการเชื่อมต่อ */
-  async onModuleDestroy() {
-    // TODO
-  }
+async onModuleDestroy()
 ```
 
-onModuleDestroy — NestJS เรียกเองตอนปิด: ปิดการเชื่อมต่อ (ยังไม่ได้ทำ)
-
-**บรรทัด 16–19**
-
-```ts
-  /** ทำหลายตารางใน transaction เดียว */
-  async transaction(fn: (tx: unknown) => Promise<unknown>) {
-    // TODO
-  }
-```
-
-transaction — ทำหลายคำสั่งเป็นชุดเดียว ถ้าพลาดกลางทางให้ย้อนกลับทั้งหมด (ยังไม่ได้ทำ)
-
-**บรรทัด 20**
-
-```ts
-}
-```
-
-ปิด class
+ปิดการเชื่อมต่อ

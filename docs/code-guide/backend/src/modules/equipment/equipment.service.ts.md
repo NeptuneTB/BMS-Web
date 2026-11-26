@@ -1,178 +1,89 @@
 # `backend/src/modules/equipment/equipment.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/equipment.service.ts`](../../../../../../backend/src/modules/equipment/equipment.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/equipment.service.ts`](../../../../../../backend/src/modules/equipment/equipment.service.ts) · 73 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "อุปกรณ์" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+กฎของอุปกรณ์: รายการตายตัว 17 ตัว, แก้ได้แค่ Model / S/N / ตำแหน่ง และบันทึก audit log
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/enums/device-category.enum.ts`](../../common/enums/device-category.enum.ts.md) — `DeviceCategory`, `FormType`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`packages/shared/src/index.ts`](../../../../packages/shared/src/index.ts.md) — `CATEGORIES`, `FORMS`, `serviceOptions`
+- [`backend/src/modules/equipment/dto/update-equipment.dto.ts`](dto/update-equipment.dto.ts.md) — `UpdateEquipmentDto`
+- [`backend/src/modules/equipment/equipment.repository.ts`](equipment.repository.ts.md) — `EquipmentRepository`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/equipment/equipment.controller.ts`](equipment.controller.ts.md)
 - [`backend/src/modules/equipment/equipment.module.ts`](equipment.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `EquipmentService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 17](../../../../../../backend/src/modules/equipment/equipment.service.ts#L17)
 
 ```ts
-/** ข้อมูลอุปกรณ์ + ฟอร์มตรวจสอบ */
+export class EquipmentService
 ```
 
-คอมเมนต์: ข้อมูลอุปกรณ์ + ฟอร์มตรวจสอบ
+อุปกรณ์ — รายการล็อกตายตัว แก้ได้แค่ Model / S/N / ตำแหน่ง
 
-**บรรทัด 4**
+#### `EquipmentService.getCategories`
+
+method · [บรรทัด 24](../../../../../../backend/src/modules/equipment/equipment.service.ts#L24)
 
 ```ts
-@Injectable()
+getCategories()
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+#### `EquipmentService.getInspectionForm`
 
-**บรรทัด 5**
+method · [บรรทัด 29](../../../../../../backend/src/modules/equipment/equipment.service.ts#L29)
 
 ```ts
-export class EquipmentService {
+getInspectionForm(formType: string)
 ```
 
-เริ่มประกาศ class EquipmentService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+โครงฟอร์มตรวจสอบไฟฟ้า (std ไม่มีฟอร์ม = [])
 
-**บรรทัด 6**
+#### `EquipmentService.findAll`
+
+method · [บรรทัด 35](../../../../../../backend/src/modules/equipment/equipment.service.ts#L35)
 
 ```ts
-  /** รายการอุปกรณ์ (กรองตามหมวดได้) */
+async findAll(cat?: string)
 ```
 
-คอมเมนต์: รายการอุปกรณ์ (กรองตามหมวดได้)
+#### `EquipmentService.findOne`
 
-**บรรทัด 7–9**
+method · [บรรทัด 41](../../../../../../backend/src/modules/equipment/equipment.service.ts#L41)
 
 ```ts
-  async findAll(cat?: string) {
-    // TODO
-  }
+async findOne(id: string)
 ```
 
-ฟังก์ชัน findAll รับ หมวด (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+#### `EquipmentService.getServiceOptions`
 
-**บรรทัด 11**
+method · [บรรทัด 47](../../../../../../backend/src/modules/equipment/equipment.service.ts#L47)
 
 ```ts
-  /** ข้อมูลอุปกรณ์ 1 ตัว (รวมค่าที่แก้ไขแล้ว) */
+async getServiceOptions(id: string)
 ```
 
-คอมเมนต์: ข้อมูลอุปกรณ์ 1 ตัว (รวมค่าที่แก้ไขแล้ว)
+#### `EquipmentService.update`
 
-**บรรทัด 12–14**
+method · [บรรทัด 52](../../../../../../backend/src/modules/equipment/equipment.service.ts#L52)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+async update(id: string, dto: UpdateEquipmentDto, actor: AuthUser)
 ```
-
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** แก้ไข Model / S/N / Location */
-```
-
-คอมเมนต์: แก้ไข Model / S/N / Location
-
-**บรรทัด 17–19**
-
-```ts
-  async update(id: string, dto: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน update รับ รหัส, ข้อมูลที่ส่งมา (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** รายการหมวดอุปกรณ์ */
-```
-
-คอมเมนต์: รายการหมวดอุปกรณ์
-
-**บรรทัด 22–24**
-
-```ts
-  getCategories() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getCategories
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 26**
-
-```ts
-  /** โครงฟอร์มตรวจสอบตามชนิด (trafo / mdb / hv) */
-```
-
-คอมเมนต์: โครงฟอร์มตรวจสอบตามชนิด (trafo / mdb / hv)
-
-**บรรทัด 27–29**
-
-```ts
-  getInspectionForm(formType: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getInspectionForm รับ ชนิดแบบฟอร์ม
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 31**
-
-```ts
-  /** ตัวเลือก Service ของอุปกรณ์ (SERVICE_BY_DEVICE) */
-```
-
-คอมเมนต์: ตัวเลือก Service ของอุปกรณ์ (SERVICE_BY_DEVICE)
-
-**บรรทัด 32–34**
-
-```ts
-  getServiceOptions(equipmentId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getServiceOptions รับ รหัสอุปกรณ์
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 35**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

@@ -1,57 +1,21 @@
 # `frontend/src/app/layouts/AdminLayout.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/app/layouts/`](README.md) · ไฟล์จริง: [`frontend/src/app/layouts/AdminLayout.tsx`](../../../../../../frontend/src/app/layouts/AdminLayout.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/app/layouts/`](README.md) · ไฟล์จริง: [`frontend/src/app/layouts/AdminLayout.tsx`](../../../../../../frontend/src/app/layouts/AdminLayout.tsx) · 9 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงหน้าสำหรับส่วนตั้งค่าระบบ — ยังเป็นโครงว่าง ยังไม่มีไฟล์ไหนเรียกใช้
+layout ส่วนจัดการระบบ (โครงเปล่า ยังไม่ถูกใช้)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `AdminLayout`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–3**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 6](../../../../../../frontend/src/app/layouts/AdminLayout.tsx#L6)
 
 ```tsx
-type AdminLayoutProps = {
-  children?: React.ReactNode
-}
+export default function AdminLayout(_props: AdminLayoutProps)
 ```
 
-บอกว่าชิ้นส่วนนี้รับ children
-
-**บรรทัด 5**
-
-```tsx
-/** layout ส่วนจัดการระบบ (settings / roles / audit) */
-```
-
-คอมเมนต์: ตั้งใจใช้กับหน้า settings / roles / audit
-
-**บรรทัด 6**
-
-```tsx
-export default function AdminLayout(_props: AdminLayoutProps) {
-```
-
-ประกาศชิ้นส่วน (ยังไม่ใช้ค่าที่รับมา)
-
-**บรรทัด 7**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 8**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+layout ส่วนจัดการระบบ (settings / roles / audit)

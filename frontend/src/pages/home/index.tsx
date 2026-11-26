@@ -14,7 +14,6 @@ export default function Home() {
   const navigate = useNavigate()
   const [calendarOpen, setCalendarOpen] = useState(false)
 
-  /** โหลดงานที่กำลังจะมาถึง */
   const { data: upcoming = [], isLoading } = useQuery({
     queryKey: [...queryKeys.records, 'upcoming'],
     queryFn: getUpcoming,

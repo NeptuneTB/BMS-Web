@@ -1,119 +1,93 @@
 # `backend/src/worker/scheduler.service.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/worker/`](README.md) · ไฟล์จริง: [`backend/src/worker/scheduler.service.ts`](../../../../../backend/src/worker/scheduler.service.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `backend/src/worker/`](README.md) · ไฟล์จริง: [`backend/src/worker/scheduler.service.ts`](../../../../../backend/src/worker/scheduler.service.ts) · 95 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-นาฬิกาปลุกของ Worker — ตั้งเวลางานประจำ (ใช้เวลาของเซิร์ฟเวอร์ ไม่ใช่เวลาบนเครื่องผู้ใช้) — ยังไม่ได้ทำ
+ตั้งเวลางานประจำผ่าน BullMQ: ยืนยันงานอัตโนมัติทุก 5 นาที และสแกนงานใกล้ถึง / เลยกำหนดทุก 15 นาที (และครั้งแรกตอนเริ่ม)
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/constants/queues.ts`](../common/constants/queues.ts.md) — `QUEUES`
+- [`backend/src/config/redis.config.ts`](../config/redis.config.ts.md) — `redisConfig`
+- [`backend/src/modules/inspection-occurrences/auto-confirm.service.ts`](../modules/inspection-occurrences/auto-confirm.service.ts.md) — `AutoConfirmService`
+- [`backend/src/modules/notifications/notification-generator.service.ts`](../modules/notifications/notification-generator.service.ts.md) — `NotificationGeneratorService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `bullmq`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/worker/worker.module.ts`](worker.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `JOBS`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงป้าย @Injectable
-
-**บรรทัด 3**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 14](../../../../../backend/src/worker/scheduler.service.ts#L14)
 
 ```ts
-/** ตั้งเวลางานประจำ (cron) — เวลาอ้างอิงจาก server ไม่ใช่ browser */
+export const JOBS = {
 ```
 
-คอมเมนต์
+ชื่องานประจำใน queue QUEUES.inspectionScheduler
 
-**บรรทัด 4**
+### `SchedulerService`
+
+Service / Provider · export · [บรรทัด 25](../../../../../backend/src/worker/scheduler.service.ts#L25)
 
 ```ts
-@Injectable()
+export class SchedulerService
 ```
 
-ป้าย @Injectable
+ตั้งเวลางานประจำผ่าน BullMQ Job Scheduler (Redis) — เวลาอ้างอิงจาก server ไม่ใช่ browser
+ลงทะเบียนแบบ upsert: รัน Worker หลายตัวพร้อมกันก็มีงานประจำชุดเดียว และแต่ละรอบทำงานแค่ Worker เดียว
 
-**บรรทัด 5**
+#### `SchedulerService.onApplicationBootstrap`
+
+method · [บรรทัด 38](../../../../../backend/src/worker/scheduler.service.ts#L38)
 
 ```ts
-export class SchedulerService {
+async onApplicationBootstrap()
 ```
 
-ประกาศ class SchedulerService
+#### `SchedulerService.onApplicationShutdown`
 
-**บรรทัด 6–9**
+method · [บรรทัด 56](../../../../../backend/src/worker/scheduler.service.ts#L56)
 
 ```ts
-  /** ลงทะเบียนงานประจำทั้งหมด */
-  registerJobs() {
-    // TODO
-  }
+async onApplicationShutdown()
 ```
 
-registerJobs — ลงทะเบียนงานประจำทั้งหมด (ยังไม่ได้ทำ)
+#### `SchedulerService.registerJobs`
 
-**บรรทัด 11–14**
+method · [บรรทัด 62](../../../../../backend/src/worker/scheduler.service.ts#L62)
 
 ```ts
-  /** สร้างรอบตรวจล่วงหน้าทุกวัน */
-  async dailyGenerateOccurrences() {
-    // TODO
-  }
+async registerJobs()
 ```
 
-dailyGenerateOccurrences — ทุกวัน: สร้างรอบตรวจล่วงหน้าตามแผน (ยังไม่ได้ทำ)
+ลงทะเบียนงานประจำทั้งหมด
 
-**บรรทัด 16**
+#### `SchedulerService.handle`
+
+method · [บรรทัด 82](../../../../../backend/src/worker/scheduler.service.ts#L82)
 
 ```ts
-  /** ทุก 15 นาที: ยืนยันอัตโนมัติงานที่ รอการยืนยัน ครบเวลาที่ตั้งไว้ตอนสร้าง Request (records.service.autoConfirmDue) */
+async handle(job: Job)
 ```
 
-คอมเมนต์: ทุก 15 นาที ยืนยันอัตโนมัติงานที่ รอการยืนยัน ครบเวลาที่ตั้งไว้ตอนสร้าง Request (เรียก records.service.autoConfirmDue)
+แยกงานตามชื่อ
 
-**บรรทัด 17–19**
+#### `SchedulerService.autoConfirmPendingRecords`
+
+method · [บรรทัด 90](../../../../../backend/src/worker/scheduler.service.ts#L90)
 
 ```ts
-  async autoConfirmPendingRecords() {
-    // TODO
-  }
+async autoConfirmPendingRecords()
 ```
 
-ฟังก์ชัน autoConfirmPendingRecords — ยังไม่ได้ทำ (TODO)
-
-**บรรทัด 21–24**
-
-```ts
-  /** ตรวจงานใกล้ครบกำหนด / เกินกำหนด */
-  async hourlyCheckDue() {
-    // TODO
-  }
-```
-
-hourlyCheckDue — ทุกชั่วโมง: หางานใกล้ถึงกำหนด/เลยกำหนด เพื่อแจ้งเตือนในกระดิ่ง (ยังไม่ได้ทำ)
-
-**บรรทัด 26–29**
-
-```ts
-  /** งานทำความสะอาดรายคืน */
-  async nightlyCleanup() {
-    // TODO
-  }
-```
-
-nightlyCleanup — ทุกคืน: งานทำความสะอาด เช่น ลบไฟล์ที่ไม่มีเจ้าของ (ยังไม่ได้ทำ)
-
-**บรรทัด 30**
-
-```ts
-}
-```
-
-ปิด class
+ยืนยันอัตโนมัติงานที่ รอการยืนยัน ครบเวลาที่ตั้งไว้ตอนสร้าง Request

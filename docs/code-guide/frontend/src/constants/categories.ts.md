@@ -1,87 +1,33 @@
 # `frontend/src/constants/categories.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/constants/`](README.md) · ไฟล์จริง: [`frontend/src/constants/categories.ts`](../../../../../frontend/src/constants/categories.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/constants/`](README.md) · ไฟล์จริง: [`frontend/src/constants/categories.ts`](../../../../../frontend/src/constants/categories.ts) · 3 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-รายชื่อหมวดอุปกรณ์ที่แสดงในเมนูซ้าย
+หมวดอุปกรณ์ในเมนูซ้าย (นำมาจาก @bms/shared)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/types/device.ts`](../types/device.ts.md)
+- [`packages/shared/src/index.ts`](../../../packages/shared/src/index.ts.md) — `CATEGORIES`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
+- [`frontend/src/components/ui/DeviceSelect.tsx`](../components/ui/DeviceSelect.tsx.md)
 - [`frontend/src/pages/my-request/AddRequestForm.tsx`](../pages/my-request/AddRequestForm.tsx.md)
-- [`frontend/src/utils/labels.ts`](../utils/labels.ts.md)
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](../pages/work-orders/WorkOrderForm.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `CATEGORIES`
 
-```ts
-import type { DeviceCategory } from '../types/device'
-```
-
-ดึงนิยามหมวดอุปกรณ์
-
-**บรรทัด 3**
+ส่งต่อ (re-export) · export · [บรรทัด 2](../../../../../frontend/src/constants/categories.ts#L2)
 
 ```ts
-/** หมวดอุปกรณ์ในเมนูซ้าย */
+export { CATEGORIES } from '@bms/shared'
 ```
 
-คอมเมนต์
-
-**บรรทัด 4**
-
-```ts
-export const CATEGORIES: { key: DeviceCategory; label: string }[] = [
-```
-
-สร้างรายการ CATEGORIES — แต่ละรายการมี key (รหัสหมวด) และ label (ชื่อที่แสดง)
-
-**บรรทัด 5**
-
-```ts
-  { key: 'ups', label: 'UPS' },
-```
-
-UPS
-
-**บรรทัด 6**
-
-```ts
-  { key: 'battery', label: 'Battery' },
-```
-
-Battery
-
-**บรรทัด 7**
-
-```ts
-  { key: 'chiller', label: 'Chiller' },
-```
-
-Chiller
-
-**บรรทัด 8**
-
-```ts
-  { key: 'electrical', label: 'Electrical System' },
-```
-
-ระบบไฟฟ้า (รหัส electrical แสดงเป็น Electrical System)
-
-**บรรทัด 9**
-
-```ts
-]
-```
-
-ปิดรายการ
+หมวดอุปกรณ์ในเมนูซ้าย — ชุดเดียวกับ backend (@bms/shared)

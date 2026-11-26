@@ -1,238 +1,72 @@
 # `backend/src/modules/reports/reports.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/reports/`](README.md) · ไฟล์จริง: [`backend/src/modules/reports/reports.service.ts`](../../../../../../backend/src/modules/reports/reports.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/reports/`](README.md) · ไฟล์จริง: [`backend/src/modules/reports/reports.service.ts`](../../../../../../backend/src/modules/reports/reports.service.ts) · 277 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "รายงาน" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+ดึงข้อมูลจากฐานข้อมูลแล้วจัดเป็นรายงาน: สรุปประจำเดือน (Request / Work Order / รายหมวด) และประวัติของอุปกรณ์ (Request / Work Order / คำขอเลื่อน-ข้ามรอบ)
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/utils/date.util.ts`](../../common/utils/date.util.ts.md) — `isYmd`, `parseYmd`, `todayStr`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs/audit-logs.service.ts.md) — `AuditLogsService`
+- [`backend/src/modules/reports/report.labels.ts`](report.labels.ts.md) — `catLabel`, `devLabel`, `fmtDate`, `fmtDateTime`, `MONTH_TH`, `PRIORITY_TH`, `RECORD_STATUS_TH`, `RECURRENCE_TH`, `WO_STATUS_TH`
+- [`backend/src/modules/reports/report.types.ts`](report.types.ts.md) — `Report`, `ReportFormat`, `ReportSection`
+- [`backend/src/modules/reports/renderers/pdf.renderer.ts`](renderers/pdf.renderer.ts.md) — `renderPdf`
+- [`backend/src/modules/reports/renderers/xlsx.renderer.ts`](renderers/xlsx.renderer.ts.md) — `renderXlsx`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/reports/reports.controller.ts`](reports.controller.ts.md)
 - [`backend/src/modules/reports/reports.module.ts`](reports.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `ReportsService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 38](../../../../../../backend/src/modules/reports/reports.service.ts#L38)
 
 ```ts
-/** รายงาน + Export PDF/Excel (สร้างผ่าน worker) */
+export class ReportsService
 ```
 
-คอมเมนต์: รายงาน + Export PDF/Excel (สร้างผ่าน worker)
+ออกรายงาน (open-questions ข้อ 16: Export เป็นไฟล์เก็บไว้เปิดดู ไม่มี Template เฉพาะองค์กร)
+1. สรุปงานประจำเดือน — Request ทุกอุปกรณ์ที่วันที่อยู่ในเดือน + Work Order ที่เปิดในเดือน
+2. ประวัติบำรุงรักษาของอุปกรณ์ — Request + Work Order ของอุปกรณ์ในช่วงวันที่
+แต่ละรายงานออกได้ทั้ง PDF และ Excel (.xlsx)
 
-**บรรทัด 4**
+#### `ReportsService.render`
+
+method · [บรรทัด 45](../../../../../../backend/src/modules/reports/reports.service.ts#L45)
 
 ```ts
-@Injectable()
+async render(report: Report, format: ReportFormat, actor: AuthUser)
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+#### `ReportsService.monthly`
 
-**บรรทัด 5**
+method · [บรรทัด 66](../../../../../../backend/src/modules/reports/reports.service.ts#L66)
 
 ```ts
-export class ReportsService {
+async monthly(year: number, month: number, actor: AuthUser): Promise<Report>
 ```
 
-เริ่มประกาศ class ReportsService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+สรุปงานประจำเดือน
 
-**บรรทัด 6**
+#### `ReportsService.equipmentHistory`
+
+method · [บรรทัด 140](../../../../../../backend/src/modules/reports/reports.service.ts#L140)
 
 ```ts
-  /** Inspection Due / Overdue */
+async equipmentHistory( deviceId: string, fromStr: string | undefined, toStr: string | undefined, actor: AuthUser, ): Promise<Report>
 ```
 
-คอมเมนต์: Inspection Due / Overdue
-
-**บรรทัด 7–9**
-
-```ts
-  async inspectionDueOverdue(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน inspectionDueOverdue รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** Inspection Completion Rate */
-```
-
-คอมเมนต์: Inspection Completion Rate
-
-**บรรทัด 12–14**
-
-```ts
-  async completionRate(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน completionRate รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** Failed Inspection / Findings */
-```
-
-คอมเมนต์: Failed Inspection / Findings
-
-**บรรทัด 17–19**
-
-```ts
-  async failedFindings(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน failedFindings รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** Open Work Orders */
-```
-
-คอมเมนต์: Open Work Orders
-
-**บรรทัด 22–24**
-
-```ts
-  async openWorkOrders(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน openWorkOrders รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 26**
-
-```ts
-  /** Repair History */
-```
-
-คอมเมนต์: Repair History
-
-**บรรทัด 27–29**
-
-```ts
-  async repairHistory(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน repairHistory รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 31**
-
-```ts
-  /** Maintenance Cost */
-```
-
-คอมเมนต์: Maintenance Cost
-
-**บรรทัด 32–34**
-
-```ts
-  async maintenanceCost(query: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน maintenanceCost รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 33: ยังไม่ได้ทำ (TODO)
-- บรรทัด 34: ปิดฟังก์ชัน
-
-**บรรทัด 36**
-
-```ts
-  /** สั่งสร้างไฟล์รายงาน (เข้าคิว) */
-```
-
-คอมเมนต์: สั่งสร้างไฟล์รายงาน (เข้าคิว)
-
-**บรรทัด 37–39**
-
-```ts
-  async requestExport(type: string, format: string, query: unknown, actorId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน requestExport รับ ชนิด, รูปแบบไฟล์, ตัวกรอง, ผู้ที่ทำรายการ (ทำงานแบบรอผล)
-- บรรทัด 38: ยังไม่ได้ทำ (TODO)
-- บรรทัด 39: ปิดฟังก์ชัน
-
-**บรรทัด 41**
-
-```ts
-  /** สถานะงาน export */
-```
-
-คอมเมนต์: สถานะงาน export
-
-**บรรทัด 42–44**
-
-```ts
-  async getExportStatus(jobId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getExportStatus รับ รหัสงานเบื้องหลัง (ทำงานแบบรอผล)
-- บรรทัด 43: ยังไม่ได้ทำ (TODO)
-- บรรทัด 44: ปิดฟังก์ชัน
-
-**บรรทัด 46**
-
-```ts
-  /** ดาวน์โหลดไฟล์รายงาน */
-```
-
-คอมเมนต์: ดาวน์โหลดไฟล์รายงาน
-
-**บรรทัด 47–49**
-
-```ts
-  async downloadExport(jobId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน downloadExport รับ รหัสงานเบื้องหลัง (ทำงานแบบรอผล)
-- บรรทัด 48: ยังไม่ได้ทำ (TODO)
-- บรรทัด 49: ปิดฟังก์ชัน
-
-**บรรทัด 50**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+ประวัติบำรุงรักษาของอุปกรณ์ในช่วงวันที่ (ไม่ระบุ = ย้อนหลัง 1 ปีถึงวันนี้)

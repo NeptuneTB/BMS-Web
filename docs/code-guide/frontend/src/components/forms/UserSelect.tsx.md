@@ -1,58 +1,21 @@
 # `frontend/src/components/forms/UserSelect.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/forms/`](README.md) · ไฟล์จริง: [`frontend/src/components/forms/UserSelect.tsx`](../../../../../../frontend/src/components/forms/UserSelect.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/forms/`](README.md) · ไฟล์จริง: [`frontend/src/components/forms/UserSelect.tsx`](../../../../../../frontend/src/components/forms/UserSelect.tsx) · 10 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงช่องเลือกผู้รับผิดชอบ — ยังไม่ได้ทำ
+ช่องเลือกผู้รับผิดชอบ (โครงเปล่า ยังไม่ถูกใช้)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `UserSelect`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–4**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 7](../../../../../../frontend/src/components/forms/UserSelect.tsx#L7)
 
 ```tsx
-type UserSelectProps = {
-  value?: string
-  onChange?: (id: string) => void
-}
+export default function UserSelect(_props: UserSelectProps)
 ```
 
-รับค่า value และ onChange
-
-**บรรทัด 6**
-
-```tsx
-/** เลือกผู้รับผิดชอบ / ทีม */
-```
-
-คอมเมนต์
-
-**บรรทัด 7**
-
-```tsx
-export default function UserSelect(_props: UserSelectProps) {
-```
-
-ประกาศชิ้นส่วน (ยังไม่ใช้ค่าที่รับมา)
-
-**บรรทัด 8**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 9**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+เลือกผู้รับผิดชอบ / ทีม

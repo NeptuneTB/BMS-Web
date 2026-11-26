@@ -1,69 +1,79 @@
 # `backend/src/common/validators/file-type.validator.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/validators/`](README.md) · ไฟล์จริง: [`backend/src/common/validators/file-type.validator.ts`](../../../../../../backend/src/common/validators/file-type.validator.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/validators/`](README.md) · ไฟล์จริง: [`backend/src/common/validators/file-type.validator.ts`](../../../../../../backend/src/common/validators/file-type.validator.ts) · 76 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวตรวจชนิดไฟล์ที่อนุญาต — ยังไม่ได้ทำ
+ตรวจไฟล์ที่อัปโหลด: ดูนามสกุลว่าอนุญาตไหม และดูเนื้อไฟล์ (magic bytes) ว่าเป็นชนิดเดียวกับนามสกุลจริง กันไฟล์อันตรายที่เปลี่ยนชื่อมา
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/common/validators/file-type.validator.spec.ts`](file-type.validator.spec.ts.md)
+- [`backend/src/config/app.config.ts`](../../config/app.config.ts.md)
+- [`backend/src/modules/attachments/attachments.service.ts`](../../modules/attachments/attachments.service.ts.md)
+- [`backend/src/modules/client-config/client-config.controller.ts`](../../modules/client-config/client-config.controller.ts.md)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** นามสกุลอยู่ใน allowlist (JPG/PNG/WEBP/PDF/DOCX/XLSX/CSV) */
-```
+### `KNOWN_FILE_TYPES`
 
-คอมเมนต์: นามสกุลที่อนุญาต (JPG PNG WEBP PDF DOCX XLSX CSV)
-
-**บรรทัด 2–4**
-
-```ts
-export function isAllowedExtension(fileName: string) {
-  // TODO
-}
-```
-
-isAllowedExtension — นามสกุลอยู่ในรายการไหม (ยังไม่ได้ทำ)
-
-**บรรทัด 6**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 5](../../../../../../backend/src/common/validators/file-type.validator.ts#L5)
 
 ```ts
-/** MIME อยู่ใน allowlist */
+export const KNOWN_FILE_TYPES: Record<string, string> = {
 ```
 
-คอมเมนต์
+ชนิดไฟล์ที่ระบบตรวจเนื้อไฟล์ (magic bytes) ได้: นามสกุล -> MIME
+ชนิดที่เปิดให้อัปโหลดจริงเลือกจากรายการนี้ใน .env (UPLOAD_FILE_EXTENSIONS) — ชนิดอื่นใส่ใน .env ไม่ได้
 
-**บรรทัด 7–9**
+### `IMAGE_EXTENSIONS`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 23](../../../../../../backend/src/common/validators/file-type.validator.ts#L23)
 
 ```ts
-export function isAllowedMime(mime: string) {
-  // TODO
-}
+export const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 ```
 
-isAllowedMime — ชนิดไฟล์อยู่ในรายการไหม (ยังไม่ได้ทำ)
+นามสกุลรูปที่แสดงในแกลเลอรีได้ (ปุ่ม + Image)
 
-**บรรทัด 11**
+### `extOf`
+
+ฟังก์ชัน · export · [บรรทัด 26](../../../../../../backend/src/common/validators/file-type.validator.ts#L26)
 
 ```ts
-/** ตรวจ magic bytes ตรงกับชนิดไฟล์ */
+export const extOf = (name: string) =>
 ```
 
-คอมเมนต์: ตรวจไบต์แรก ๆ ของไฟล์ (magic bytes) ว่าตรงกับชนิดที่อ้าง — กันไฟล์อันตรายที่แอบเปลี่ยนนามสกุล
+นามสกุลไฟล์ (ตัวพิมพ์เล็ก ไม่มีจุด)
 
-**บรรทัด 12–14**
+### `mimeForName`
+
+ฟังก์ชัน · export · [บรรทัด 30](../../../../../../backend/src/common/validators/file-type.validator.ts#L30)
 
 ```ts
-export function matchesFileSignature(buffer: Buffer, mime: string) {
-  // TODO
-}
+export function mimeForName(fileName: string): string | null
 ```
 
-matchesFileSignature (ยังไม่ได้ทำ)
+MIME ตามนามสกุล (ไม่เชื่อ MIME ที่เบราว์เซอร์ส่งมา) — null = ชนิดที่ระบบไม่รู้จัก
+
+### `startsWith`
+
+ฟังก์ชัน · [บรรทัด 34](../../../../../../backend/src/common/validators/file-type.validator.ts#L34)
+
+```ts
+const startsWith = (b: Buffer, sig: number[], offset = 0) =>
+```
+
+### `matchesFileSignature`
+
+ฟังก์ชัน · export · [บรรทัด 38](../../../../../../backend/src/common/validators/file-type.validator.ts#L38)
+
+```ts
+export function matchesFileSignature(buffer: Buffer, mime: string)
+```
+
+ตรวจ magic bytes ตรงกับชนิดไฟล์ (กันไฟล์ปลอมนามสกุล)

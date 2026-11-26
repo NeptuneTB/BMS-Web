@@ -1,80 +1,43 @@
 # `backend/src/common/guards/permissions.guard.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/guards/`](README.md) · ไฟล์จริง: [`backend/src/common/guards/permissions.guard.ts`](../../../../../../backend/src/common/guards/permissions.guard.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/guards/`](README.md) · ไฟล์จริง: [`backend/src/common/guards/permissions.guard.ts`](../../../../../../backend/src/common/guards/permissions.guard.ts) · 29 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ยามตรวจสิทธิ์ตามป้าย @RequirePermissions() — ยังไม่ได้ทำ (ปล่อยผ่านทุกคำขอ)
+ยามตรวจสิทธิ์: อ่านป้าย @RequirePermissions แล้วดูว่าผู้ใช้มีสิทธิ์นั้นหรือไม่ ไม่มี → 403
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/common/auth/auth-user.ts`](../auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/decorators/permissions.decorator.ts`](../decorators/permissions.decorator.ts.md) — `PERMISSIONS_KEY`
+- [`packages/shared/src/index.ts`](../../../../packages/shared/src/index.ts.md) — `Permission`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@nestjs/core`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
-```
+- [`backend/src/app.module.ts`](../../app.module.ts.md)
 
-ดึงป้ายและชนิดข้อมูลของยาม
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** ตรวจ permission ตาม @RequirePermissions() */
-```
+### `PermissionsGuard`
 
-คอมเมนต์
-
-**บรรทัด 4**
+Service / Provider · export · [บรรทัด 13](../../../../../../backend/src/common/guards/permissions.guard.ts#L13)
 
 ```ts
-@Injectable()
+export class PermissionsGuard implements CanActivate
 ```
 
-ป้าย @Injectable
+ตรวจสิทธิ์ตาม @RequirePermissions() (สิทธิ์ของผู้ใช้ AuthGuard โหลดไว้ใน request.user)
 
-**บรรทัด 5**
+#### `PermissionsGuard.canActivate`
+
+method · [บรรทัด 17](../../../../../../backend/src/common/guards/permissions.guard.ts#L17)
 
 ```ts
-export class PermissionsGuard implements CanActivate {
+canActivate(context: ExecutionContext): boolean
 ```
-
-ประกาศ class PermissionsGuard
-
-**บรรทัด 6**
-
-```ts
-  canActivate(context: ExecutionContext): boolean {
-```
-
-ฟังก์ชันตัดสิน
-
-**บรรทัด 7**
-
-```ts
-    // TODO
-```
-
-ยังไม่ได้ทำ
-
-**บรรทัด 8**
-
-```ts
-    return true;
-```
-
-ปล่อยผ่านเสมอ
-
-**บรรทัด 9–10**
-
-```ts
-  }
-}
-```
-
-ปิด

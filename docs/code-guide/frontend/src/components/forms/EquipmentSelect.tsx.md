@@ -1,58 +1,21 @@
 # `frontend/src/components/forms/EquipmentSelect.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/forms/`](README.md) · ไฟล์จริง: [`frontend/src/components/forms/EquipmentSelect.tsx`](../../../../../../frontend/src/components/forms/EquipmentSelect.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/forms/`](README.md) · ไฟล์จริง: [`frontend/src/components/forms/EquipmentSelect.tsx`](../../../../../../frontend/src/components/forms/EquipmentSelect.tsx) · 10 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงช่องค้นหาและเลือกอุปกรณ์ — ยังไม่ได้ทำ
+ช่องค้นหา / เลือกอุปกรณ์ (โครงเปล่า ยังไม่ถูกใช้ — ใช้ ui/DeviceSelect แทน)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `EquipmentSelect`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–4**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 7](../../../../../../frontend/src/components/forms/EquipmentSelect.tsx#L7)
 
 ```tsx
-type EquipmentSelectProps = {
-  value?: string
-  onChange?: (id: string) => void
-}
+export default function EquipmentSelect(_props: EquipmentSelectProps)
 ```
 
-รับค่า value (อุปกรณ์ที่เลือก) และ onChange (ทำอะไรเมื่อเลือกใหม่)
-
-**บรรทัด 6**
-
-```tsx
-/** ค้นหา/เลือกอุปกรณ์ */
-```
-
-คอมเมนต์
-
-**บรรทัด 7**
-
-```tsx
-export default function EquipmentSelect(_props: EquipmentSelectProps) {
-```
-
-ประกาศชิ้นส่วน (ยังไม่ใช้ค่าที่รับมา)
-
-**บรรทัด 8**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 9**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+ค้นหา/เลือกอุปกรณ์

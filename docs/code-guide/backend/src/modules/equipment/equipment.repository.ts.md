@@ -1,155 +1,76 @@
 # `backend/src/modules/equipment/equipment.repository.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/equipment.repository.ts`](../../../../../../backend/src/modules/equipment/equipment.repository.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/equipment/`](README.md) · ไฟล์จริง: [`backend/src/modules/equipment/equipment.repository.ts`](../../../../../../backend/src/modules/equipment/equipment.repository.ts) · 48 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวติดต่อฐานข้อมูลของ "อุปกรณ์" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+อ่าน / แก้ข้อมูลอุปกรณ์ในฐานข้อมูล และแปลงเป็นรูปแบบที่หน้าเว็บใช้
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `EquipmentRow`
+- [`backend/src/modules/equipment/entities/equipment.entity.ts`](entities/equipment.entity.ts.md) — `Equipment`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
+- [`backend/src/modules/dashboard/dashboard.service.ts`](../dashboard/dashboard.service.ts.md)
+- [`backend/src/modules/equipment/equipment.module.ts`](equipment.module.ts.md)
+- [`backend/src/modules/equipment/equipment.service.ts`](equipment.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/record.mapper.ts`](../inspection-occurrences/record.mapper.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../inspection-occurrences/records.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/schedule-changes.service.ts`](../inspection-occurrences/schedule-changes.service.ts.md)
+- [`backend/src/modules/notifications/notifications.service.ts`](../notifications/notifications.service.ts.md)
+- [`backend/src/modules/work-orders/work-order.mapper.ts`](../work-orders/work-order.mapper.ts.md)
 
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** อ่าน/เขียน อุปกรณ์ ผ่าน Prisma */
-```
+### `toDevice`
 
-คอมเมนต์: อ่าน/เขียน อุปกรณ์ ผ่าน Prisma
-
-**บรรทัด 4**
-
-```ts
-@Injectable()
-```
-
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
-
-**บรรทัด 5**
+ฟังก์ชัน · export · [บรรทัด 7](../../../../../../backend/src/modules/equipment/equipment.repository.ts#L7)
 
 ```ts
-export class EquipmentRepository {
+export function toDevice(r: EquipmentRow): Equipment
 ```
 
-เริ่มประกาศ class EquipmentRepository (ตัวติดต่อฐานข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+แปลงแถวในฐานข้อมูลเป็นรูปแบบที่หน้าเว็บใช้ (Device)
 
-**บรรทัด 6**
+### `EquipmentRepository`
+
+Service / Provider · export · [บรรทัด 22](../../../../../../backend/src/modules/equipment/equipment.repository.ts#L22)
 
 ```ts
-  /** ค้นรายการ */
+export class EquipmentRepository
 ```
 
-คอมเมนต์: ค้นรายการ
+อ่าน/เขียน อุปกรณ์ ผ่าน Prisma
 
-**บรรทัด 7–9**
+#### `EquipmentRepository.findMany`
+
+method · [บรรทัด 26](../../../../../../backend/src/modules/equipment/equipment.repository.ts#L26)
 
 ```ts
-  async findMany(filter: unknown) {
-    // TODO
-  }
+async findMany(cat?: Equipment['cat'])
 ```
 
-ฟังก์ชัน findMany รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+#### `EquipmentRepository.findById`
 
-**บรรทัด 11**
+method · [บรรทัด 34](../../../../../../backend/src/modules/equipment/equipment.repository.ts#L34)
 
 ```ts
-  /** ค้นจาก id */
+async findById(id: string)
 ```
 
-คอมเมนต์: ค้นจาก id
+#### `EquipmentRepository.update`
 
-**บรรทัด 12–14**
+method · [บรรทัด 39](../../../../../../backend/src/modules/equipment/equipment.repository.ts#L39)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+async update( id: string, data: Partial<Pick<Equipment, 'model' | 'sn' | 'location'>>, )
 ```
-
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** สร้าง */
-```
-
-คอมเมนต์: สร้าง
-
-**บรรทัด 17–19**
-
-```ts
-  async create(data: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน create รับ ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-  /** แก้ไข */
-```
-
-คอมเมนต์: แก้ไข
-
-**บรรทัด 22–24**
-
-```ts
-  async update(id: string, data: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน update รับ รหัส, ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
-
-**บรรทัด 26**
-
-```ts
-  /** ลบ */
-```
-
-คอมเมนต์: ลบ
-
-**บรรทัด 27–29**
-
-```ts
-  async delete(id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน delete รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 30**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

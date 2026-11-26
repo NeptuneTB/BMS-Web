@@ -1,57 +1,21 @@
 # `frontend/src/components/tables/TableToolbar.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/tables/`](README.md) · ไฟล์จริง: [`frontend/src/components/tables/TableToolbar.tsx`](../../../../../../frontend/src/components/tables/TableToolbar.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/tables/`](README.md) · ไฟล์จริง: [`frontend/src/components/tables/TableToolbar.tsx`](../../../../../../frontend/src/components/tables/TableToolbar.tsx) · 9 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงแถบค้นหาและปุ่มเหนือตาราง — ยังไม่ได้ทำ
+แถบค้นหา / ตัวกรองของตาราง (โครงเปล่า ยังไม่ถูกใช้)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `TableToolbar`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–3**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 6](../../../../../../frontend/src/components/tables/TableToolbar.tsx#L6)
 
 ```tsx
-type TableToolbarProps = {
-  onSearch?: (q: string) => void
-}
+export default function TableToolbar(_props: TableToolbarProps)
 ```
 
-รับค่า onSearch (ทำอะไรเมื่อค้นหา)
-
-**บรรทัด 5**
-
-```tsx
-/** แถบค้นหา + ตัวกรอง + ปุ่มเพิ่ม / Export */
-```
-
-คอมเมนต์
-
-**บรรทัด 6**
-
-```tsx
-export default function TableToolbar(_props: TableToolbarProps) {
-```
-
-ประกาศชิ้นส่วน (ยังไม่ใช้ค่าที่รับมา)
-
-**บรรทัด 7**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 8**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+แถบค้นหา + ตัวกรอง + ปุ่มเพิ่ม / Export

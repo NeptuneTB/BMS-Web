@@ -1,112 +1,65 @@
 # `frontend/src/api/profile.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/profile.api.ts`](../../../../../frontend/src/api/profile.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/profile.api.ts`](../../../../../frontend/src/api/profile.api.ts) · 29 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันของหน้า My Account (ข้อมูลของตัวเอง) — รูปแบบเดียวกับ auth.api.ts
+เรียก API My Account: โปรไฟล์ แก้โปรไฟล์ รูปโปรไฟล์ เปลี่ยนรหัสผ่าน
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
-- [`frontend/src/types/user.ts`](../types/user.ts.md)
+- [`frontend/src/types/user.ts`](../types/user.ts.md) — `User`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `mock`
+- [`frontend/src/api/client.ts`](client.ts.md) — `get`, `patch`, `post`, `upload`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/pages/my-account/ChangePasswordForm.tsx`](../pages/my-account/ChangePasswordForm.tsx.md)
 - [`frontend/src/pages/my-account/EditProfileForm.tsx`](../pages/my-account/EditProfileForm.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `getProfile`
 
-```ts
-import type { User } from '../types/user'
-```
-
-ดึงชนิดข้อมูลผู้ใช้
-
-**บรรทัด 2**
+ฟังก์ชัน · export · [บรรทัด 7](../../../../../frontend/src/api/profile.api.ts#L7)
 
 ```ts
-import { env } from '../config/env'
+export async function getProfile(): Promise<User | null>
 ```
 
-ดึงค่าตั้ง
+โปรไฟล์ตัวเอง
 
-**บรรทัด 4–5**
+### `updateProfile`
+
+ฟังก์ชัน · export · [บรรทัด 13](../../../../../frontend/src/api/profile.api.ts#L13)
 
 ```ts
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
+export async function updateProfile(data: Partial<Pick<User, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void>
 ```
 
-ฟังก์ชันย่อโหลด backend ปลอม
+Edit profile
 
-**บรรทัด 7–12**
+### `uploadAvatar`
+
+ฟังก์ชัน · export · [บรรทัด 19](../../../../../frontend/src/api/profile.api.ts#L19)
 
 ```ts
-/** โปรไฟล์ตัวเอง */
-export async function getProfile(): Promise<User | null> {
-  if (env.useMock) return (await mock()).getProfile()
-  // TODO: GET /profile
-  return null
-}
+export async function uploadAvatar(file: Blob): Promise<void>
 ```
 
-getProfile — ดูข้อมูลตัวเอง: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต (GET /profile) / คืน null
+อัปโหลดรูปโปรไฟล์
 
-**บรรทัด 14**
+### `changePassword`
+
+ฟังก์ชัน · export · [บรรทัด 25](../../../../../frontend/src/api/profile.api.ts#L25)
 
 ```ts
-/** Edit profile */
+export async function changePassword(oldPassword: string, newPassword: string): Promise<void>
 ```
 
-คอมเมนต์
-
-**บรรทัด 15**
-
-```ts
-export async function updateProfile(data: Partial<Pick<User, 'firstName' | 'lastName' | 'empId' | 'jobTitle'>>): Promise<void> {
-```
-
-updateProfile — แก้ข้อมูลตัวเอง แก้ได้แค่ 4 ช่อง: ชื่อ นามสกุล รหัสพนักงาน ตำแหน่ง (Pick = เลือกเฉพาะช่องเหล่านี้)
-
-**บรรทัด 16–18**
-
-```ts
-  if (env.useMock) return (await mock()).updateProfile(data)
-  // TODO: PATCH /profile
-}
-```
-
-ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / ปิดฟังก์ชัน
-
-**บรรทัด 20–24**
-
-```ts
-/** อัปโหลดรูปโปรไฟล์ */
-export async function uploadAvatar(file: Blob): Promise<void> {
-  if (env.useMock) return (await mock()).uploadAvatar(file)
-  // TODO: POST /profile/avatar
-}
-```
-
-uploadAvatar — อัปโหลดรูปโปรไฟล์ (Blob = ข้อมูลไฟล์): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
-
-**บรรทัด 26–30**
-
-```ts
-/** Change password */
-export async function changePassword(oldPassword: string, newPassword: string): Promise<void> {
-  if (env.useMock) return (await mock()).changePassword(oldPassword, newPassword)
-  // TODO: POST /profile/password
-}
-```
-
-changePassword — เปลี่ยนรหัสผ่าน ต้องส่งรหัสเดิมและรหัสใหม่: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+Change password

@@ -1,10 +1,11 @@
 # `backend/src/common/constants/`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+ค่าคงที่ที่ใช้หลายที่ เช่น ชื่อคิวงานของ BullMQ
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`permissions.ts`](permissions.ts.md) | รายชื่อสิทธิ์ทั้งหมดในระบบ |
-| [`queues.ts`](queues.ts.md) | ชื่อคิวงานเบื้องหลัง (BullMQ บน Redis) |
+| [`queues.ts`](queues.ts.md) | ชื่อคิวงานของ BullMQ (outbox และงานตั้งเวลา) ใช้ร่วมกันระหว่างตัวส่งและตัวรับงาน |

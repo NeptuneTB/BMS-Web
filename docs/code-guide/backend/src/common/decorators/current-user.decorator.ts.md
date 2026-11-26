@@ -1,63 +1,44 @@
 # `backend/src/common/decorators/current-user.decorator.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/decorators/`](README.md) · ไฟล์จริง: [`backend/src/common/decorators/current-user.decorator.ts`](../../../../../../backend/src/common/decorators/current-user.decorator.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/decorators/`](README.md) · ไฟล์จริง: [`backend/src/common/decorators/current-user.decorator.ts`](../../../../../../backend/src/common/decorators/current-user.decorator.ts) · 10 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ป้าย @CurrentUser() ใส่ในพารามิเตอร์ของ controller เพื่อหยิบ "ผู้ใช้ที่ส่งคำขอนี้" — ยังไม่ได้ทำ
+@CurrentUser() — ดึงผู้ใช้ที่ล็อกอินอยู่มาเป็นพารามิเตอร์ของฟังก์ชันใน controller
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/common/auth/auth-user.ts`](../auth/auth-user.ts.md) — `AuthUser`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
-```
+- [`backend/src/modules/attachments/attachments.controller.ts`](../../modules/attachments/attachments.controller.ts.md)
+- [`backend/src/modules/auth/auth.controller.ts`](../../modules/auth/auth.controller.ts.md)
+- [`backend/src/modules/equipment/equipment.controller.ts`](../../modules/equipment/equipment.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/my-requests.controller.ts`](../../modules/inspection-occurrences/my-requests.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.controller.ts`](../../modules/inspection-occurrences/records.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/schedule-changes.controller.ts`](../../modules/inspection-occurrences/schedule-changes.controller.ts.md)
+- [`backend/src/modules/notifications/notifications.controller.ts`](../../modules/notifications/notifications.controller.ts.md)
+- [`backend/src/modules/reports/reports.controller.ts`](../../modules/reports/reports.controller.ts.md)
+- [`backend/src/modules/roles-permissions/roles-permissions.controller.ts`](../../modules/roles-permissions/roles-permissions.controller.ts.md)
+- [`backend/src/modules/users/profile.controller.ts`](../../modules/users/profile.controller.ts.md)
+- [`backend/src/modules/users/users.controller.ts`](../../modules/users/users.controller.ts.md)
+- [`backend/src/modules/work-orders/work-orders.controller.ts`](../../modules/work-orders/work-orders.controller.ts.md)
 
-ดึงตัวสร้างป้ายสำหรับพารามิเตอร์
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** ดึงบัญชีที่ล็อกอินอยู่จาก request */
-```
+### `CurrentUser`
 
-คอมเมนต์
-
-**บรรทัด 4**
-
-```ts
-export const CurrentUser = createParamDecorator((_data: unknown, ctx: ExecutionContext) => {
-```
-
-สร้างป้าย CurrentUser
-
-**บรรทัด 5**
+ฟังก์ชัน · export · [บรรทัด 5](../../../../../../backend/src/common/decorators/current-user.decorator.ts#L5)
 
 ```ts
-  // TODO
+export const CurrentUser = createParamDecorator(
 ```
 
-ยังไม่ได้ทำ
-
-**บรรทัด 6**
-
-```ts
-  void ctx;
-```
-
-แตะค่าไว้กันเครื่องมือตรวจโค้ดเตือน
-
-**บรรทัด 7**
-
-```ts
-});
-```
-
-ปิด
+ดึงบัญชีที่ล็อกอินอยู่จาก request (AuthGuard ใส่ไว้)

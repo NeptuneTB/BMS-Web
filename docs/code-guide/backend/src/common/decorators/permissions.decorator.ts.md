@@ -1,47 +1,53 @@
 # `backend/src/common/decorators/permissions.decorator.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/decorators/`](README.md) · ไฟล์จริง: [`backend/src/common/decorators/permissions.decorator.ts`](../../../../../../backend/src/common/decorators/permissions.decorator.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/decorators/`](README.md) · ไฟล์จริง: [`backend/src/common/decorators/permissions.decorator.ts`](../../../../../../backend/src/common/decorators/permissions.decorator.ts) · 17 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ป้าย @RequirePermissions(...) บอกว่า endpoint ต้องมีสิทธิ์อะไร — permissions.guard จะอ่านป้ายนี้
+@RequirePermissions('...') — ป้ายบอกว่า endpoint นี้ต้องมีสิทธิ์อะไร (PermissionsGuard อ่านป้ายนี้) และใส่คำอธิบาย 403 ในเอกสาร API
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`packages/shared/src/index.ts`](../../../../packages/shared/src/index.ts.md) — `Permission`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@nestjs/swagger`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { SetMetadata } from '@nestjs/common';
-```
+- [`backend/src/common/guards/permissions.guard.ts`](../guards/permissions.guard.ts.md)
+- [`backend/src/modules/attachments/attachments.controller.ts`](../../modules/attachments/attachments.controller.ts.md)
+- [`backend/src/modules/dashboard/dashboard.controller.ts`](../../modules/dashboard/dashboard.controller.ts.md)
+- [`backend/src/modules/equipment/equipment.controller.ts`](../../modules/equipment/equipment.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/my-requests.controller.ts`](../../modules/inspection-occurrences/my-requests.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.controller.ts`](../../modules/inspection-occurrences/records.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/schedule-changes.controller.ts`](../../modules/inspection-occurrences/schedule-changes.controller.ts.md)
+- [`backend/src/modules/notifications/notifications.controller.ts`](../../modules/notifications/notifications.controller.ts.md)
+- [`backend/src/modules/reports/reports.controller.ts`](../../modules/reports/reports.controller.ts.md)
+- [`backend/src/modules/roles-permissions/roles-permissions.controller.ts`](../../modules/roles-permissions/roles-permissions.controller.ts.md)
+- [`backend/src/modules/users/users.controller.ts`](../../modules/users/users.controller.ts.md)
+- [`backend/src/modules/work-orders/work-orders.controller.ts`](../../modules/work-orders/work-orders.controller.ts.md)
 
-ดึงตัวแปะข้อมูล
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
+
+### `PERMISSIONS_KEY`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 5](../../../../../../backend/src/common/decorators/permissions.decorator.ts#L5)
 
 ```ts
 export const PERMISSIONS_KEY = 'permissions';
 ```
 
-ชื่อช่องที่เก็บข้อมูล
+### `RequirePermissions`
 
-**บรรทัด 4**
-
-```ts
-/** กำหนด permission ที่ต้องมี เช่น @RequirePermissions('equipment:write') */
-```
-
-คอมเมนต์ พร้อมตัวอย่าง
-
-**บรรทัด 5**
+ฟังก์ชัน · export · [บรรทัด 10](../../../../../../backend/src/common/decorators/permissions.decorator.ts#L10)
 
 ```ts
-export const RequirePermissions = (...permissions: string[]) => SetMetadata(PERMISSIONS_KEY, permissions);
+export const RequirePermissions = (...permissions: Permission[]) =>
 ```
 
-สร้างป้าย: รับชื่อสิทธิ์ได้หลายตัว แล้วแปะไว้
+สิทธิ์ที่ต้องมี (มีอย่างน้อยหนึ่งข้อ) เช่น @RequirePermissions('records.edit') — ไม่ติด = ทุกคนที่ล็อกอินเข้าได้
+แสดงในเอกสาร API (Swagger) เป็นคำตอบ 403 พร้อมรหัสสิทธิ์

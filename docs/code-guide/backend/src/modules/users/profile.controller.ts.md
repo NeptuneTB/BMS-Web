@@ -1,207 +1,87 @@
 # `backend/src/modules/users/profile.controller.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/profile.controller.ts`](../../../../../../backend/src/modules/users/profile.controller.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/profile.controller.ts`](../../../../../../backend/src/modules/users/profile.controller.ts) · 77 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประตูรับคำขอของหน้า My Account (/profile): ดู/แก้ข้อมูลตัวเอง เปลี่ยนรหัสผ่าน
+API My Account: ดู / แก้โปรไฟล์, รูปโปรไฟล์, เปลี่ยนรหัสผ่าน (ทุกบทบาท)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/users/dto/change-password.dto.ts`](dto/change-password.dto.ts.md)
-- [`backend/src/modules/users/dto/update-user.dto.ts`](dto/update-user.dto.ts.md)
-- [`backend/src/modules/users/users.service.ts`](users.service.ts.md)
+- [`backend/src/common/decorators/api-file.decorator.ts`](../../common/decorators/api-file.decorator.ts.md) — `ApiFileUpload`
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/decorators/current-user.decorator.ts`](../../common/decorators/current-user.decorator.ts.md) — `CurrentUser`
+- [`backend/src/modules/auth/session.service.ts`](../auth/session.service.ts.md) — `SessionService`
+- [`backend/src/modules/users/dto/change-password.dto.ts`](dto/change-password.dto.ts.md) — `ChangePasswordDto`
+- [`backend/src/modules/users/dto/update-user.dto.ts`](dto/update-user.dto.ts.md) — `UpdateProfileDto`
+- [`backend/src/modules/users/users.service.ts`](users.service.ts.md) — `UsersService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/swagger`, `@nestjs/common`, `@nestjs/platform-express`, `express`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/users/users.module.ts`](users.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `ProfileController`
 
-```ts
-import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Body, Controller, Get, Patch, Post
-
-**บรรทัด 2**
+Controller (รับคำขอ API) · export · [บรรทัด 27](../../../../../../backend/src/modules/users/profile.controller.ts#L27)
 
 ```ts
-import { UsersService } from './users.service.ts';
+export class ProfileController
 ```
 
-ดึง UsersService (ตัวทำงาน) มาใช้ — จากไฟล์ users.service.ts
+My Account: Edit profile + Change password (ทุกบทบาท)
 
-**บรรทัด 3**
+#### `ProfileController.getProfile`
+
+method · [บรรทัด 36](../../../../../../backend/src/modules/users/profile.controller.ts#L36)
+
+**API:** `GET /api/v1/profile`
 
 ```ts
-import { UpdateUserDto } from './dto/update-user.dto.ts';
+getProfile(@CurrentUser() user: AuthUser)
 ```
 
-ดึง UpdateUserDto (แบบฟอร์มข้อมูล) มาใช้ — จากไฟล์ update-user.dto.ts
+ข้อมูลโปรไฟล์ตัวเอง
 
-**บรรทัด 4**
+#### `ProfileController.updateProfile`
+
+method · [บรรทัด 42](../../../../../../backend/src/modules/users/profile.controller.ts#L42)
+
+**API:** `PATCH /api/v1/profile`
 
 ```ts
-import { ChangePasswordDto } from './dto/change-password.dto.ts';
+updateProfile(@Body() dto: UpdateProfileDto, @CurrentUser() user: AuthUser)
 ```
 
-ดึง ChangePasswordDto (แบบฟอร์มข้อมูล) มาใช้ — จากไฟล์ change-password.dto.ts
+แก้ไขโปรไฟล์
 
-**บรรทัด 6**
+#### `ProfileController.uploadAvatar`
+
+method · [บรรทัด 48](../../../../../../backend/src/modules/users/profile.controller.ts#L48)
+
+**API:** `POST /api/v1/profile/avatar`
 
 ```ts
-/** My User: Edit profile + Change password (ทุกบทบาท) */
+uploadAvatar( @UploadedFile() file: UploadedFileLike | undefined, @CurrentUser() user: AuthUser, )
 ```
 
-คอมเมนต์: My User: Edit profile + Change password (ทุกบทบาท)
+อัปโหลดรูปโปรไฟล์ (multipart field "file")
 
-**บรรทัด 7**
+#### `ProfileController.changePassword`
+
+method · [บรรทัด 61](../../../../../../backend/src/modules/users/profile.controller.ts#L61)
+
+**API:** `POST /api/v1/profile/password`
 
 ```ts
-@Controller('profile')
+async changePassword( @Body() dto: ChangePasswordDto, @CurrentUser() user: AuthUser, @Req() req: Request, @Res({ passthrough: true }) res: Response, )
 ```
 
-ป้าย @Controller — ทุก URL ของตัวรับคำขอนี้ขึ้นต้นด้วย /api/v1/profile
-
-**บรรทัด 8**
-
-```ts
-export class ProfileController {
-```
-
-เริ่มประกาศ class ProfileController (ตัวรับคำขอ) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 9**
-
-```ts
-  constructor(private readonly service: UsersService) {}
-```
-
-ขอใช้ UsersService (ตัวทำงาน) เก็บไว้ในชื่อ service — NestJS ส่งมาให้เองอัตโนมัติ
-
-**บรรทัด 11**
-
-```ts
-  /** ข้อมูลโปรไฟล์ตัวเอง */
-```
-
-คอมเมนต์: ข้อมูลโปรไฟล์ตัวเอง
-
-**บรรทัด 12**
-
-```ts
-  @Get()
-```
-
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/profile
-
-**บรรทัด 13–15**
-
-```ts
-  getProfile() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน getProfile
-- บรรทัด 14: ยังไม่ได้ทำ (TODO)
-- บรรทัด 15: ปิดฟังก์ชัน
-
-**บรรทัด 17**
-
-```ts
-  /** แก้ไขโปรไฟล์ */
-```
-
-คอมเมนต์: แก้ไขโปรไฟล์
-
-**บรรทัด 18**
-
-```ts
-  @Patch()
-```
-
-ป้าย @Patch — ฟังก์ชันถัดไปรับคำขอชนิด PATCH (ขอแก้ข้อมูล) ที่ /api/v1/profile
-
-**บรรทัด 19–21**
-
-```ts
-  updateProfile(@Body() dto: UpdateUserDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน updateProfile รับ ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 20: ยังไม่ได้ทำ (TODO)
-- บรรทัด 21: ปิดฟังก์ชัน
-
-**บรรทัด 23**
-
-```ts
-  /** อัปโหลดรูปโปรไฟล์ */
-```
-
-คอมเมนต์: อัปโหลดรูปโปรไฟล์
-
-**บรรทัด 24**
-
-```ts
-  @Post('avatar')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/profile/avatar
-
-**บรรทัด 25–27**
-
-```ts
-  uploadAvatar() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน uploadAvatar
-- บรรทัด 26: ยังไม่ได้ทำ (TODO)
-- บรรทัด 27: ปิดฟังก์ชัน
-
-**บรรทัด 29**
-
-```ts
-  /** เปลี่ยนรหัสผ่าน */
-```
-
-คอมเมนต์: เปลี่ยนรหัสผ่าน
-
-**บรรทัด 30**
-
-```ts
-  @Post('change-password')
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/profile/change-password
-
-**บรรทัด 31–33**
-
-```ts
-  changePassword(@Body() dto: ChangePasswordDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน changePassword รับ ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 32: ยังไม่ได้ทำ (TODO)
-- บรรทัด 33: ปิดฟังก์ชัน
-
-**บรรทัด 34**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+เปลี่ยนรหัสผ่าน — session อื่นถูกตัด ส่วนเครื่องนี้ได้ cookie ใหม่

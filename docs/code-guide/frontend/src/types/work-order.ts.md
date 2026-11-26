@@ -1,215 +1,94 @@
 # `frontend/src/types/work-order.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/types/`](README.md) · ไฟล์จริง: [`frontend/src/types/work-order.ts`](../../../../../frontend/src/types/work-order.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/types/`](README.md) · ไฟล์จริง: [`frontend/src/types/work-order.ts`](../../../../../frontend/src/types/work-order.ts) · 60 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-นิยามงานซ่อม (Work Order) สถานะ และความเร่งด่วน — ค่าที่แสดงเป็นภาษาไทย (ยังไม่มีหน้าที่ใช้จริง)
+ชนิดข้อมูล Work Order: สถานะ ความเร่งด่วน ประวัติ ผู้ที่มอบหมายได้
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`packages/shared/src/index.ts`](../../../packages/shared/src/index.ts.md) — `WorkOrderPriorityTh`, `WorkOrderStatusTh`
+- [`frontend/src/types/attachment.ts`](attachment.ts.md) — `Attachment`
+- [`frontend/src/types/device.ts`](device.ts.md) — `Device`
+- [`frontend/src/types/record.ts`](record.ts.md) — `RecordStatus`
+- [`frontend/src/types/user.ts`](user.ts.md) — `Role`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-**บรรทัด 1**
+- [`frontend/src/api/status-codes.ts`](../api/status-codes.ts.md)
+- [`frontend/src/api/work-orders.api.ts`](../api/work-orders.api.ts.md)
+- [`frontend/src/constants/status.ts`](../constants/status.ts.md)
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](../pages/work-orders/WorkOrderDetail.tsx.md)
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](../pages/work-orders/WorkOrderForm.tsx.md)
+- [`frontend/src/pages/work-orders/index.tsx`](../pages/work-orders/index.tsx.md)
 
-```ts
-export type WorkOrderStatus =
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-เริ่มนิยามสถานะงานซ่อม
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 2**
+### `WorkOrderStatus`
 
-```ts
-  | 'เปิดงาน'        // OPEN
-```
-
-เปิดงาน (เพิ่งแจ้ง)
-
-**บรรทัด 3**
-
-```ts
-  | 'คัดกรองแล้ว'    // TRIAGED
-```
-
-คัดกรองแล้ว
-
-**บรรทัด 4**
+ชนิดข้อมูล (type) · export · [บรรทัด 8](../../../../../frontend/src/types/work-order.ts#L8)
 
 ```ts
-  | 'มอบหมายแล้ว'    // ASSIGNED
+export type WorkOrderStatus = WorkOrderStatusTh
 ```
 
-มอบหมายแล้ว
+สถานะ / ความเร่งด่วนเป็นข้อความไทย — รหัสคู่กันดู WO_STATUS_TH / WO_PRIORITY_TH ใน @bms/shared
 
-**บรรทัด 5**
+### `WorkOrderPriority`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 9](../../../../../frontend/src/types/work-order.ts#L9)
 
 ```ts
-  | 'กำลังดำเนินการ' // IN_PROGRESS
+export type WorkOrderPriority = WorkOrderPriorityTh
 ```
 
-กำลังดำเนินการ
+### `PersonRef`
 
-**บรรทัด 6**
+ชนิดข้อมูล (type) · export · [บรรทัด 11](../../../../../frontend/src/types/work-order.ts#L11)
 
 ```ts
-  | 'พักงาน'         // ON_HOLD
+export interface PersonRef {
 ```
 
-พักงาน (เช่น รออะไหล่)
+### `WorkOrder`
 
-**บรรทัด 7**
-
-```ts
-  | 'เสร็จสิ้น'      // COMPLETED
-```
-
-เสร็จสิ้น (ซ่อมเสร็จ)
-
-**บรรทัด 8**
-
-```ts
-  | 'ตรวจรับแล้ว'    // VERIFIED
-```
-
-ตรวจรับแล้ว
-
-**บรรทัด 9**
-
-```ts
-  | 'รออนุมัติปิดงาน' // PENDING_CLOSE_APPROVAL (Admin ต้องอนุมัติก่อนปิด)
-```
-
-รออนุมัติปิดงาน (Admin ต้องอนุมัติก่อน)
-
-**บรรทัด 10**
-
-```ts
-  | 'ปิดงาน'         // CLOSED
-```
-
-ปิดงาน
-
-**บรรทัด 11**
-
-```ts
-  | 'ยกเลิก'         // CANCELLED
-```
-
-ยกเลิก
-
-**บรรทัด 12**
-
-```ts
-export type WorkOrderPriority = 'ต่ำ' | 'กลาง' | 'สูง' | 'สำคัญ'
-```
-
-ความเร่งด่วน: ต่ำ / กลาง / สูง / สำคัญ
-
-**บรรทัด 14**
-
-```ts
-/** Work Order */
-```
-
-คอมเมนต์
-
-**บรรทัด 15**
+ชนิดข้อมูล (type) · export · [บรรทัด 18](../../../../../frontend/src/types/work-order.ts#L18)
 
 ```ts
 export interface WorkOrder {
 ```
 
-เริ่มนิยามงานซ่อม 1 งาน
+Work Order (ใบสั่งงานซ่อม)
 
-**บรรทัด 16**
+### `WorkOrderEvent`
 
-```ts
-  id: string
-```
-
-รหัสภายในระบบ
-
-**บรรทัด 17**
+ชนิดข้อมูล (type) · export · [บรรทัด 39](../../../../../frontend/src/types/work-order.ts#L39)
 
 ```ts
-  code: string
+export interface WorkOrderEvent {
 ```
 
-เลขที่งาน
+ประวัติของ Work Order
 
-**บรรทัด 18**
+### `WorkOrderDetail`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 49](../../../../../frontend/src/types/work-order.ts#L49)
 
 ```ts
-  equipmentId: string
+export interface WorkOrderDetail extends WorkOrder {
 ```
 
-อุปกรณ์ที่ซ่อม
+### `Assignee`
 
-**บรรทัด 19**
+ชนิดข้อมูล (type) · export · [บรรทัด 57](../../../../../frontend/src/types/work-order.ts#L57)
 
 ```ts
-  occurrenceId?: string
+export interface Assignee extends PersonRef {
 ```
 
-รอบตรวจที่พบปัญหา (ถ้ามาจากการตรวจ)
-
-**บรรทัด 20**
-
-```ts
-  title: string
-```
-
-หัวเรื่อง
-
-**บรรทัด 21**
-
-```ts
-  description: string
-```
-
-รายละเอียด
-
-**บรรทัด 22**
-
-```ts
-  priority: WorkOrderPriority
-```
-
-ความเร่งด่วน
-
-**บรรทัด 23**
-
-```ts
-  status: WorkOrderStatus
-```
-
-สถานะ
-
-**บรรทัด 24**
-
-```ts
-  assignedTo?: string
-```
-
-ช่างที่รับผิดชอบ
-
-**บรรทัด 25**
-
-```ts
-  dueAt?: string
-```
-
-กำหนดเสร็จ
-
-**บรรทัด 26**
-
-```ts
-}
-```
-
-ปิดนิยาม
+ผู้ที่มอบหมายงานให้ได้

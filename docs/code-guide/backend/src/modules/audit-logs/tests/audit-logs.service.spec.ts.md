@@ -1,71 +1,29 @@
 # `backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/audit-logs/tests/`](README.md) · ไฟล์จริง: [`backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts`](../../../../../../../backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/audit-logs/tests/`](README.md) · ไฟล์จริง: [`backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts`](../../../../../../../backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts) · 34 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ไฟล์ทดสอบอัตโนมัติของ "บันทึกการใช้งาน" — ตอนนี้มีแค่รายการหัวข้อที่ต้องทดสอบ (it.todo) ยังไม่มีเทสต์จริง
+ชุดทดสอบว่าการบันทึกพลาดไม่ทำให้งานหลักล้ม
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/modules/audit-logs/audit-logs.service.ts`](../audit-logs.service.ts.md) — `AuditLogsService`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `vitest`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-```ts
-import { describe, it } from 'vitest';
-```
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ดึงเครื่องมือเขียนเทสต์ (describe = กลุ่มเทสต์, it = เทสต์ 1 ข้อ)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 3**
+### `describe('AuditLogsService', () => {`
+
+ชุดทดสอบ · [บรรทัด 4](../../../../../../../backend/src/modules/audit-logs/tests/audit-logs.service.spec.ts#L4)
 
 ```ts
 describe('AuditLogsService', () => {
 ```
-
-เริ่มกลุ่มเทสต์ของ AuditLogsService
-
-**บรรทัด 4**
-
-```ts
-  it.todo('findAll');
-```
-
-หัวข้อเทสต์ที่ต้องเขียน: findAll (it.todo = ยังไม่ได้เขียน)
-
-**บรรทัด 5**
-
-```ts
-  it.todo('create');
-```
-
-หัวข้อเทสต์ที่ต้องเขียน: create (it.todo = ยังไม่ได้เขียน)
-
-**บรรทัด 6**
-
-```ts
-  it.todo('update');
-```
-
-หัวข้อเทสต์ที่ต้องเขียน: update (it.todo = ยังไม่ได้เขียน)
-
-**บรรทัด 7**
-
-```ts
-  it.todo('remove');
-```
-
-หัวข้อเทสต์ที่ต้องเขียน: remove (it.todo = ยังไม่ได้เขียน)
-
-**บรรทัด 8**
-
-```ts
-});
-```
-
-ปิดกลุ่มเทสต์

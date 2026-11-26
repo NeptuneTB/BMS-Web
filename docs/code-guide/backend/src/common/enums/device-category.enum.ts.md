@@ -1,60 +1,54 @@
 # `backend/src/common/enums/device-category.enum.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/device-category.enum.ts`](../../../../../../backend/src/common/enums/device-category.enum.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/device-category.enum.ts`](../../../../../../backend/src/common/enums/device-category.enum.ts) · 18 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-หมวดอุปกรณ์ และชนิดแบบฟอร์มตรวจ (ตรงกับหน้าเว็บ)
+ตัวเลือกหมวดอุปกรณ์ (UPS / Battery / Chiller / Electrical) และชนิดฟอร์มตรวจ (std / trafo / mdb / hv)
 
 ## เชื่อมกับไฟล์อื่น
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-- [`backend/src/modules/equipment/data/categories.data.ts`](../../modules/equipment/data/categories.data.ts.md)
-- [`backend/src/modules/equipment/entities/equipment.entity.ts`](../../modules/equipment/entities/equipment.entity.ts.md)
+- [`backend/src/modules/equipment/equipment.service.ts`](../../modules/equipment/equipment.service.ts.md)
+- [`backend/src/modules/inspection-occurrences/dto/record-filter.dto.ts`](../../modules/inspection-occurrences/dto/record-filter.dto.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `DeviceCategory`
 
-```ts
-/** หมวดอุปกรณ์ (เมนูซ้าย) */
-```
-
-คอมเมนต์
-
-**บรรทัด 2–7**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 2](../../../../../../backend/src/common/enums/device-category.enum.ts#L2)
 
 ```ts
-export enum DeviceCategory {
-  Ups = 'ups',
-  Battery = 'battery',
-  Chiller = 'chiller',
-  Electrical = 'electrical',
-}
+export const DeviceCategory = {
 ```
 
-หมวด: ups, battery, chiller, electrical
+หมวดอุปกรณ์ (เมนูซ้าย)
 
-**บรรทัด 9**
+### `DeviceCategory`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 8](../../../../../../backend/src/common/enums/device-category.enum.ts#L8)
 
 ```ts
-/** ชนิดฟอร์มกรอกข้อมูล: std = UPS/Battery/Chiller, trafo = หม้อแปลง, mdb = แรงต่ำ, hv = แรงสูง */
+export type DeviceCategory = (typeof DeviceCategory)[keyof typeof DeviceCategory];
 ```
 
-คอมเมนต์อธิบายชนิดแบบฟอร์ม
+### `FormType`
 
-**บรรทัด 10–15**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 11](../../../../../../backend/src/common/enums/device-category.enum.ts#L11)
 
 ```ts
-export enum FormType {
-  Std = 'std',
-  Trafo = 'trafo',
-  Mdb = 'mdb',
-  Hv = 'hv',
-}
+export const FormType = {
 ```
 
-แบบฟอร์ม: std (มาตรฐาน), trafo (หม้อแปลง), mdb (แรงต่ำ), hv (แรงสูง)
+ชนิดฟอร์มกรอกข้อมูล: std = UPS/Battery/Chiller, trafo = หม้อแปลง, mdb = แรงต่ำ, hv = แรงสูง
+
+### `FormType`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 17](../../../../../../backend/src/common/enums/device-category.enum.ts#L17)
+
+```ts
+export type FormType = (typeof FormType)[keyof typeof FormType];
+```

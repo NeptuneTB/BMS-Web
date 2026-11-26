@@ -1,58 +1,21 @@
 # `frontend/src/components/charts/EChart.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/charts/`](README.md) · ไฟล์จริง: [`frontend/src/components/charts/EChart.tsx`](../../../../../../frontend/src/components/charts/EChart.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/components/charts/`](README.md) · ไฟล์จริง: [`frontend/src/components/charts/EChart.tsx`](../../../../../../frontend/src/components/charts/EChart.tsx) · 10 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-โครงกล่องกราฟสำหรับหน้า Dashboard (จะใช้ Apache ECharts) — ยังไม่ได้ทำ
+ตัวห่อกราฟ ECharts (โครงเปล่า ยังไม่ถูกใช้)
 
-## เชื่อมกับไฟล์อื่น
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-## อธิบายทีละบรรทัด
+### `EChart`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1–4**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 7](../../../../../../frontend/src/components/charts/EChart.tsx#L7)
 
 ```tsx
-type EChartProps = {
-  option: unknown
-  height?: number
-}
+export default function EChart(_props: EChartProps)
 ```
 
-รับค่า option (ค่าตั้งของกราฟ) และ height (ความสูง)
-
-**บรรทัด 6**
-
-```tsx
-/** ห่อ Apache ECharts */
-```
-
-คอมเมนต์
-
-**บรรทัด 7**
-
-```tsx
-export default function EChart(_props: EChartProps) {
-```
-
-ประกาศชิ้นส่วน (ยังไม่ใช้ค่าที่รับมา)
-
-**บรรทัด 8**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 9**
-
-```tsx
-}
-```
-
-ปิดชิ้นส่วน
+ห่อ Apache ECharts

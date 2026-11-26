@@ -1,217 +1,155 @@
 # `backend/src/modules/attachments/attachments.controller.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/attachments/`](README.md) · ไฟล์จริง: [`backend/src/modules/attachments/attachments.controller.ts`](../../../../../../backend/src/modules/attachments/attachments.controller.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/attachments/`](README.md) · ไฟล์จริง: [`backend/src/modules/attachments/attachments.controller.ts`](../../../../../../backend/src/modules/attachments/attachments.controller.ts) · 154 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประตูรับคำขอจากหน้าเว็บของ "ไฟล์แนบ (รูป/เอกสาร)" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อให้ service ทำจริง ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+API ไฟล์แนบ: รายการ / อัปโหลด / เปิดดู-ดาวน์โหลด / ลบ — ทั้งของ Request และ Work Order
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/attachments/attachments.service.ts`](attachments.service.ts.md)
+- [`backend/src/common/decorators/api-file.decorator.ts`](../../common/decorators/api-file.decorator.ts.md) — `ApiFileUpload`
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/decorators/current-user.decorator.ts`](../../common/decorators/current-user.decorator.ts.md) — `CurrentUser`
+- [`backend/src/common/decorators/permissions.decorator.ts`](../../common/decorators/permissions.decorator.ts.md) — `RequirePermissions`
+- [`backend/src/config/app.config.ts`](../../config/app.config.ts.md) — `appConfig`
+- [`backend/src/modules/attachments/attachments.repository.ts`](attachments.repository.ts.md) — `AttachmentOwner`
+- [`backend/src/modules/attachments/attachments.service.ts`](attachments.service.ts.md) — `AttachmentsService`, `UploadedFileLike`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/swagger`, `@nestjs/common`, `@nestjs/platform-express`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/attachments/attachments.module.ts`](attachments.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `uploadInterceptor`
 
-```ts
-import { Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Controller, Delete, Get, Param, Post, Query
-
-**บรรทัด 2**
+ฟังก์ชัน · [บรรทัด 27](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L27)
 
 ```ts
-import { AttachmentsService } from './attachments.service.ts';
+const uploadInterceptor = () =>
 ```
 
-ดึง AttachmentsService (ตัวทำงาน) มาใช้ — จากไฟล์ attachments.service.ts
+### `streamOf`
 
-**บรรทัด 4**
+ฟังก์ชัน · [บรรทัด 35](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L35)
 
 ```ts
-/** ไฟล์แนบของรายการ */
+async function streamOf( service: AttachmentsService, owner: AttachmentOwner, attachmentId: string, )
 ```
 
-คอมเมนต์: ไฟล์แนบของรายการ
+ส่งไฟล์เป็น stream — รูป / PDF เปิดในเบราว์เซอร์ได้ ที่เหลือดาวน์โหลด
 
-**บรรทัด 5**
+### `AttachmentsController`
+
+Controller (รับคำขอ API) · export · [บรรทัด 51](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L51)
 
 ```ts
-@Controller('records/:recordId/attachments')
+export class AttachmentsController
 ```
 
-ป้าย @Controller — ทุก URL ของตัวรับคำขอนี้ขึ้นต้นด้วย /api/v1/records/:recordId/attachments
+ไฟล์แนบของ Request (ดูได้ทุกบทบาท — อัปโหลด/ลบ ต้องมีสิทธิ์แก้ไข)
 
-**บรรทัด 6**
+#### `AttachmentsController.list`
+
+method · [บรรทัด 59](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L59)
+
+**API:** `GET /api/v1/records/:recordId/attachments`
 
 ```ts
-export class AttachmentsController {
+list( @Param('recordId', ParseUUIDPipe) recordId: string, @Query('kind') kind?: string, )
 ```
 
-เริ่มประกาศ class AttachmentsController (ตัวรับคำขอ) และส่งออกให้ไฟล์อื่นใช้
+รายการไฟล์แนบ (?kind=image|file)
 
-**บรรทัด 7**
+#### `AttachmentsController.upload`
+
+method · [บรรทัด 68](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L68)
+
+**API:** `POST /api/v1/records/:recordId/attachments/:kind` — ต้องมีสิทธิ์ `records.edit`
 
 ```ts
-  constructor(private readonly service: AttachmentsService) {}
+upload( @Param('recordId', ParseUUIDPipe) recordId: string, @Param('kind') kind: string, @UploadedFile() file: UploadedFileLike | undefined, @CurrentUser() user: AuthUser, )
 ```
 
-ขอใช้ AttachmentsService (ตัวทำงาน) เก็บไว้ในชื่อ service — NestJS ส่งมาให้เองอัตโนมัติ
+อัปโหลด (multipart field "file", kind = image | file)
 
-**บรรทัด 9**
+#### `AttachmentsController.download`
+
+method · [บรรทัด 82](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L82)
+
+**API:** `GET /api/v1/records/:recordId/attachments/:attachmentId`
 
 ```ts
-  /** รายการไฟล์แนบ */
+download( @Param('recordId', ParseUUIDPipe) recordId: string, @Param('attachmentId', ParseUUIDPipe) attachmentId: string, )
 ```
 
-คอมเมนต์: รายการไฟล์แนบ
+View / Open / Download
 
-**บรรทัด 10**
+#### `AttachmentsController.remove`
+
+method · [บรรทัด 91](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L91)
+
+**API:** `DELETE /api/v1/records/:recordId/attachments/:attachmentId` — ต้องมีสิทธิ์ `records.edit`
 
 ```ts
-  @Get()
+remove( @Param('recordId', ParseUUIDPipe) recordId: string, @Param('attachmentId', ParseUUIDPipe) attachmentId: string, @CurrentUser() user: AuthUser, )
 ```
 
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/records/:recordId/attachments (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
+ลบไฟล์แนบ
 
-**บรรทัด 11–13**
+### `WorkOrderAttachmentsController`
+
+Controller (รับคำขอ API) · export · [บรรทัด 104](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L104)
 
 ```ts
-  list(@Param('recordId') recordId: string, @Query('kind') kind?: string) {
-    // TODO
-  }
+export class WorkOrderAttachmentsController
 ```
 
-ฟังก์ชัน list รับ รหัส Request จาก URL
-- บรรทัด 12: ยังไม่ได้ทำ (TODO)
-- บรรทัด 13: ปิดฟังก์ชัน
+ไฟล์แนบของ Work Order (ดูได้ทุกบทบาท — แนบ/ลบ: ผู้รับมอบหมาย ผู้เปิดงาน หรือผู้มีสิทธิ์จัดการ)
 
-**บรรทัด 15**
+#### `WorkOrderAttachmentsController.list`
+
+method · [บรรทัด 114](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L114)
+
+**API:** `GET /api/v1/work-orders/:workOrderId/attachments`
 
 ```ts
-  /** อัปโหลด (kind = image | file) */
+list( @Param('workOrderId', ParseUUIDPipe) id: string, @Query('kind') kind?: string, )
 ```
 
-คอมเมนต์: อัปโหลด (kind = image | file)
+#### `WorkOrderAttachmentsController.upload`
 
-**บรรทัด 16**
+method · [บรรทัด 122](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L122)
+
+**API:** `POST /api/v1/work-orders/:workOrderId/attachments/:kind` — ต้องมีสิทธิ์ `workOrders.work`, `workOrders.manage`
 
 ```ts
-  @Post(':kind')
+upload( @Param('workOrderId', ParseUUIDPipe) id: string, @Param('kind') kind: string, @UploadedFile() file: UploadedFileLike | undefined, @CurrentUser() user: AuthUser, )
 ```
 
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/records/:recordId/attachments/:kind (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
+#### `WorkOrderAttachmentsController.download`
 
-**บรรทัด 17–19**
+method · [บรรทัด 135](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L135)
+
+**API:** `GET /api/v1/work-orders/:workOrderId/attachments/:attachmentId`
 
 ```ts
-  upload(@Param('recordId') recordId: string, @Param('kind') kind: string) {
-    // TODO
-  }
+download( @Param('workOrderId', ParseUUIDPipe) id: string, @Param('attachmentId', ParseUUIDPipe) attachmentId: string, )
 ```
 
-ฟังก์ชัน upload รับ รหัส Request จาก URL, ชนิด จาก URL
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+#### `WorkOrderAttachmentsController.remove`
 
-**บรรทัด 21**
+method · [บรรทัด 143](../../../../../../backend/src/modules/attachments/attachments.controller.ts#L143)
+
+**API:** `DELETE /api/v1/work-orders/:workOrderId/attachments/:attachmentId` — ต้องมีสิทธิ์ `workOrders.work`, `workOrders.manage`
 
 ```ts
-  /** Download all เป็น .zip */
+remove( @Param('workOrderId', ParseUUIDPipe) id: string, @Param('attachmentId', ParseUUIDPipe) attachmentId: string, @CurrentUser() user: AuthUser, )
 ```
-
-คอมเมนต์: Download all เป็น .zip
-
-**บรรทัด 22**
-
-```ts
-  @Get('zip/:kind')
-```
-
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/records/:recordId/attachments/zip/:kind (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 23–25**
-
-```ts
-  zipAll(@Param('recordId') recordId: string, @Param('kind') kind: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน zipAll รับ รหัส Request จาก URL, ชนิด จาก URL
-- บรรทัด 24: ยังไม่ได้ทำ (TODO)
-- บรรทัด 25: ปิดฟังก์ชัน
-
-**บรรทัด 27**
-
-```ts
-  /** View / Open / Download */
-```
-
-คอมเมนต์: View / Open / Download
-
-**บรรทัด 28**
-
-```ts
-  @Get(':attachmentId')
-```
-
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/records/:recordId/attachments/:attachmentId (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 29–31**
-
-```ts
-  download(@Param('attachmentId') attachmentId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน download รับ รหัสไฟล์ จาก URL
-- บรรทัด 30: ยังไม่ได้ทำ (TODO)
-- บรรทัด 31: ปิดฟังก์ชัน
-
-**บรรทัด 33**
-
-```ts
-  /** ลบไฟล์แนบ */
-```
-
-คอมเมนต์: ลบไฟล์แนบ
-
-**บรรทัด 34**
-
-```ts
-  @Delete(':attachmentId')
-```
-
-ป้าย @Delete — ฟังก์ชันถัดไปรับคำขอชนิด DELETE (ขอลบ) ที่ /api/v1/records/:recordId/attachments/:attachmentId (ส่วนที่ขึ้นต้นด้วย : คือค่าที่เปลี่ยนได้ เช่น รหัส)
-
-**บรรทัด 35–37**
-
-```ts
-  remove(@Param('recordId') recordId: string, @Param('attachmentId') attachmentId: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน remove รับ รหัส Request จาก URL, รหัสไฟล์ จาก URL
-- บรรทัด 36: ยังไม่ได้ทำ (TODO)
-- บรรทัด 37: ปิดฟังก์ชัน
-
-**บรรทัด 38**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

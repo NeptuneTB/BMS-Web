@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom'
 import { useEscape } from '../../hooks/useEscape'
 
 type PopupMenuProps = {
-  /** ปุ่มที่กดเปิดเมนู (null = ปิด) */
   anchor: HTMLElement | null
   onClose: () => void
   children?: React.ReactNode
@@ -17,16 +16,17 @@ export default function PopupMenu({ anchor, onClose, children, className = '', a
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   useEscape(!!anchor, onClose)
 
-  // วางเมนูใต้ปุ่ม และกันล้นจอ
   useLayoutEffect(() => {
     if (!anchor || !ref.current) return
     const r = anchor.getBoundingClientRect()
     const w = ref.current.offsetWidth
+    const h = ref.current.offsetHeight
     const left = align === 'right' ? r.right - w : r.left
-    setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(left, window.innerWidth - w - 8)) })
+    const below = r.bottom + 6
+    const top = below + h > window.innerHeight - 8 && r.top - 6 - h >= 8 ? r.top - 6 - h : below
+    setPos({ top, left: Math.max(8, Math.min(left, window.innerWidth - w - 8)) })
   }, [anchor, align])
 
-  // คลิกนอกเมนูแล้วปิด
   useLayoutEffect(() => {
     if (!anchor) return
     const off = (e: MouseEvent) => {
@@ -44,7 +44,6 @@ export default function PopupMenu({ anchor, onClose, children, className = '', a
       className={`popmenu ${className}`}
       style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
       onClick={(e) => {
-        // กดรายการในเมนูแล้วปิดเมนู
         if ((e.target as HTMLElement).closest('.menu-item')) onClose()
       }}
     >

@@ -1,88 +1,57 @@
 # `backend/src/common/guards/auth.guard.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/guards/`](README.md) · ไฟล์จริง: [`backend/src/common/guards/auth.guard.ts`](../../../../../../backend/src/common/guards/auth.guard.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/guards/`](README.md) · ไฟล์จริง: [`backend/src/common/guards/auth.guard.ts`](../../../../../../backend/src/common/guards/auth.guard.ts) · 69 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ยามตรวจการล็อกอิน: token ถูกต้องไหม บัญชียังใช้งานได้ไหม — ยังไม่ได้ทำ (ตอนนี้ปล่อยผ่านทุกคำขอ)
+ยามหน้าประตู API: ตรวจ token ใน cookie ว่าถูกต้อง ไม่หมดอายุ บัญชียังใช้งานได้ และรุ่น token ตรงกัน (เปลี่ยนรหัสผ่าน / ระงับบัญชี = token เก่าใช้ไม่ได้ทันที) แล้วแนบผู้ใช้ + สิทธิ์ไว้กับคำขอ
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/config/app.config.ts`](../../config/app.config.ts.md) — `appConfig`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/roles-permissions/permissions.service.ts`](../../modules/roles-permissions/permissions.service.ts.md) — `PermissionsService`
+- [`backend/src/common/auth/auth-user.ts`](../auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/decorators/public.decorator.ts`](../decorators/public.decorator.ts.md) — `IS_PUBLIC_KEY`
+- [`backend/src/common/utils/token.util.ts`](../utils/token.util.ts.md) — `readCookie`, `verifyToken`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@nestjs/core`, `express`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
-```
+- [`backend/src/app.module.ts`](../../app.module.ts.md)
 
-ดึงป้าย @Injectable และชนิดข้อมูลของยาม
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** ตรวจ token ว่าล็อกอินแล้วและบัญชียังไม่ถูกระงับ */
-```
+### `AuthGuard`
 
-คอมเมนต์
-
-**บรรทัด 4**
-
-```ts
-@Injectable()
-```
-
-ป้าย @Injectable
-
-**บรรทัด 5**
+Service / Provider · export · [บรรทัด 20](../../../../../../backend/src/common/guards/auth.guard.ts#L20)
 
 ```ts
-export class AuthGuard implements CanActivate {
+export class AuthGuard implements CanActivate
 ```
 
-ประกาศ class AuthGuard (เป็นยาม = implements CanActivate)
+ยามหน้าประตู API (ใช้กับทุก endpoint ยกเว้นที่ติด @Public)
+ตรวจ token ใน cookie → บัญชียังใช้งานได้ และรุ่น token ตรงกับในฐานข้อมูล (เปลี่ยนรหัสผ่าน / ระงับแล้ว token เก่าใช้ไม่ได้ทันที)
 
-**บรรทัด 6**
+#### `AuthGuard.canActivate`
+
+method · [บรรทัด 28](../../../../../../backend/src/common/guards/auth.guard.ts#L28)
 
 ```ts
-  canActivate(context: ExecutionContext): boolean {
+async canActivate(context: ExecutionContext): Promise<boolean>
 ```
 
-ฟังก์ชัน canActivate — ตัดสินว่าให้ผ่านไหม
+#### `AuthGuard.resolveUser`
 
-**บรรทัด 7**
+method · [บรรทัด 44](../../../../../../backend/src/common/guards/auth.guard.ts#L44)
 
 ```ts
-    // TODO
+private async resolveUser(req: Request): Promise<AuthUser | null>
 ```
 
-ยังไม่ได้ทำ
-
-**บรรทัด 8**
-
-```ts
-    void context;
-```
-
-แตะค่าไว้กันเครื่องมือตรวจโค้ดเตือน
-
-**บรรทัด 9**
-
-```ts
-    return true;
-```
-
-ตอนนี้ปล่อยผ่านเสมอ
-
-**บรรทัด 10–11**
-
-```ts
-  }
-}
-```
-
-ปิดฟังก์ชันและปิด class
+อ่านผู้ใช้จาก cookie (ไม่มี / ไม่ถูกต้อง = null)

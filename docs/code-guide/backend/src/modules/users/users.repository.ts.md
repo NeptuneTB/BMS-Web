@@ -1,155 +1,117 @@
 # `backend/src/modules/users/users.repository.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/users.repository.ts`](../../../../../../backend/src/modules/users/users.repository.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/users/`](README.md) · ไฟล์จริง: [`backend/src/modules/users/users.repository.ts`](../../../../../../backend/src/modules/users/users.repository.ts) · 71 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวติดต่อฐานข้อมูลของ "บัญชีผู้ใช้" — รวมคำสั่งอ่าน/เพิ่ม/แก้/ลบข้อมูลในตาราง ให้ service เรียกใช้ ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+อ่าน / เขียนบัญชีในฐานข้อมูล และตัดข้อมูลภายใน (แฮชรหัสผ่าน ตัวนับล็อกอินผิด) ก่อนส่งให้หน้าเว็บ
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Prisma`, `User`
+- [`backend/src/common/enums/role.enum.ts`](../../common/enums/role.enum.ts.md) — `Role`
+- [`backend/src/modules/users/entities/user.entity.ts`](entities/user.entity.ts.md) — `PublicUser`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
+- [`backend/src/modules/auth/auth.controller.ts`](../auth/auth.controller.ts.md)
+- [`backend/src/modules/auth/auth.service.ts`](../auth/auth.service.ts.md)
+- [`backend/src/modules/users/users.module.ts`](users.module.ts.md)
+- [`backend/src/modules/users/users.service.ts`](users.service.ts.md)
 
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** อ่าน/เขียน บัญชีผู้ใช้ ผ่าน Prisma */
-```
+### `toPublicUser`
 
-คอมเมนต์: อ่าน/เขียน บัญชีผู้ใช้ ผ่าน Prisma
-
-**บรรทัด 4**
-
-```ts
-@Injectable()
-```
-
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
-
-**บรรทัด 5**
+ฟังก์ชัน · export · [บรรทัด 8](../../../../../../backend/src/modules/users/users.repository.ts#L8)
 
 ```ts
-export class UsersRepository {
+export function toPublicUser(u: User): PublicUser
 ```
 
-เริ่มประกาศ class UsersRepository (ตัวติดต่อฐานข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+ตัดข้อมูลภายใน (hash, ตัวนับล็อกอินผิด ฯลฯ) ออกก่อนส่งให้หน้าเว็บ
 
-**บรรทัด 6**
+### `UsersRepository`
+
+Service / Provider · export · [บรรทัด 24](../../../../../../backend/src/modules/users/users.repository.ts#L24)
 
 ```ts
-  /** ค้นรายการ */
+export class UsersRepository
 ```
 
-คอมเมนต์: ค้นรายการ
+อ่าน/เขียน บัญชีผู้ใช้ ผ่าน Prisma
 
-**บรรทัด 7–9**
+#### `UsersRepository.findMany`
+
+method · [บรรทัด 28](../../../../../../backend/src/modules/users/users.repository.ts#L28)
 
 ```ts
-  async findMany(filter: unknown) {
-    // TODO
-  }
+findMany(roles?: Role[])
 ```
 
-ฟังก์ชัน findMany รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+#### `UsersRepository.findById`
 
-**บรรทัด 11**
+method · [บรรทัด 35](../../../../../../backend/src/modules/users/users.repository.ts#L35)
 
 ```ts
-  /** ค้นจาก id */
+findById(id: string)
 ```
 
-คอมเมนต์: ค้นจาก id
+#### `UsersRepository.findByUsername`
 
-**บรรทัด 12–14**
+method · [บรรทัด 39](../../../../../../backend/src/modules/users/users.repository.ts#L39)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+findByUsername(username: string)
 ```
 
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+#### `UsersRepository.create`
 
-**บรรทัด 16**
+method · [บรรทัด 45](../../../../../../backend/src/modules/users/users.repository.ts#L45)
 
 ```ts
-  /** สร้าง */
+create(data: Prisma.UserCreateInput)
 ```
 
-คอมเมนต์: สร้าง
+#### `UsersRepository.update`
 
-**บรรทัด 17–19**
+method · [บรรทัด 49](../../../../../../backend/src/modules/users/users.repository.ts#L49)
 
 ```ts
-  async create(data: unknown) {
-    // TODO
-  }
+update(id: string, data: Prisma.UserUpdateInput)
 ```
 
-ฟังก์ชัน create รับ ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+#### `UsersRepository.delete`
 
-**บรรทัด 21**
+method · [บรรทัด 53](../../../../../../backend/src/modules/users/users.repository.ts#L53)
 
 ```ts
-  /** แก้ไข */
+delete(id: string)
 ```
 
-คอมเมนต์: แก้ไข
+#### `UsersRepository.countActiveSuperAdmins`
 
-**บรรทัด 22–24**
+method · [บรรทัด 58](../../../../../../backend/src/modules/users/users.repository.ts#L58)
 
 ```ts
-  async update(id: string, data: unknown) {
-    // TODO
-  }
+countActiveSuperAdmins(excludeId: string)
 ```
 
-ฟังก์ชัน update รับ รหัส, ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
+จำนวน Super Admin ที่ใช้งานอยู่ ไม่นับบัญชี excludeId
 
-**บรรทัด 26**
+#### `UsersRepository.hasRequests`
+
+method · [บรรทัด 65](../../../../../../backend/src/modules/users/users.repository.ts#L65)
 
 ```ts
-  /** ลบ */
+hasRequests(id: string)
 ```
 
-คอมเมนต์: ลบ
-
-**บรรทัด 27–29**
-
-```ts
-  async delete(id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน delete รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 30**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+มีรายการ Request ที่บัญชีนี้สร้างไว้ไหม

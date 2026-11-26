@@ -1,11 +1,68 @@
-import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  type CanActivate,
+  type ExecutionContext,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import type { Request } from 'express';
+import { appConfig } from '../../config/app.config.ts';
+import { PrismaService } from '../../database/prisma.service.ts';
+import { PermissionsService } from '../../modules/roles-permissions/permissions.service.ts';
+import type { AuthUser } from '../auth/auth-user.ts';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator.ts';
+import { readCookie, verifyToken } from '../utils/token.util.ts';
 
-/** ตรวจ token ว่าล็อกอินแล้วและบัญชียังไม่ถูกระงับ */
+/**
+ * ยามหน้าประตู API (ใช้กับทุก endpoint ยกเว้นที่ติด @Public)
+ * ตรวจ token ใน cookie → บัญชียังใช้งานได้ และรุ่น token ตรงกับในฐานข้อมูล (เปลี่ยนรหัสผ่าน / ระงับแล้ว token เก่าใช้ไม่ได้ทันที)
+ */
 @Injectable()
 export class AuthGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    // TODO
-    void context;
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly prisma: PrismaService,
+    private readonly perms: PermissionsService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthUser }>();
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    const user = await this.resolveUser(req);
+    if (user) req.user = user;
+    if (isPublic) return true;
+    if (!user) throw new UnauthorizedException('กรุณาเข้าสู่ระบบ');
     return true;
+  }
+
+  /** อ่านผู้ใช้จาก cookie (ไม่มี / ไม่ถูกต้อง = null) */
+  private async resolveUser(req: Request): Promise<AuthUser | null> {
+    const token = readCookie(req.headers.cookie, appConfig.sessionCookie);
+    if (!token) return null;
+    const p = verifyToken(token, appConfig.jwtSecret);
+    if (!p) return null;
+    const u = await this.prisma.user.findUnique({
+      where: { id: p.sub },
+      select: {
+        id: true,
+        username: true,
+        role: true,
+        active: true,
+        tokenVersion: true,
+      },
+    });
+    if (!u || !u.active || u.tokenVersion !== p.ver) return null;
+    return {
+      id: u.id,
+      username: u.username,
+      role: u.role,
+      tokenVersion: u.tokenVersion,
+      permissions: await this.perms.forRole(u.role),
+    };
   }
 }

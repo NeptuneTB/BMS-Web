@@ -1,140 +1,65 @@
 # `backend/src/common/enums/work-order-status.enum.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/work-order-status.enum.ts`](../../../../../../backend/src/common/enums/work-order-status.enum.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/enums/`](README.md) · ไฟล์จริง: [`backend/src/common/enums/work-order-status.enum.ts`](../../../../../../backend/src/common/enums/work-order-status.enum.ts) · 30 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สถานะและความเร่งด่วนของงานซ่อม
+สถานะ Work Order (เปิด → มอบหมาย → กำลังทำ → รออนุมัติปิด → ปิด / ยกเลิก), กลุ่มสถานะที่ยังไม่จบ และระดับความเร่งด่วน
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/modules/dashboard/dashboard.service.ts`](../../modules/dashboard/dashboard.service.ts.md)
+- [`backend/src/modules/work-orders/dto/work-order.dto.ts`](../../modules/work-orders/dto/work-order.dto.ts.md)
+- [`backend/src/modules/work-orders/work-orders.service.ts`](../../modules/work-orders/work-orders.service.ts.md)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** สถานะ Work Order */
-```
+### `WorkOrderStatus`
 
-คอมเมนต์
-
-**บรรทัด 2**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 2](../../../../../../backend/src/common/enums/work-order-status.enum.ts#L2)
 
 ```ts
-export enum WorkOrderStatus {
+export const WorkOrderStatus = {
 ```
 
-เริ่มรายการสถานะ
+สถานะ Work Order (ดู README หัวข้อ Work Order)
 
-**บรรทัด 3**
+### `WorkOrderStatus`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 11](../../../../../../backend/src/common/enums/work-order-status.enum.ts#L11)
 
 ```ts
-  Open = 'OPEN',
+export type WorkOrderStatus = (typeof WorkOrderStatus)[keyof typeof WorkOrderStatus];
 ```
 
-Open — เปิดงาน
+### `OPEN_WORK_ORDER_STATUSES`
 
-**บรรทัด 4**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 14](../../../../../../backend/src/common/enums/work-order-status.enum.ts#L14)
 
 ```ts
-  Triaged = 'TRIAGED',
+export const OPEN_WORK_ORDER_STATUSES: WorkOrderStatus[] = [
 ```
 
-Triaged — คัดกรองแล้ว
+สถานะที่ยังไม่จบ
 
-**บรรทัด 5**
+### `WorkOrderPriority`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 23](../../../../../../backend/src/common/enums/work-order-status.enum.ts#L23)
 
 ```ts
-  Assigned = 'ASSIGNED',
+export const WorkOrderPriority = {
 ```
 
-Assigned — มอบหมายแล้ว
+ความเร่งด่วน
 
-**บรรทัด 6**
+### `WorkOrderPriority`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 29](../../../../../../backend/src/common/enums/work-order-status.enum.ts#L29)
 
 ```ts
-  InProgress = 'IN_PROGRESS',
+export type WorkOrderPriority = (typeof WorkOrderPriority)[keyof typeof WorkOrderPriority];
 ```
-
-InProgress — กำลังดำเนินการ
-
-**บรรทัด 7**
-
-```ts
-  OnHold = 'ON_HOLD',
-```
-
-OnHold — พักงาน
-
-**บรรทัด 8**
-
-```ts
-  Completed = 'COMPLETED',
-```
-
-Completed — ซ่อมเสร็จ
-
-**บรรทัด 9**
-
-```ts
-  Verified = 'VERIFIED',
-```
-
-Verified — ตรวจรับแล้ว
-
-**บรรทัด 10**
-
-```ts
-  PendingCloseApproval = 'PENDING_CLOSE_APPROVAL', // ขอปิดงาน รอ Admin อนุมัติ
-```
-
-PendingCloseApproval — ขอปิดงาน รอ Admin อนุมัติ
-
-**บรรทัด 11**
-
-```ts
-  Closed = 'CLOSED',
-```
-
-Closed — ปิดงาน
-
-**บรรทัด 12**
-
-```ts
-  Cancelled = 'CANCELLED',
-```
-
-Cancelled — ยกเลิก
-
-**บรรทัด 13**
-
-```ts
-}
-```
-
-ปิดรายการ
-
-**บรรทัด 15**
-
-```ts
-/** ความเร่งด่วน */
-```
-
-คอมเมนต์
-
-**บรรทัด 16–21**
-
-```ts
-export enum WorkOrderPriority {
-  Low = 'LOW',
-  Medium = 'MEDIUM',
-  High = 'HIGH',
-  Critical = 'CRITICAL',
-}
-```
-
-ความเร่งด่วน: Low ต่ำ / Medium กลาง / High สูง / Critical สำคัญ

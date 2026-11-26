@@ -1,31 +1,13 @@
 # `infrastructure/docker/worker.Dockerfile`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `infrastructure/docker/`](README.md) · ไฟล์จริง: [`infrastructure/docker/worker.Dockerfile`](../../../../infrastructure/docker/worker.Dockerfile)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `infrastructure/docker/`](README.md) · ไฟล์จริง: [`infrastructure/docker/worker.Dockerfile`](../../../../infrastructure/docker/worker.Dockerfile) · 5 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-สูตรสร้างกล่อง (container) สำหรับรัน Worker บนเครื่องจริง — ยังไม่ได้ทำ
+บันทึกว่า Worker ใช้ image เดียวกับ API (แค่เปลี่ยนคำสั่งเริ่มเป็น node dist/worker.js)
 
-## เชื่อมกับไฟล์อื่น
+## ส่วนประกอบในไฟล์
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
-
-## อธิบายทีละบรรทัด
-
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1**
-
-```dockerfile
-# NestJS Worker (node dist/src/worker.js)
-```
-
-คอมเมนต์: สำหรับ Worker (รันไฟล์ worker.js ที่ build แล้ว)
-
-**บรรทัด 2**
-
-```dockerfile
-# TODO: multi-stage build (deps -> build -> runtime), รันด้วย non-root user
-```
-
-ป้ายยังไม่ได้ทำ: สร้างแบบหลายขั้น และรันด้วยผู้ใช้ที่ไม่ใช่ผู้ดูแลระบบ
+| ส่วน | บรรทัด | คำอธิบาย |
+|---|---|---|
+| ขั้นตอน build (stage): `bms-api:latest` | [4](../../../../infrastructure/docker/worker.Dockerfile#L4) | Worker ใช้ image เดียวกับ API (api.Dockerfile) แค่เปลี่ยนคำสั่งเป็น node dist/worker.js docker-compose.yml ตั้ง command ให้แล้ว — ไฟล์นี้มีไว้เผื่อ build แยก build: docker build -f infrastructure/docker/worker.Dockerfile -t bms-worker . |

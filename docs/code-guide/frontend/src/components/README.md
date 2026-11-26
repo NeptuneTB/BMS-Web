@@ -1,16 +1,18 @@
 # `frontend/src/components/`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+ชิ้นส่วนหน้าเว็บที่ใช้ซ้ำหลายหน้า
 
 ## โฟลเดอร์ย่อย
 
-| โฟลเดอร์ | จำนวนไฟล์ |
-|---|---|
-| [`calendar/`](calendar/README.md) | 2 |
-| [`charts/`](charts/README.md) | 1 |
-| [`common/`](common/README.md) | 4 |
-| [`detail/`](detail/README.md) | 16 |
-| [`forms/`](forms/README.md) | 5 |
-| [`layout/`](layout/README.md) | 5 |
-| [`tables/`](tables/README.md) | 2 |
-| [`ui/`](ui/README.md) | 11 |
+| โฟลเดอร์ | จำนวนไฟล์ | มีอะไร |
+|---|---|---|
+| [`calendar/`](calendar/README.md) | 2 | ปฏิทินป๊อปอัพ (ปฏิทินหลัก / ของอุปกรณ์) และป๊อปอัพรายการในวัน |
+| [`charts/`](charts/README.md) | 1 | กราฟ (โครงเตรียมไว้) |
+| [`common/`](common/README.md) | 2 | ชิ้นส่วนทั่วไป เช่น ข้อความตอนไม่มีข้อมูล |
+| [`detail/`](detail/README.md) | 18 | แผงรายละเอียดด้านขวาของ Request: หัวแผง, ส่วนต่าง ๆ, ไฟล์แนบ, เมนู More, กล่องขอเลื่อน/ข้ามรอบ |
+| [`forms/`](forms/README.md) | 5 | ช่องฟอร์มพิเศษ (โครงเตรียมไว้) |
+| [`layout/`](layout/README.md) | 5 | โครงหน้าหลัก: เมนูซ้าย, แถบบน, กระดิ่งแจ้งเตือน, เมนูโปรไฟล์ |
+| [`tables/`](tables/README.md) | 2 | ตารางแบบแบ่งหน้า (โครงเตรียมไว้) |
+| [`ui/`](ui/README.md) | 12 | ชิ้นส่วนพื้นฐาน: ปุ่ม ไอคอน กล่อง modal เมนูป๊อปอัพ ตาราง ป้ายสถานะ ช่องเซ็นชื่อ toast |

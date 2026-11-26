@@ -1,133 +1,40 @@
 # `backend/src/main.ts`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/src/`](README.md) · ไฟล์จริง: [`backend/src/main.ts`](../../../../backend/src/main.ts)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `backend/src/`](README.md) · ไฟล์จริง: [`backend/src/main.ts`](../../../../backend/src/main.ts) · 32 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-จุดเริ่มต้นของ API — สั่ง npm run dev:api แล้วไฟล์นี้ทำงานก่อน: สร้างแอป NestJS แล้วเปิดรอคำขอที่พอร์ต 3000
+จุดเริ่มต้นของ API: ตรวจค่าตั้ง สร้างแอป NestJS ตั้ง prefix /api/v1, security headers, CORS, ตัวตรวจข้อมูลและตัวจัดการ error กลาง, Swagger (ถ้าเปิด) แล้วเปิดรอคำขอที่พอร์ต 3000
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/app.module.ts`](app.module.ts.md)
-- [`backend/src/common/filters/http-exception.filter.ts`](common/filters/http-exception.filter.ts.md)
-- [`backend/src/config/app.config.ts`](config/app.config.ts.md)
+- [`backend/src/app.module.ts`](app.module.ts.md) — `AppModule`
+- [`backend/src/config/app.config.ts`](config/app.config.ts.md) — `appConfig`, `assertSafeConfig`
+- [`backend/src/common/filters/http-exception.filter.ts`](common/filters/http-exception.filter.ts.md) — `HttpExceptionFilter`
+- [`backend/src/config/swagger.ts`](config/swagger.ts.md) — `setupSwagger`
 
-## อธิบายทีละบรรทัด
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `express`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)
 
-**บรรทัด 1**
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-```ts
-import { NestFactory } from '@nestjs/core';
-```
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-ดึง NestFactory — ตัวสร้างแอป NestJS
+### `bootstrap`
 
-**บรรทัด 2**
-
-```ts
-import { AppModule, ObserveInstrument } from './app.module.ts';
-```
-
-ดึงทะเบียนโมดูลทั้งหมด และตัววัดผลการทำงาน (Observe)
-
-**บรรทัด 3**
+ฟังก์ชัน · [บรรทัด 10](../../../../backend/src/main.ts#L10)
 
 ```ts
-import { appConfig } from './config/app.config.ts';
+async function bootstrap()
 ```
 
-ดึงค่าตั้งของ API
+### `await bootstrap();`
 
-**บรรทัด 4**
-
-```ts
-import { HttpExceptionFilter } from './common/filters/http-exception.filter.ts';
-```
-
-ดึงตัวจัดรูปแบบข้อผิดพลาดกลาง
-
-**บรรทัด 6**
-
-```ts
-async function bootstrap() {
-```
-
-ฟังก์ชัน bootstrap — "บูต" ระบบ
-
-**บรรทัด 7–9**
-
-```ts
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
-  });
-```
-
-สร้างแอปจากทะเบียนโมดูล พร้อมเปิดตัววัดผลการทำงาน
-
-**บรรทัด 10**
-
-```ts
-  app.setGlobalPrefix(appConfig.apiPrefix);
-```
-
-ให้ทุก URL ขึ้นต้นด้วย /api/v1 (เช่น /api/v1/users)
-
-**บรรทัด 11**
-
-```ts
-  app.enableCors({ origin: appConfig.corsOrigin, credentials: true });
-```
-
-อนุญาตให้หน้าเว็บที่อยู่ต่างพอร์ต (localhost:5173) เรียก API ได้ (CORS) และส่ง cookie มาด้วยได้
-
-**บรรทัด 12**
-
-```ts
-  app.useGlobalFilters(new HttpExceptionFilter());
-```
-
-ใช้ตัวจัดรูปแบบข้อผิดพลาดกลางกับทุกคำขอ
-
-**บรรทัด 13**
-
-```ts
-  app.enableShutdownHooks();
-```
-
-เมื่อถูกสั่งปิด ให้ปิดการเชื่อมต่อต่าง ๆ อย่างเรียบร้อยก่อน
-
-**บรรทัด 14**
-
-```ts
-  // TODO: Swagger/OpenAPI (@nestjs/swagger) ที่ /api/docs
-```
-
-ป้ายยังไม่ได้ทำ: หน้าเอกสาร API อัตโนมัติ (Swagger) ที่ /api/docs
-
-**บรรทัด 15**
-
-```ts
-  await app.listen(appConfig.port);
-```
-
-เปิดรอคำขอที่พอร์ตตามค่าตั้ง (3000)
-
-**บรรทัด 16**
-
-```ts
-}
-```
-
-ปิดฟังก์ชัน
-
-**บรรทัด 17**
+คำสั่งเริ่มทำงาน · [บรรทัด 31](../../../../backend/src/main.ts#L31)
 
 ```ts
 await bootstrap();
 ```
-
-เรียก bootstrap ให้เริ่มทำงาน

@@ -1,142 +1,61 @@
 # `backend/src/modules/inspection-occurrences/my-requests.controller.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/my-requests.controller.ts`](../../../../../../backend/src/modules/inspection-occurrences/my-requests.controller.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/my-requests.controller.ts`](../../../../../../backend/src/modules/inspection-occurrences/my-requests.controller.ts) · 28 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประตูรับคำขอของ My Request (/my-requests): ดูและแจ้งงานของตัวเอง
+API My Request: รายการที่ตัวเองแจ้ง (Admin / Super Admin)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`](dto/create-record.dto.ts.md)
-- [`backend/src/modules/inspection-occurrences/records.service.ts`](records.service.ts.md)
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/decorators/current-user.decorator.ts`](../../common/decorators/current-user.decorator.ts.md) — `CurrentUser`
+- [`backend/src/common/decorators/permissions.decorator.ts`](../../common/decorators/permissions.decorator.ts.md) — `RequirePermissions`
+- [`backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`](dto/create-record.dto.ts.md) — `CreateRecordDto`
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](records.service.ts.md) — `RecordsService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/swagger`, `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/inspection-occurrences/inspection-occurrences.module.ts`](inspection-occurrences.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `MyRequestsController`
 
-```ts
-import { Body, Controller, Get, Post } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Body, Controller, Get, Post
-
-**บรรทัด 2**
+Controller (รับคำขอ API) · export · [บรรทัด 10](../../../../../../backend/src/modules/inspection-occurrences/my-requests.controller.ts#L10)
 
 ```ts
-import { RecordsService } from './records.service.ts';
+export class MyRequestsController
 ```
 
-ดึง RecordsService (ตัวทำงาน) มาใช้ — จากไฟล์ records.service.ts
+หน้า My Request (เฉพาะ Admin / Super Admin)
 
-**บรรทัด 3**
+#### `MyRequestsController.findMine`
+
+method · [บรรทัด 17](../../../../../../backend/src/modules/inspection-occurrences/my-requests.controller.ts#L17)
+
+**API:** `GET /api/v1/my-requests`
 
 ```ts
-import { CreateRecordDto } from './dto/create-record.dto.ts';
+findMine(@CurrentUser() user: AuthUser)
 ```
 
-ดึง CreateRecordDto (แบบฟอร์มข้อมูล) มาใช้ — จากไฟล์ create-record.dto.ts
+Request ที่ตัวเองแจ้ง
 
-**บรรทัด 5**
+#### `MyRequestsController.create`
+
+method · [บรรทัด 23](../../../../../../backend/src/modules/inspection-occurrences/my-requests.controller.ts#L23)
+
+**API:** `POST /api/v1/my-requests`
 
 ```ts
-/** หน้า My Request (ผู้ใช้ทั่วไป + Admin) */
+create(@Body() dto: CreateRecordDto, @CurrentUser() user: AuthUser)
 ```
 
-คอมเมนต์: หน้า My Request — ใช้ได้เฉพาะ Admin / Super Admin
-
-**บรรทัด 6**
-
-```ts
-@Controller('my-requests')
-```
-
-ป้าย @Controller — ทุก URL ของตัวรับคำขอนี้ขึ้นต้นด้วย /api/v1/my-requests
-
-**บรรทัด 7**
-
-```ts
-export class MyRequestsController {
-```
-
-เริ่มประกาศ class MyRequestsController (ตัวรับคำขอ) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 8**
-
-```ts
-  constructor(private readonly service: RecordsService) {}
-```
-
-ขอใช้ RecordsService (ตัวทำงาน) เก็บไว้ในชื่อ service — NestJS ส่งมาให้เองอัตโนมัติ
-
-**บรรทัด 10**
-
-```ts
-  /** Request ที่ตัวเองแจ้ง */
-```
-
-คอมเมนต์: Request ที่ตัวเองแจ้ง
-
-**บรรทัด 11**
-
-```ts
-  @Get()
-```
-
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/my-requests
-
-**บรรทัด 12–14**
-
-```ts
-  findMine() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน findMine
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** แจ้ง Request ใหม่ */
-```
-
-คอมเมนต์: แจ้ง Request ใหม่
-
-**บรรทัด 17**
-
-```ts
-  @Post()
-```
-
-ป้าย @Post — ฟังก์ชันถัดไปรับคำขอชนิด POST (ขอสร้าง/สั่งทำ) ที่ /api/v1/my-requests
-
-**บรรทัด 18–20**
-
-```ts
-  create(@Body() dto: CreateRecordDto) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน create รับ ข้อมูลที่หน้าเว็บส่งมาในคำขอ
-- บรรทัด 19: ยังไม่ได้ทำ (TODO)
-- บรรทัด 20: ปิดฟังก์ชัน
-
-**บรรทัด 21**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+แจ้ง Request ใหม่ — คืน { id }

@@ -1,85 +1,19 @@
 # `frontend/src/main.tsx`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์ `frontend/src/`](README.md) · ไฟล์จริง: [`frontend/src/main.tsx`](../../../../frontend/src/main.tsx)
+[หน้ารวม](../../README.md) · [โฟลเดอร์ `frontend/src/`](README.md) · ไฟล์จริง: [`frontend/src/main.tsx`](../../../../frontend/src/main.tsx) · 12 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-จุดเริ่มต้นของโปรแกรมหน้าเว็บ — index.html เรียกไฟล์นี้ ไฟล์นี้โหลดสไตล์ทั้งหมดแล้วสั่งให้ React วาดแอปลงในกล่อง "root"
+จุดเริ่มต้นของหน้าเว็บ: โหลดสไตล์ แล้ววาด <App /> ลงในกล่อง root ของ index.html
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/App.tsx`](App.tsx.md)
-- [`frontend/src/index.css`](index.css.md)
 - [`frontend/src/styles/variables.css`](styles/variables.css.md)
+- [`frontend/src/index.css`](index.css.md)
+- [`frontend/src/App.tsx`](App.tsx.md) — `App`
 
-## อธิบายทีละบรรทัด
+**ใช้ไลบรารีภายนอก:** `react`, `react-dom/client`
 
-> เลขบรรทัดตรงกับไฟล์จริง
-
-**บรรทัด 1**
-
-```tsx
-import { StrictMode } from 'react'
-```
-
-ดึง StrictMode จาก React — โหมดที่ช่วยจับข้อผิดพลาดระหว่างพัฒนา (ไม่มีผลตอนใช้งานจริง)
-
-**บรรทัด 2**
-
-```tsx
-import { createRoot } from 'react-dom/client'
-```
-
-ดึงฟังก์ชัน createRoot — ใช้เชื่อม React เข้ากับกล่องในหน้า HTML
-
-**บรรทัด 3**
-
-```tsx
-import './styles/variables.css'
-```
-
-โหลดไฟล์ค่าสีและขนาดหลัก (ต้องมาก่อน index.css เพราะ index.css ใช้ค่าพวกนี้)
-
-**บรรทัด 4**
-
-```tsx
-import './index.css'
-```
-
-โหลดสไตล์ทั้งหมดของเว็บ
-
-**บรรทัด 5**
-
-```tsx
-import App from './App.tsx'
-```
-
-ดึงตัวแอป (App.tsx) มาใช้
-
-**บรรทัด 7**
-
-```tsx
-createRoot(document.getElementById('root')!).render(
-```
-
-หากล่อง id="root" ใน index.html แล้วเริ่มวาดหน้าเว็บลงไป (เครื่องหมาย ! บอกว่ามั่นใจว่ามีกล่องนี้แน่นอน)
-
-**บรรทัด 8–10**
-
-```tsx
-  <StrictMode>
-    <App />
-  </StrictMode>,
-```
-
-วาดแอป (<App />) โดยครอบด้วย StrictMode
-
-**บรรทัด 11**
-
-```tsx
-)
-```
-
-ปิดคำสั่งวาด
+**ไฟล์ที่เรียกใช้ไฟล์นี้:** ไม่มีไฟล์ไหน import โดยตรง (เป็นจุดเริ่มต้น, ไฟล์ทดสอบ หรือถูกเรียกจากเครื่องมือ)

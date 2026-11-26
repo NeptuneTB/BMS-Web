@@ -1,155 +1,120 @@
 # `backend/src/modules/inspection-occurrences/records.repository.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/records.repository.ts`](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/records.repository.ts`](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts) · 84 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวติดต่อฐานข้อมูลของ Request — ยังเป็น TODO
+อ่าน / เขียน Request ในฐานข้อมูล
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Prisma`
+- [`backend/src/modules/inspection-occurrences/record.mapper.ts`](record.mapper.ts.md) — `FULL_INCLUDE`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
+- [`backend/src/modules/inspection-occurrences/inspection-occurrences.module.ts`](inspection-occurrences.module.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](records.service.ts.md)
 
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** อ่าน/เขียน รายการ Request / ผลตรวจ ผ่าน Prisma */
-```
+### `RecordsRepository`
 
-คอมเมนต์: อ่าน/เขียน รายการ Request / ผลตรวจ ผ่าน Prisma
-
-**บรรทัด 4**
+Service / Provider · export · [บรรทัด 12](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L12)
 
 ```ts
-@Injectable()
+export class RecordsRepository
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+อ่าน/เขียน Request ผ่าน Prisma
 
-**บรรทัด 5**
+#### `RecordsRepository.findFull`
+
+method · [บรรทัด 16](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L16)
 
 ```ts
-export class RecordsRepository {
+findFull(where: Prisma.MaintenanceRequestWhereInput)
 ```
 
-เริ่มประกาศ class RecordsRepository (ตัวติดต่อฐานข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+#### `RecordsRepository.findOneFull`
 
-**บรรทัด 6**
+method · [บรรทัด 24](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L24)
 
 ```ts
-  /** ค้นรายการ */
+findOneFull(id: string)
 ```
 
-คอมเมนต์: ค้นรายการ
+#### `RecordsRepository.findWithDevice`
 
-**บรรทัด 7–9**
+method · [บรรทัด 31](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L31)
 
 ```ts
-  async findMany(filter: unknown) {
-    // TODO
-  }
+findWithDevice(where: Prisma.MaintenanceRequestWhereInput)
 ```
 
-ฟังก์ชัน findMany รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
+#### `RecordsRepository.findById`
 
-**บรรทัด 11**
+method · [บรรทัด 39](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L39)
 
 ```ts
-  /** ค้นจาก id */
+findById(id: string)
 ```
 
-คอมเมนต์: ค้นจาก id
+#### `RecordsRepository.findLastOnOrBefore`
 
-**บรรทัด 12–14**
+method · [บรรทัด 44](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L44)
 
 ```ts
-  async findById(id: string) {
-    // TODO
-  }
+findLastOnOrBefore(deviceId: string, date: Date)
 ```
 
-ฟังก์ชัน findById รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
+รายการล่าสุดที่วันที่ <= date / รายการแรกที่วันที่ > date (ใช้หา "ใกล้วันนี้ที่สุด")
 
-**บรรทัด 16**
+#### `RecordsRepository.findFirstAfter`
+
+method · [บรรทัด 51](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L51)
 
 ```ts
-  /** สร้าง */
+findFirstAfter(deviceId: string, date: Date)
 ```
 
-คอมเมนต์: สร้าง
+#### `RecordsRepository.create`
 
-**บรรทัด 17–19**
+method · [บรรทัด 59](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L59)
 
 ```ts
-  async create(data: unknown) {
-    // TODO
-  }
+create(data: Prisma.MaintenanceRequestUncheckedCreateInput)
 ```
 
-ฟังก์ชัน create รับ ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
+#### `RecordsRepository.update`
 
-**บรรทัด 21**
+method · [บรรทัด 63](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L63)
 
 ```ts
-  /** แก้ไข */
+update(id: string, data: Prisma.MaintenanceRequestUncheckedUpdateInput)
 ```
 
-คอมเมนต์: แก้ไข
+#### `RecordsRepository.updateIfStatus`
 
-**บรรทัด 22–24**
+method · [บรรทัด 68](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L68)
 
 ```ts
-  async update(id: string, data: unknown) {
-    // TODO
-  }
+async updateIfStatus( id: string, expected: Prisma.MaintenanceRequestWhereInput['status'], data: Prisma.MaintenanceRequestUncheckedUpdateManyInput, )
 ```
 
-ฟังก์ชัน update รับ รหัส, ข้อมูล (ทำงานแบบรอผล)
-- บรรทัด 23: ยังไม่ได้ทำ (TODO)
-- บรรทัด 24: ปิดฟังก์ชัน
+เปลี่ยนสถานะเฉพาะเมื่อสถานะปัจจุบันตรงกับที่คาด (กันชนกับการยืนยันอัตโนมัติ / คนอื่นกดพร้อมกัน) — คืนจำนวนแถวที่เปลี่ยน
 
-**บรรทัด 26**
+#### `RecordsRepository.delete`
+
+method · [บรรทัด 80](../../../../../../backend/src/modules/inspection-occurrences/records.repository.ts#L80)
 
 ```ts
-  /** ลบ */
+delete(id: string)
 ```
-
-คอมเมนต์: ลบ
-
-**บรรทัด 27–29**
-
-```ts
-  async delete(id: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน delete รับ รหัส (ทำงานแบบรอผล)
-- บรรทัด 28: ยังไม่ได้ทำ (TODO)
-- บรรทัด 29: ปิดฟังก์ชัน
-
-**บรรทัด 30**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

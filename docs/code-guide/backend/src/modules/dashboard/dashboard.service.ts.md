@@ -1,118 +1,48 @@
 # `backend/src/modules/dashboard/dashboard.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/dashboard/`](README.md) · ไฟล์จริง: [`backend/src/modules/dashboard/dashboard.service.ts`](../../../../../../backend/src/modules/dashboard/dashboard.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/dashboard/`](README.md) · ไฟล์จริง: [`backend/src/modules/dashboard/dashboard.service.ts`](../../../../../../backend/src/modules/dashboard/dashboard.service.ts) · 171 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "หน้าสรุปตัวเลข (Dashboard)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+นับตัวเลขจากฐานข้อมูล: งานค้าง ใกล้ถึงกำหนด เลยกำหนด รอยืนยัน คำขอเลื่อน/ข้ามรอบ Work Order แยกตามสถานะ / ความเร่งด่วน / หมวด
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/enums/record-status.enum.ts`](../../common/enums/record-status.enum.ts.md) — `OPEN_RECORD_STATUSES`, `RecordStatus`
+- [`backend/src/common/enums/work-order-status.enum.ts`](../../common/enums/work-order-status.enum.ts.md) — `OPEN_WORK_ORDER_STATUSES`, `WorkOrderStatus`
+- [`backend/src/common/utils/date.util.ts`](../../common/utils/date.util.ts.md) — `parseYmd`, `todayStr`, `ymd`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/equipment/equipment.repository.ts`](../equipment/equipment.repository.ts.md) — `toDevice`
+- [`backend/src/modules/inspection-occurrences/auto-confirm.service.ts`](../inspection-occurrences/auto-confirm.service.ts.md) — `AutoConfirmService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/dashboard/dashboard.controller.ts`](dashboard.controller.ts.md)
 - [`backend/src/modules/dashboard/dashboard.module.ts`](dashboard.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `DashboardService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 21](../../../../../../backend/src/modules/dashboard/dashboard.service.ts#L21)
 
 ```ts
-/** ข้อมูล Dashboard */
+export class DashboardService
 ```
 
-คอมเมนต์: ข้อมูล Dashboard
+Dashboard (architecture 4.7): ภาพรวมงานตรวจ / รอบตรวจ / Work Order — อ่านจาก PostgreSQL ตรง ๆ ตอนเรียก
+ช่วง "30 วันล่าสุด" นับจากวันที่ของรายการ (ไม่ใช่วันที่บันทึก)
 
-**บรรทัด 4**
+#### `DashboardService.summary`
+
+method · [บรรทัด 28](../../../../../../backend/src/modules/dashboard/dashboard.service.ts#L28)
 
 ```ts
-@Injectable()
+async summary()
 ```
-
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
-
-**บรรทัด 5**
-
-```ts
-export class DashboardService {
-```
-
-เริ่มประกาศ class DashboardService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 6**
-
-```ts
-  /** ตัวเลขสรุป: อุปกรณ์ / ครบกำหนด / เกินกำหนด / งานซ่อมค้าง */
-```
-
-คอมเมนต์: ตัวเลขสรุป: อุปกรณ์ / ครบกำหนด / เกินกำหนด / งานซ่อมค้าง
-
-**บรรทัด 7–9**
-
-```ts
-  async summary(scope: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน summary รับ scope (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 11**
-
-```ts
-  /** ผลงานแยกตามอาคาร / ทีม / ประเภทอุปกรณ์ */
-```
-
-คอมเมนต์: ผลงานแยกตามอาคาร / ทีม / ประเภทอุปกรณ์
-
-**บรรทัด 12–14**
-
-```ts
-  async performanceBy(dimension: string, scope: unknown) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน performanceBy รับ มิติที่แยกดู, scope (ทำงานแบบรอผล)
-- บรรทัด 13: ยังไม่ได้ทำ (TODO)
-- บรรทัด 14: ปิดฟังก์ชัน
-
-**บรรทัด 16**
-
-```ts
-  /** แนวโน้มรายเดือน */
-```
-
-คอมเมนต์: แนวโน้มรายเดือน
-
-**บรรทัด 17–19**
-
-```ts
-  async trend(metric: string, from: string, to: string) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน trend รับ ตัวชี้วัด, ตั้งแต่, สถานะใหม่ (ทำงานแบบรอผล)
-- บรรทัด 18: ยังไม่ได้ทำ (TODO)
-- บรรทัด 19: ปิดฟังก์ชัน
-
-**บรรทัด 20**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

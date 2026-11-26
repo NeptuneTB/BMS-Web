@@ -1,78 +1,62 @@
 # `backend/src/modules/notifications/notifications.service.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/notifications/`](README.md) · ไฟล์จริง: [`backend/src/modules/notifications/notifications.service.ts`](../../../../../../backend/src/modules/notifications/notifications.service.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/notifications/`](README.md) · ไฟล์จริง: [`backend/src/modules/notifications/notifications.service.ts`](../../../../../../backend/src/modules/notifications/notifications.service.ts) · 81 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ตัวทำงานหลักของ "การแจ้งเตือน (กระดิ่ง)" — เก็บกฎและขั้นตอนทางธุรกิจ แล้วเรียก repository เพื่ออ่าน/เขียนฐานข้อมูล ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+อ่านแจ้งเตือนของผู้ใช้ และทำเครื่องหมายว่าอ่านแล้ว
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`backend/src/common/auth/auth-user.ts`](../../common/auth/auth-user.ts.md) — `AuthUser`
+- [`backend/src/common/utils/date.util.ts`](../../common/utils/date.util.ts.md) — `ymd`
+- [`backend/src/database/prisma.service.ts`](../../database/prisma.service.ts.md) — `PrismaService`
+- [`backend/src/modules/equipment/equipment.repository.ts`](../equipment/equipment.repository.ts.md) — `toDevice`
+- [`backend/src/modules/notifications/notification-generator.service.ts`](notification-generator.service.ts.md) — `NotificationGeneratorService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/notifications/notifications.controller.ts`](notifications.controller.ts.md)
 - [`backend/src/modules/notifications/notifications.module.ts`](notifications.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `NotificationsService`
 
-```ts
-import { Injectable } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Injectable
-
-**บรรทัด 3**
+Service / Provider · export · [บรรทัด 11](../../../../../../backend/src/modules/notifications/notifications.service.ts#L11)
 
 ```ts
-/** กระดิ่งแจ้งเตือน */
+export class NotificationsService
 ```
 
-คอมเมนต์: กระดิ่งแจ้งเตือน
+กระดิ่งแจ้งเตือนของผู้ใช้ (ตาราง notifications — สร้างโดย Worker ตามกฎแจ้งเตือน)
 
-**บรรทัด 4**
+#### `NotificationsService.list`
+
+method · [บรรทัด 20](../../../../../../backend/src/modules/notifications/notifications.service.ts#L20)
 
 ```ts
-@Injectable()
+async list(user: AuthUser)
 ```
 
-ป้าย @Injectable — ให้ NestJS สร้างตัวนี้และส่งต่อให้ส่วนอื่นใช้ได้
+#### `NotificationsService.markRead`
 
-**บรรทัด 5**
+method · [บรรทัด 61](../../../../../../backend/src/modules/notifications/notifications.service.ts#L61)
 
 ```ts
-export class NotificationsService {
+async markRead(id: string, user: AuthUser)
 ```
 
-เริ่มประกาศ class NotificationsService (ตัวทำงาน) และส่งออกให้ไฟล์อื่นใช้
+#### `NotificationsService.markAllRead`
 
-**บรรทัด 6**
+method · [บรรทัด 74](../../../../../../backend/src/modules/notifications/notifications.service.ts#L74)
 
 ```ts
-  /** งานภายใน 30 วัน หรือเลยกำหนดแต่ยังไม่เสร็จ ตามขอบเขตที่เลือก */
+async markAllRead(user: AuthUser)
 ```
-
-คอมเมนต์: งานภายใน 30 วัน หรือเลยกำหนดแต่ยังไม่เสร็จ ตามขอบเขตที่เลือก
-
-**บรรทัด 7–9**
-
-```ts
-  async list(filter: { deviceId?: string; cat?: string }) {
-    // TODO
-  }
-```
-
-ฟังก์ชัน list รับ ตัวกรอง (ทำงานแบบรอผล)
-- บรรทัด 8: ยังไม่ได้ทำ (TODO)
-- บรรทัด 9: ปิดฟังก์ชัน
-
-**บรรทัด 10**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

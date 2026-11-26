@@ -1,19 +1,19 @@
 # `frontend/src/api/users.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/users.api.ts`](../../../../../frontend/src/api/users.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/users.api.ts`](../../../../../frontend/src/api/users.api.ts) · 58 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันจัดการบัญชีผู้ใช้ (ใช้ในหน้าจัดการบัญชี) — ทุกฟังก์ชันใช้รูปแบบเดียวกับ auth.api.ts
-ตรงกับโมดูล users ของ backend (backend/src/modules/users/)
+เรียก API จัดการบัญชี: รายการ ดู เพิ่ม แก้ ระงับ / เปิดใช้ รีเซ็ตรหัสผ่าน ลบ
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
-- [`frontend/src/types/user.ts`](../types/user.ts.md)
+- [`frontend/src/types/user.ts`](../types/user.ts.md) — `User`, `Role`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `mock`
+- [`frontend/src/api/client.ts`](client.ts.md) — `del`, `get`, `patch`, `post`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
@@ -22,191 +22,96 @@
 - [`frontend/src/pages/manage/ManageAccountsPage.tsx`](../pages/manage/ManageAccountsPage.tsx.md)
 - [`frontend/src/pages/manage/ManagePanel.tsx`](../pages/manage/ManagePanel.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `UserInput`
 
-```ts
-/** บัญชีผู้ใช้ (backend: โมดูล users — เดิม accounts) */
-```
-
-คอมเมนต์บอกว่าไฟล์นี้คู่กับโมดูล users ของ backend
-
-**บรรทัด 2**
-
-```ts
-import type { User, Role } from '../types/user'
-```
-
-ดึงชนิดข้อมูลผู้ใช้และบทบาท
-
-**บรรทัด 3**
-
-```ts
-import { env } from '../config/env'
-```
-
-ดึงค่าตั้ง
-
-**บรรทัด 5–6**
-
-```ts
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
-```
-
-ฟังก์ชันย่อสำหรับโหลด backend ปลอม (ดูคำอธิบายใน auth.api.ts)
-
-**บรรทัด 8**
-
-```ts
-/** ข้อมูลตอนเพิ่มบัญชี */
-```
-
-คอมเมนต์
-
-**บรรทัด 9–11**
+ชนิดข้อมูล (type) · export · [บรรทัด 7](../../../../../frontend/src/api/users.api.ts#L7)
 
 ```ts
 export type UserInput = Pick<User, 'role' | 'firstName' | 'lastName' | 'empId' | 'jobTitle' | 'company' | 'username'> & {
-  password: string
-}
 ```
 
-UserInput = ข้อมูลที่ต้องกรอกตอนเพิ่มบัญชี: หยิบช่อง role, ชื่อ, นามสกุล, รหัสพนักงาน, ตำแหน่ง, บริษัท, username จากข้อมูลผู้ใช้ และเพิ่มช่อง password
+ข้อมูลตอนเพิ่มบัญชี
 
-**บรรทัด 13**
+### `listUsers`
+
+ฟังก์ชัน · export · [บรรทัด 12](../../../../../frontend/src/api/users.api.ts#L12)
 
 ```ts
-/** รายการบัญชี (กรองตามบทบาท — ไม่ส่ง = ทั้งหมด) */
+export async function listUsers(roles?: Role[]): Promise<User[]>
 ```
 
-คอมเมนต์
+รายการบัญชี (กรองตามบทบาท — ไม่ส่ง = ทั้งหมด)
 
-**บรรทัด 14**
+### `getUser`
+
+ฟังก์ชัน · export · [บรรทัด 18](../../../../../frontend/src/api/users.api.ts#L18)
 
 ```ts
-export async function listUsers(roles?: Role[]): Promise<User[]> {
+export async function getUser(id: string): Promise<User | null>
 ```
 
-listUsers รับรายการบทบาท (เช่น ['TECHNICIAN']) เพื่อกรอง ถ้าไม่ส่ง = เอาทุกคน
+ดูบัญชี
 
-**บรรทัด 15**
+### `createUser`
+
+ฟังก์ชัน · export · [บรรทัด 24](../../../../../frontend/src/api/users.api.ts#L24)
 
 ```ts
-  if (env.useMock) return (await mock()).listUsers(roles)
+export async function createUser(data: UserInput): Promise<string | null>
 ```
 
-ใช้ข้อมูลจำลองถ้าเปิดไว้
+เพิ่มบัญชี — คืน id ของบัญชีใหม่
 
-**บรรทัด 16**
+### `updateUser`
+
+ฟังก์ชัน · export · [บรรทัด 30](../../../../../frontend/src/api/users.api.ts#L30)
 
 ```ts
-  // TODO: GET /users?role=
+export async function updateUser(id: string, data: Partial<User>): Promise<void>
 ```
 
-ที่อยู่ API จริงในอนาคต
+แก้ไขบัญชี
 
-**บรรทัด 17**
+### `suspendUser`
+
+ฟังก์ชัน · export · [บรรทัด 36](../../../../../frontend/src/api/users.api.ts#L36)
 
 ```ts
-  return []
+export async function suspendUser(id: string): Promise<void>
 ```
 
-ยังไม่มี backend จริง คืนรายการว่าง
+ระงับบัญชี
 
-**บรรทัด 18**
+### `activateUser`
+
+ฟังก์ชัน · export · [บรรทัด 42](../../../../../frontend/src/api/users.api.ts#L42)
 
 ```ts
-}
+export async function activateUser(id: string): Promise<void>
 ```
 
-ปิดฟังก์ชัน
+เปิดใช้งานบัญชี
 
-**บรรทัด 20–25**
+### `resetPassword`
+
+ฟังก์ชัน · export · [บรรทัด 48](../../../../../frontend/src/api/users.api.ts#L48)
 
 ```ts
-/** ดูบัญชี */
-export async function getUser(id: string): Promise<User | null> {
-  if (env.useMock) return (await mock()).getUser(id)
-  // TODO: GET /users/:id
-  return null
-}
+export async function resetPassword(id: string, newPassword: string): Promise<void>
 ```
 
-getUser — ดูบัญชี 1 คนตามรหัส (id): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+รีเซ็ตรหัสผ่าน
 
-**บรรทัด 27–32**
+### `deleteUser`
+
+ฟังก์ชัน · export · [บรรทัด 54](../../../../../frontend/src/api/users.api.ts#L54)
 
 ```ts
-/** เพิ่มบัญชี — คืน id ของบัญชีใหม่ */
-export async function createUser(data: UserInput): Promise<string | null> {
-  if (env.useMock) return (await mock()).createUser(data)
-  // TODO: POST /users
-  return null
-}
+export async function deleteUser(id: string): Promise<void>
 ```
 
-createUser — เพิ่มบัญชีใหม่ คืนรหัสของบัญชีใหม่: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
-
-**บรรทัด 34–38**
-
-```ts
-/** แก้ไขบัญชี */
-export async function updateUser(id: string, data: Partial<User>): Promise<void> {
-  if (env.useMock) return (await mock()).updateUser(id, data)
-  // TODO: PATCH /users/:id
-}
-```
-
-updateUser — แก้บัญชี (ส่งเฉพาะช่องที่เปลี่ยน: Partial = บางส่วน): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
-
-**บรรทัด 40–44**
-
-```ts
-/** ระงับบัญชี */
-export async function suspendUser(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).suspendUser(id)
-  // TODO: POST /users/:id/suspend
-}
-```
-
-suspendUser — ระงับบัญชี (ล็อกอินไม่ได้): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
-
-**บรรทัด 46–50**
-
-```ts
-/** เปิดใช้งานบัญชี */
-export async function activateUser(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).activateUser(id)
-  // TODO: POST /users/:id/activate
-}
-```
-
-activateUser — เปิดใช้งานบัญชีที่ระงับไว้: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
-
-**บรรทัด 52–56**
-
-```ts
-/** รีเซ็ตรหัสผ่าน */
-export async function resetPassword(id: string, newPassword: string): Promise<void> {
-  if (env.useMock) return (await mock()).resetPassword(id, newPassword)
-  // TODO: POST /users/:id/reset-password
-}
-```
-
-resetPassword — ตั้งรหัสผ่านใหม่ให้บัญชี: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
-
-**บรรทัด 58–62**
-
-```ts
-/** ลบบัญชี */
-export async function deleteUser(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).deleteUser(id)
-  // TODO: DELETE /users/:id
-}
-```
-
-deleteUser — ลบบัญชี: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+ลบบัญชี

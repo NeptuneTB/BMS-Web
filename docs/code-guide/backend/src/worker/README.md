@@ -1,17 +1,13 @@
 # `backend/src/worker/`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์แม่](../README.md)
 
-## โฟลเดอร์ย่อย
-
-| โฟลเดอร์ | จำนวนไฟล์ |
-|---|---|
-| [`processors/`](processors/README.md) | 4 |
+งานเบื้องหลังของ Worker: ส่ง event จาก outbox เข้าคิวและประมวลผล, ตั้งเวลางานประจำ (ยืนยันอัตโนมัติ / สแกนงานใกล้ถึงกำหนด)
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`outbox-dispatcher.service.ts`](outbox-dispatcher.service.ts.md) | ตัวส่งงานจากกล่อง Outbox |
-| [`scheduler.service.ts`](scheduler.service.ts.md) | นาฬิกาปลุกของ Worker |
-| [`worker.module.ts`](worker.module.ts.md) | ทะเบียนของ Worker |
+| [`outbox-dispatcher.service.ts`](outbox-dispatcher.service.ts.md) | ทุก 2 วินาที: ดึง event ที่ยังไม่ส่งจาก outbox เข้าคิว BullMQ แล้วประมวลผลแต่ละชนิด (สร้างแจ้งเตือน / สร้างรอบตรวจถัดไป) — ทำซ้ำได้โดยไม่เกิดข้อมูลซ้ำ |
+| [`scheduler.service.ts`](scheduler.service.ts.md) | ตั้งเวลางานประจำผ่าน BullMQ: ยืนยันงานอัตโนมัติทุก 5 นาที และสแกนงานใกล้ถึง / เลยกำหนดทุก 15 นาที (และครั้งแรกตอนเริ่ม) |
+| [`worker.module.ts`](worker.module.ts.md) | ทะเบียนโมดูลของ Worker: ฐานข้อมูล, outbox, แจ้งเตือน, รอบตรวจ และงานตั้งเวลา (ไม่มี controller) |

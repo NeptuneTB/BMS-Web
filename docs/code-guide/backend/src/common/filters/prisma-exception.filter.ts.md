@@ -1,72 +1,38 @@
 # `backend/src/common/filters/prisma-exception.filter.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/filters/`](README.md) · ไฟล์จริง: [`backend/src/common/filters/prisma-exception.filter.ts`](../../../../../../backend/src/common/filters/prisma-exception.filter.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/filters/`](README.md) · ไฟล์จริง: [`backend/src/common/filters/prisma-exception.filter.ts`](../../../../../../backend/src/common/filters/prisma-exception.filter.ts) · 31 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ด่านจับข้อผิดพลาดจากฐานข้อมูล (เช่น ข้อมูลซ้ำ / อ้างอิงไม่เจอ) แปลงเป็นข้อความ HTTP ที่เหมาะสม — ยังไม่ได้ทำ
+แปลง error จากฐานข้อมูลเป็นข้อความภาษาไทยที่เข้าใจได้: ข้อมูลซ้ำ / อ้างอิงข้อมูลที่ไม่มี → 409, ไม่พบข้อมูล → 404 (แทน 500)
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-## อธิบายทีละบรรทัด
+- `../../generated/prisma/client.ts` — Prisma Client ที่สร้างอัตโนมัติจาก [`backend/prisma/schema.prisma`](../../../prisma/schema.prisma.md) — `Prisma`
 
-> เลขบรรทัดตรงกับไฟล์จริง
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
-**บรรทัด 1**
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-```ts
-import { Catch, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
-```
+- [`backend/src/common/filters/http-exception.filter.ts`](http-exception.filter.ts.md)
+- [`backend/src/common/filters/prisma-exception.filter.spec.ts`](prisma-exception.filter.spec.ts.md)
 
-ดึงป้ายและชนิดข้อมูล
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 3**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** แปลง Error จาก Prisma (unique / FK / not found) เป็น HTTP error ที่เหมาะสม */
-```
+### `fromPrismaError`
 
-คอมเมนต์
-
-**บรรทัด 4**
+ฟังก์ชัน · export · [บรรทัด 15](../../../../../../backend/src/common/filters/prisma-exception.filter.ts#L15)
 
 ```ts
-@Catch()
+export function fromPrismaError(e: unknown): HttpException | null
 ```
 
-จับข้อผิดพลาดทุกชนิด
-
-**บรรทัด 5**
-
-```ts
-export class PrismaExceptionFilter implements ExceptionFilter {
-```
-
-ประกาศ class PrismaExceptionFilter
-
-**บรรทัด 6**
-
-```ts
-  catch(exception: unknown, host: ArgumentsHost) {
-```
-
-ฟังก์ชัน catch
-
-**บรรทัด 7**
-
-```ts
-    // TODO
-```
-
-ยังไม่ได้ทำ
-
-**บรรทัด 8–9**
-
-```ts
-  }
-}
-```
-
-ปิด
+แปลง error จาก Prisma ที่ service ไม่ได้ดักเอง เป็น HTTP error ภาษาไทย (แทน 500) — HttpExceptionFilter เรียกใช้
+- P2002 ข้อมูลซ้ำ (unique) → 409
+- P2003 / P2014 ยังมีข้อมูลอื่นอ้างถึง (foreign key) → 409
+- P2025 ไม่พบข้อมูลที่จะแก้ / ลบ → 404
+ไม่ใช่ error ของ Prisma หรือรหัสอื่น = null (ให้เป็น 500 ตามเดิม)

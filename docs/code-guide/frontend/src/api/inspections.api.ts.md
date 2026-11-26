@@ -1,20 +1,23 @@
 # `frontend/src/api/inspections.api.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/inspections.api.ts`](../../../../../frontend/src/api/inspections.api.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/api/`](README.md) · ไฟล์จริง: [`frontend/src/api/inspections.api.ts`](../../../../../frontend/src/api/inspections.api.ts) · 169 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ฟังก์ชันเรื่องงานตรวจทั้งหมด แบ่ง 4 กลุ่ม: Request / My Request / ปฏิทิน / รอบตรวจ (ยังไม่ทำ)
-ตรงกับโมดูล inspection-occurrences ของ backend รูปแบบเดียวกับ auth.api.ts
+เรียก API ของ Request: รายการ รายละเอียด เพิ่ม แก้ เปลี่ยนสถานะ ส่งงาน / ยืนยัน Duplicate ลบ ปฏิทิน งานที่กำลังจะมาถึง และคำขอเลื่อน/ข้ามรอบ — แปลงสถานะเป็นภาษาไทย
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`frontend/src/config/env.ts`](../config/env.ts.md)
-- [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
-- [`frontend/src/types/notification.ts`](../types/notification.ts.md)
-- [`frontend/src/types/record.ts`](../types/record.ts.md)
+- [`frontend/src/types/device.ts`](../types/device.ts.md) — `Device`
+- [`frontend/src/types/record.ts`](../types/record.ts.md) — `MaintenanceRecord`, `RecordSection`, `RecurrenceUnit`, `ScheduleChange`, `RecordSummary`
+- [`frontend/src/types/notification.ts`](../types/notification.ts.md) — `NotificationItem`
+- [`frontend/src/config/env.ts`](../config/env.ts.md) — `env`
+- [`frontend/src/api/mock.ts`](mock.ts.md) — `mock`, `realBackendOnly`
+- [`frontend/src/api/client.ts`](client.ts.md) — `download`, `get`, `HttpError`, `patch`, `post`, `del`
+- [`frontend/src/api/attachments.api.ts`](attachments.api.ts.md) — `attachmentUrl`
+- [`frontend/src/api/status-codes.ts`](status-codes.ts.md) — `statusToCode`, `withThaiStatus`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
@@ -22,434 +25,270 @@
 - [`frontend/src/components/detail/DetailPanel.tsx`](../components/detail/DetailPanel.tsx.md)
 - [`frontend/src/components/detail/DuplicateDialog.tsx`](../components/detail/DuplicateDialog.tsx.md)
 - [`frontend/src/components/detail/MoreMenu.tsx`](../components/detail/MoreMenu.tsx.md)
+- [`frontend/src/components/detail/ScheduleChangeDialog.tsx`](../components/detail/ScheduleChangeDialog.tsx.md)
+- [`frontend/src/components/detail/sections/RequestSection.tsx`](../components/detail/sections/RequestSection.tsx.md)
 - [`frontend/src/mocks/handlers.ts`](../mocks/handlers.ts.md)
 - [`frontend/src/pages/home/index.tsx`](../pages/home/index.tsx.md)
 - [`frontend/src/pages/my-request/AddRequestForm.tsx`](../pages/my-request/AddRequestForm.tsx.md)
 - [`frontend/src/pages/my-request/index.tsx`](../pages/my-request/index.tsx.md)
+- [`frontend/src/pages/schedule-changes/index.tsx`](../pages/schedule-changes/index.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `fromApi`
 
-```ts
-/** รอบตรวจ + Request / งานตรวจ / My Request / ปฏิทิน (backend: โมดูล inspection-occurrences — เดิม records + calendar) */
-```
-
-คอมเมนต์บอกว่าไฟล์นี้รวมอะไรบ้าง และคู่กับโมดูลไหน
-
-**บรรทัด 2**
+ฟังก์ชัน · [บรรทัด 12](../../../../../frontend/src/api/inspections.api.ts#L12)
 
 ```ts
-import type { MaintenanceRecord, RecordSection } from '../types/record'
+function fromApi(r: MaintenanceRecord): MaintenanceRecord
 ```
 
-ดึงชนิดข้อมูล Request เต็ม และชื่อส่วนที่แก้ได้ (request / inspection / service / customer)
+แปลงรายการจาก backend: สถานะเป็นภาษาไทย + URL ไฟล์แนบ
 
-**บรรทัด 3**
+#### `fromApi › url`
+
+ฟังก์ชันย่อย · [บรรทัด 13](../../../../../frontend/src/api/inspections.api.ts#L13)
 
 ```ts
-import type { NotificationItem } from '../types/notification'
+const url = (a: MaintenanceRecord['images'][number]) => ({ ...a, url: attachmentUrl(r.id, a.id) })
 ```
 
-ดึงชนิดข้อมูลรายการแจ้งเตือน
+### `orNull`
 
-**บรรทัด 4**
+ฟังก์ชัน · [บรรทัด 18](../../../../../frontend/src/api/inspections.api.ts#L18)
 
 ```ts
-import type { RecordSummary } from '../types/record'
+async function orNull<T>(p: Promise<T>): Promise<T | null>
 ```
 
-ดึงชนิดข้อมูล Request แบบย่อ (ใช้ในตารางและปฏิทิน)
+404 = ไม่พบ -> null
 
-**บรรทัด 5**
+### `RecordInput`
 
-```ts
-import { env } from '../config/env'
-```
-
-ดึงค่าตั้ง
-
-**บรรทัด 7–8**
-
-```ts
-/** API จำลอง (โหลดเฉพาะตอน VITE_USE_MOCK=true) */
-const mock = () => import('../mocks/handlers')
-```
-
-ฟังก์ชันย่อโหลด backend ปลอม
-
-**บรรทัด 10**
-
-```ts
-/* ---------- Request / งานตรวจ (เดิม records.api) ---------- */
-```
-
-คอมเมนต์หัวกลุ่ม Request
-
-**บรรทัด 11**
-
-```ts
-/** ข้อมูลตอนสร้างรายการ */
-```
-
-คอมเมนต์
-
-**บรรทัด 12–13**
+ชนิดข้อมูล (type) · export · [บรรทัด 28](../../../../../frontend/src/api/inspections.api.ts#L28)
 
 ```ts
 export type RecordInput = Pick<MaintenanceRecord, 'deviceId' | 'date'> &
-  Partial<Pick<MaintenanceRecord, 'service' | 'location' | 'description' | 'autoConfirmHours'>>
 ```
 
-RecordInput = ข้อมูลตอนสร้าง Request: ต้องมีอุปกรณ์และวันที่ ส่วนบริการ ตำแหน่ง รายละเอียด และเวลายืนยันอัตโนมัติ (autoConfirmHours) ใส่หรือไม่ก็ได้
+ข้อมูลตอนสร้างรายการ
 
-**บรรทัด 15–20**
+### `listRecords`
+
+ฟังก์ชัน · export · [บรรทัด 35](../../../../../frontend/src/api/inspections.api.ts#L35)
 
 ```ts
-/** รายการ All Requests */
-export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]> {
-  if (env.useMock) return (await mock()).listRecords(filter)
-  // TODO: GET /records?deviceId=&cat=
-  return []
-}
+export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]>
 ```
 
-listRecords — รายการ Request ทั้งหมด กรองตามอุปกรณ์หรือหมวดได้: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+รายการ All Requests
 
-**บรรทัด 22–27**
+### `getRecord`
+
+ฟังก์ชัน · export · [บรรทัด 41](../../../../../frontend/src/api/inspections.api.ts#L41)
 
 ```ts
-/** รายละเอียดรายการ */
-export async function getRecord(id: string): Promise<MaintenanceRecord | null> {
-  if (env.useMock) return (await mock()).getRecord(id)
-  // TODO: GET /records/:id
-  return null
-}
+export async function getRecord(id: string): Promise<MaintenanceRecord | null>
 ```
 
-getRecord — Request 1 รายการตามรหัส: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+รายละเอียดรายการ
 
-**บรรทัด 29–34**
+### `getNearestRecord`
+
+ฟังก์ชัน · export · [บรรทัด 48](../../../../../frontend/src/api/inspections.api.ts#L48)
 
 ```ts
-/** รายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ (ใช้ตอนเลือกอุปกรณ์โดยไม่ระบุรายการ) */
-export async function getNearestRecord(deviceId: string): Promise<MaintenanceRecord | null> {
-  if (env.useMock) return (await mock()).getNearestRecord(deviceId)
-  // TODO: GET /equipment/:id/records/nearest
-  return null
-}
+export async function getNearestRecord(deviceId: string): Promise<MaintenanceRecord | null>
 ```
 
-getNearestRecord — Request ของอุปกรณ์นั้นที่วันที่ใกล้วันนี้ที่สุด (ใช้ตอนกดอุปกรณ์โดยยังไม่เลือกรายการ): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+รายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ (ใช้ตอนเลือกอุปกรณ์โดยไม่ระบุรายการ)
 
-**บรรทัด 36–41**
+### `getUpcoming`
+
+ฟังก์ชัน · export · [บรรทัด 55](../../../../../frontend/src/api/inspections.api.ts#L55)
 
 ```ts
-/** งานที่กำลังจะมาถึง (Home) */
-export async function getUpcoming(): Promise<NotificationItem[]> {
-  if (env.useMock) return (await mock()).getUpcoming()
-  // TODO: GET /records/upcoming
-  return []
-}
+export async function getUpcoming(): Promise<NotificationItem[]>
 ```
 
-getUpcoming — งานที่กำลังจะถึง (ตารางในหน้า Home): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+งานที่กำลังจะมาถึง (Home)
 
-**บรรทัด 43–48**
+### `createRecord`
+
+ฟังก์ชัน · export · [บรรทัด 61](../../../../../frontend/src/api/inspections.api.ts#L61)
 
 ```ts
-/** เพิ่มรายการ — คืน id ของรายการใหม่ */
-export async function createRecord(data: RecordInput): Promise<string | null> {
-  if (env.useMock) return (await mock()).createRecord(data)
-  // TODO: POST /records
-  return null
-}
+export async function createRecord(data: RecordInput): Promise<string | null>
 ```
 
-createRecord — สร้าง Request ใหม่ คืนรหัสรายการใหม่: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+เพิ่มรายการ — คืน id ของรายการใหม่
 
-**บรรทัด 50–54**
+### `updateRecordSection`
+
+ฟังก์ชัน · export · [บรรทัด 67](../../../../../frontend/src/api/inspections.api.ts#L67)
 
 ```ts
-/** Edit ทีละส่วน (request / inspection / service / customer) */
-export async function updateRecordSection(id: string, section: RecordSection, data: unknown): Promise<void> {
-  if (env.useMock) return (await mock()).updateRecordSection(id, section, data)
-  // TODO: PATCH /records/:id/:section
-}
+export async function updateRecordSection(id: string, section: RecordSection, data: unknown): Promise<void>
 ```
 
-updateRecordSection — บันทึกการแก้ไขทีละส่วนของแผงรายละเอียด (ระบุส่วน + ข้อมูลใหม่): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+Edit ทีละส่วน (request / inspection / service / customer)
 
-**บรรทัด 56–61**
+### `duplicateRecord`
+
+ฟังก์ชัน · export · [บรรทัด 78](../../../../../frontend/src/api/inspections.api.ts#L78)
 
 ```ts
-/** Duplicate เป็นวันใหม่ — คืน id ของรายการใหม่ */
-export async function duplicateRecord(id: string, date: string): Promise<string | null> {
-  if (env.useMock) return (await mock()).duplicateRecord(id, date)
-  // TODO: POST /records/:id/duplicate
-  return null
-}
+export async function duplicateRecord(id: string, date: string): Promise<string | null>
 ```
 
-duplicateRecord — คัดลอก Request ไปวันใหม่ คืนรหัสรายการใหม่: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+Duplicate เป็นวันใหม่ — คืน id ของรายการใหม่
 
-**บรรทัด 63–67**
+### `markCompleted`
+
+ฟังก์ชัน · export · [บรรทัด 84](../../../../../frontend/src/api/inspections.api.ts#L84)
 
 ```ts
-/** Mark as Completed — Admin ปิดงานเป็น เสร็จสิ้น ได้ทันที */
-export async function markCompleted(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).markCompleted(id)
-  // TODO: POST /records/:id/complete
-}
+export async function markCompleted(id: string): Promise<void>
 ```
 
-markCompleted — Admin ปิดงานเป็น เสร็จสิ้น ได้ทันที: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต (POST /records/:id/complete)
+Mark as Completed — Admin ปิดงานเป็น เสร็จสิ้น ได้ทันที
 
-**บรรทัด 69–73**
+### `submitForConfirmation`
+
+ฟังก์ชัน · export · [บรรทัด 90](../../../../../frontend/src/api/inspections.api.ts#L90)
 
 ```ts
-/** ช่างส่งงาน — สถานะเป็น รอการยืนยัน (รอ Admin ยืนยัน หรือยืนยันอัตโนมัติตามเวลาที่ตั้งไว้) */
-export async function submitForConfirmation(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).submitForConfirmation(id)
-  // TODO: POST /records/:id/submit
-}
+export async function submitForConfirmation(id: string): Promise<void>
 ```
 
-submitForConfirmation — ช่างส่งงาน สถานะเป็น รอการยืนยัน (รอ Admin ยืนยัน หรือยืนยันอัตโนมัติตามเวลาที่ตั้งไว้): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+ช่างส่งงาน — สถานะเป็น รอการยืนยัน (รอ Admin ยืนยัน หรือยืนยันอัตโนมัติตามเวลาที่ตั้งไว้)
 
-**บรรทัด 75–79**
+### `confirmRecord`
+
+ฟังก์ชัน · export · [บรรทัด 96](../../../../../frontend/src/api/inspections.api.ts#L96)
 
 ```ts
-/** Admin ยืนยันงานที่ รอการยืนยัน — สถานะเป็น เสร็จสิ้น */
-export async function confirmRecord(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).confirmRecord(id)
-  // TODO: POST /records/:id/confirm
-}
+export async function confirmRecord(id: string): Promise<void>
 ```
 
-confirmRecord — Admin ยืนยันงานที่ รอการยืนยัน ให้เป็น เสร็จสิ้น: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+Admin ยืนยันงานที่ รอการยืนยัน — สถานะเป็น เสร็จสิ้น
 
-**บรรทัด 81–85**
+### `rejectRecord`
+
+ฟังก์ชัน · export · [บรรทัด 102](../../../../../frontend/src/api/inspections.api.ts#L102)
 
 ```ts
-/** Admin ส่งงานกลับให้ช่างแก้ — สถานะกลับเป็น กำลังดำเนินการ */
-export async function rejectRecord(id: string, note?: string): Promise<void> {
-  if (env.useMock) return (await mock()).rejectRecord(id, note)
-  // TODO: POST /records/:id/reject
-}
+export async function rejectRecord(id: string, note?: string): Promise<void>
 ```
 
-rejectRecord — Admin ส่งงานกลับให้ช่างแก้ (สถานะกลับเป็น กำลังดำเนินการ) พร้อมหมายเหตุได้: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+Admin ส่งงานกลับให้ช่างแก้ — สถานะกลับเป็น กำลังดำเนินการ
 
-**บรรทัด 87–92**
+### `exportRecord`
+
+ฟังก์ชัน · export · [บรรทัด 108](../../../../../frontend/src/api/inspections.api.ts#L108)
 
 ```ts
-/** Export */
-export async function exportRecord(id: string, format: string): Promise<Blob | null> {
-  if (env.useMock) return (await mock()).exportRecord(id, format)
-  // TODO: GET /records/:id/export?format=
-  return null
-}
+export async function exportRecord(id: string, format: string): Promise<Blob | null>
 ```
 
-exportRecord — ส่งออก Request เป็นไฟล์ตามรูปแบบที่เลือก (ผลเป็น Blob = ไฟล์): ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+Export
 
-**บรรทัด 94–98**
+### `deleteRecord`
+
+ฟังก์ชัน · export · [บรรทัด 115](../../../../../frontend/src/api/inspections.api.ts#L115)
 
 ```ts
-/** Delete */
-export async function deleteRecord(id: string): Promise<void> {
-  if (env.useMock) return (await mock()).deleteRecord(id)
-  // TODO: DELETE /records/:id
-}
+export async function deleteRecord(id: string): Promise<void>
 ```
 
-deleteRecord — ลบ Request: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต
+Delete
 
-**บรรทัด 100**
+### `listMyRequests`
+
+ฟังก์ชัน · export · [บรรทัด 121](../../../../../frontend/src/api/inspections.api.ts#L121)
 
 ```ts
-/* ---------- My Request (เดิม my-requests.api) ---------- */
+export async function listMyRequests(): Promise<RecordSummary[]>
 ```
 
-คอมเมนต์หัวกลุ่ม My Request
+Request ที่ตัวเองแจ้ง
 
-**บรรทัด 101–106**
+### `createMyRequest`
+
+ฟังก์ชัน · export · [บรรทัด 127](../../../../../frontend/src/api/inspections.api.ts#L127)
 
 ```ts
-/** Request ที่ตัวเองแจ้ง */
-export async function listMyRequests(): Promise<RecordSummary[]> {
-  if (env.useMock) return (await mock()).listMyRequests()
-  // TODO: GET /my-requests
-  return []
-}
+export async function createMyRequest(data: RecordInput): Promise<string | null>
 ```
 
-listMyRequests — Request ที่ผู้ใช้คนนี้แจ้งเอง: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+แจ้ง Request ใหม่
 
-**บรรทัด 108–113**
+### `getCalendarMonth`
+
+ฟังก์ชัน · export · [บรรทัด 133](../../../../../frontend/src/api/inspections.api.ts#L133)
 
 ```ts
-/** แจ้ง Request ใหม่ */
-export async function createMyRequest(data: RecordInput): Promise<string | null> {
-  if (env.useMock) return (await mock()).createMyRequest(data)
-  // TODO: POST /my-requests
-  return null
-}
+export async function getCalendarMonth(year: number, month: number, deviceId?: string): Promise<RecordSummary[]>
 ```
 
-createMyRequest — แจ้ง Request ใหม่จากหน้า My Request: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืน null
+ปฏิทินรายเดือน (month = 1-12) — คืนรายการทั้งเดือน
 
-**บรรทัด 115**
+### `getCalendarDay`
+
+ฟังก์ชัน · export · [บรรทัด 139](../../../../../frontend/src/api/inspections.api.ts#L139)
 
 ```ts
-/* ---------- ปฏิทิน (เดิม calendar.api) ---------- */
+export async function getCalendarDay(date: string, deviceId?: string): Promise<RecordSummary[]>
 ```
 
-คอมเมนต์หัวกลุ่มปฏิทิน
+รายการในวันนั้น
 
-**บรรทัด 116–121**
+### `listScheduleChanges`
+
+ฟังก์ชัน · export · [บรรทัด 145](../../../../../frontend/src/api/inspections.api.ts#L145)
 
 ```ts
-/** ปฏิทินรายเดือน (month = 1-12) — คืนรายการทั้งเดือน */
-export async function getCalendarMonth(year: number, month: number, deviceId?: string): Promise<RecordSummary[]> {
-  if (env.useMock) return (await mock()).getCalendarMonth(year, month, deviceId)
-  // TODO: GET /calendar?year=&month=&deviceId=
-  return []
-}
+export async function listScheduleChanges(recordId: string): Promise<ScheduleChange[]>
 ```
 
-getCalendarMonth — งานทั้งเดือน (ปี, เดือน 1-12, เฉพาะอุปกรณ์ก็ได้) ใช้วาดจุดในปฏิทิน: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+ประวัติคำขอของรายการ
 
-**บรรทัด 123–128**
+### `listAllScheduleChanges`
+
+ฟังก์ชัน · export · [บรรทัด 151](../../../../../frontend/src/api/inspections.api.ts#L151)
 
 ```ts
-/** รายการในวันนั้น */
-export async function getCalendarDay(date: string, deviceId?: string): Promise<RecordSummary[]> {
-  if (env.useMock) return (await mock()).getCalendarDay(date, deviceId)
-  // TODO: GET /calendar/:date?deviceId=
-  return []
-}
+export async function listAllScheduleChanges(status?: ScheduleChange['status']): Promise<ScheduleChangeWithDevice[]>
 ```
 
-getCalendarDay — งานในวันที่เลือก: ใช้ข้อมูลจำลอง / ที่อยู่ในอนาคต / คืนรายการว่าง
+คำขอทั้งหมด (?status=) พร้อมอุปกรณ์ — หน้ารออนุมัติ
 
-**บรรทัด 130**
+### `requestScheduleChange`
+
+ฟังก์ชัน · export · [บรรทัด 157](../../../../../frontend/src/api/inspections.api.ts#L157)
 
 ```ts
-/* ---------- รอบตรวจ (ตาม architecture — ยังไม่ทำ) ---------- */
+export async function requestScheduleChange(recordId: string, data: { type: ScheduleChange['type']; toDate?: string; reason: string }): Promise<ScheduleChange>
 ```
 
-คอมเมนต์หัวกลุ่มรอบตรวจตาม architecture — ทุกฟังก์ชันด้านล่างยังไม่ได้ทำ (มีแค่ชื่อกับ TODO) และยังไม่มีหน้าไหนเรียกใช้
+ยื่นคำขอเลื่อน / ข้ามรอบ (ผู้มีสิทธิ์อนุมัติยื่นเอง = อนุมัติทันที)
 
-**บรรทัด 131–134**
+### `reviewScheduleChange`
+
+ฟังก์ชัน · export · [บรรทัด 163](../../../../../frontend/src/api/inspections.api.ts#L163)
 
 ```ts
-/** รอบตรวจ */
-export function listOccurrences(query?: unknown) {
-  // TODO
-}
+export async function reviewScheduleChange(id: string, approve: boolean, note?: string): Promise<ScheduleChange>
 ```
 
-listOccurrences — รายการรอบตรวจ
+อนุมัติ / ปฏิเสธคำขอ
 
-**บรรทัด 136–139**
+### `ScheduleChangeWithDevice`
+
+ชนิดข้อมูล (type) · export · [บรรทัด 168](../../../../../frontend/src/api/inspections.api.ts#L168)
 
 ```ts
-/** รายละเอียด */
-export function getOccurrence(id: string) {
-  // TODO
-}
+export type ScheduleChangeWithDevice = ScheduleChange & { requestDate: string; device: Device }
 ```
-
-getOccurrence — รายละเอียดรอบตรวจ 1 รอบ
-
-**บรรทัด 141–144**
-
-```ts
-/** มอบหมาย */
-export function assignOccurrence(id: string, userId: string) {
-  // TODO
-}
-```
-
-assignOccurrence — มอบหมายรอบตรวจให้ช่าง
-
-**บรรทัด 146–149**
-
-```ts
-/** เริ่มตรวจ */
-export function startOccurrence(id: string) {
-  // TODO
-}
-```
-
-startOccurrence — เริ่มตรวจ
-
-**บรรทัด 151–154**
-
-```ts
-/** บันทึกผล */
-export function saveResult(id: string, data: unknown) {
-  // TODO
-}
-```
-
-saveResult — บันทึกผลตรวจ (ผ่าน/ไม่ผ่าน ทีละหัวข้อ)
-
-**บรรทัด 156–159**
-
-```ts
-/** ส่งผลตรวจ (สถานะเป็น รออนุมัติ) */
-export function completeOccurrence(id: string) {
-  // TODO
-}
-```
-
-completeOccurrence — ส่งผลตรวจ สถานะจะเป็น "รออนุมัติ" จนกว่า Admin จะอนุมัติ
-
-**บรรทัด 161–164**
-
-```ts
-/** Technician ขอเลื่อนกำหนด — รอ Admin อนุมัติ */
-export function requestReschedule(id: string, date: string, reason: string) {
-  // TODO: POST /inspection-occurrences/:id/schedule-change-requests { type: POSTPONE }
-}
-```
-
-requestReschedule — ช่างขอเลื่อนวันตรวจ พร้อมวันใหม่และเหตุผล (รอ Admin อนุมัติ)
-
-**บรรทัด 166–169**
-
-```ts
-/** Technician ขอข้ามรอบ — รอ Admin อนุมัติ */
-export function requestSkip(id: string, reason: string) {
-  // TODO: POST /inspection-occurrences/:id/schedule-change-requests { type: SKIP }
-}
-```
-
-requestSkip — ช่างขอข้ามรอบตรวจนี้ พร้อมเหตุผล (รอ Admin อนุมัติ)
-
-**บรรทัด 171–174**
-
-```ts
-/** Admin อนุมัติ / ไม่อนุมัติ คำขอเลื่อน-ข้ามรอบ */
-export function decideScheduleChange(requestId: string, approve: boolean, note?: string) {
-  // TODO: POST /schedule-change-requests/:id/approve | /reject
-}
-```
-
-decideScheduleChange — Admin อนุมัติหรือไม่อนุมัติคำขอเลื่อน/ข้ามรอบ (approve = true/false) พร้อมหมายเหตุ
-
-**บรรทัด 176–179**
-
-```ts
-/** Admin อนุมัติ / ไม่อนุมัติ ผลตรวจ */
-export function decideResult(id: string, approve: boolean, note?: string) {
-  // TODO: POST /inspection-occurrences/:id/result/approve | /reject
-}
-```
-
-decideResult — Admin อนุมัติหรือไม่อนุมัติผลตรวจ

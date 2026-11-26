@@ -1,14 +1,12 @@
-/** ตัวเลขสรุป */
-export function getSummary() {
-  // TODO
-}
+import type { DashboardSummary } from '../types/dashboard'
+import { env } from '../config/env'
+import { realBackendOnly } from './mock'
+import { get } from './client'
+import { withThaiStatus } from './status-codes'
 
-/** ผลงานแยกมิติ */
-export function getPerformance(dimension: string) {
-  // TODO
-}
-
-/** แนวโน้ม */
-export function getTrend(metric: string, from: string, to: string) {
-  // TODO
+/** ตัวเลข Dashboard */
+export async function getDashboard(): Promise<DashboardSummary> {
+  if (env.useMock) return realBackendOnly()
+  const d = await get<DashboardSummary>('/dashboard')
+  return { ...d, upcoming: d.upcoming.map(withThaiStatus), overdueList: d.overdueList.map(withThaiStatus) }
 }

@@ -1,79 +1,58 @@
 # `frontend/src/pages/work-orders/index.tsx`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/work-orders/`](README.md) · ไฟล์จริง: [`frontend/src/pages/work-orders/index.tsx`](../../../../../../frontend/src/pages/work-orders/index.tsx)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `frontend/src/pages/work-orders/`](README.md) · ไฟล์จริง: [`frontend/src/pages/work-orders/index.tsx`](../../../../../../frontend/src/pages/work-orders/index.tsx) · 135 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-หน้ารายการงานซ่อม (Work Order) — ยังเป็นโครงว่าง
+หน้า Work Order: แท็บงานค้าง / งานของฉัน / รออนุมัติปิด / ปิด-ยกเลิก / ทั้งหมด, ค้นหา, ปุ่มเปิดงาน และแผงรายละเอียด (?id=)
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`frontend/src/api/work-orders.api.ts`](../../api/work-orders.api.ts.md) — `listWorkOrders`, `WorkOrderFilter`
+- [`frontend/src/api/query-keys.ts`](../../api/query-keys.ts.md) — `queryKeys`
+- [`frontend/src/components/ui/Button.tsx`](../../components/ui/Button.tsx.md) — `Button`
+- [`frontend/src/constants/status.ts`](../../constants/status.ts.md) — `WO_OPEN_STATUSES`, `WO_PRIORITY_CLASS`, `WO_STATUS_CLASS`
+- [`frontend/src/hooks/usePermission.ts`](../../hooks/usePermission.ts.md) — `usePermission`
+- [`frontend/src/types/work-order.ts`](../../types/work-order.ts.md) — `WorkOrder`
+- [`frontend/src/utils/date.ts`](../../utils/date.ts.md) — `fmtDate`, `todayStr`
+- [`frontend/src/utils/labels.ts`](../../utils/labels.ts.md) — `catLabel`, `devLabel`
+- [`frontend/src/pages/work-orders/WorkOrderDetail.tsx`](WorkOrderDetail.tsx.md) — `WorkOrderDetail`
+- [`frontend/src/pages/work-orders/WorkOrderForm.tsx`](WorkOrderForm.tsx.md) — `WorkOrderForm`
+
+**ใช้ไลบรารีภายนอก:** `react`, `@tanstack/react-query`, `react-router-dom`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/app/router/routes.tsx`](../../app/router/routes.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `WorkOrders`
 
-```tsx
-/** Work Order: รายการ / กรองตามสถานะ / มอบหมาย */
-```
-
-คอมเมนต์
-
-**บรรทัด 2**
+Component (หน้าจอ / ชิ้นส่วน) · export default · [บรรทัด 26](../../../../../../frontend/src/pages/work-orders/index.tsx#L26)
 
 ```tsx
-export default function WorkOrders() {
+export default function WorkOrders()
 ```
 
-ประกาศหน้า WorkOrders
+Work Order: รายการ (กรองตามสถานะ / งานของฉัน / ค้นหา) + เปิดงาน + แผงรายละเอียด (?id=)
 
-**บรรทัด 3–6**
+#### `WorkOrders › open`
+
+ฟังก์ชันย่อย · [บรรทัด 42](../../../../../../frontend/src/pages/work-orders/index.tsx#L42)
 
 ```tsx
-  /** แจ้งซ่อม */
-  function openCreate() {
-    // TODO
-  }
+const open = (id: string | null) => setParams(id ? { id } : {})
 ```
 
-openCreate — แจ้งซ่อม: ยังไม่ได้ทำ
+#### `WorkOrders › late`
 
-**บรรทัด 8–11**
+ฟังก์ชันย่อย · [บรรทัด 44](../../../../../../frontend/src/pages/work-orders/index.tsx#L44)
 
 ```tsx
-  /** รายละเอียด */
-  function openDetail(id: string) {
-    // TODO
-  }
+const late = (w: WorkOrder) => !!w.dueDate && w.dueDate < today && WO_OPEN_STATUSES.includes(w.status)
 ```
-
-openDetail — เปิดรายละเอียด: ยังไม่ได้ทำ
-
-**บรรทัด 13**
-
-```tsx
-  void [openCreate, openDetail]
-```
-
-แตะชื่อฟังก์ชันกันเครื่องมือตรวจโค้ดเตือน
-
-**บรรทัด 14**
-
-```tsx
-  return null
-```
-
-ยังไม่แสดงอะไร
-
-**บรรทัด 15**
-
-```tsx
-}
-```
-
-ปิดหน้า

@@ -1,12 +1,12 @@
 # `infrastructure/monitoring/`
 
-> [หน้ารวม](../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../README.md) · [โฟลเดอร์แม่](../README.md)
 
-## โฟลเดอร์ย่อย
+ตรวจระบบเป็นระยะแล้วส่งสถานะไป Uptime Kuma (ทางเลือก — เปิดด้วย MONITORING=true)
 
-| โฟลเดอร์ | จำนวนไฟล์ |
+## ไฟล์
+
+| ไฟล์ | ทำอะไร |
 |---|---|
-| [`alertmanager/`](alertmanager/README.md) | 1 |
-| [`grafana/`](grafana/README.md) | 1 |
-| [`loki/`](loki/README.md) | 1 |
-| [`prometheus/`](prometheus/README.md) | 2 |
+| [`_push.sh`](_push.sh.md) | ตัวช่วยส่งสถานะ up / down ไป Push monitor ของ Uptime Kuma (ไม่ได้ตั้ง URL = ไม่ส่ง) |
+| [`check.sh`](check.sh.md) | ตรวจระบบ (cron ทุก 5 นาที): health ของ API, container ทุกตัว, งานเบื้องหลังค้าง, พื้นที่ดิสก์ แล้วส่งผลไป Uptime Kuma |

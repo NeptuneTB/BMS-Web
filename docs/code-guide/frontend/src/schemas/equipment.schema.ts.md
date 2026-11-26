@@ -1,110 +1,51 @@
 # `frontend/src/schemas/equipment.schema.ts`
 
-> [หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/schemas/`](README.md) · ไฟล์จริง: [`frontend/src/schemas/equipment.schema.ts`](../../../../../frontend/src/schemas/equipment.schema.ts)
+[หน้ารวม](../../../README.md) · [โฟลเดอร์ `frontend/src/schemas/`](README.md) · ไฟล์จริง: [`frontend/src/schemas/equipment.schema.ts`](../../../../../frontend/src/schemas/equipment.schema.ts) · 17 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-กฎตรวจข้อมูลอุปกรณ์ส่วนที่แก้ได้ (Model / S/N / ตำแหน่ง) ด้วย Zod — ใช้ตอนกด Save ในส่วน Request ของแผงรายละเอียด
-รายการอุปกรณ์ (รหัส / ชื่อ / หมวด) ล็อกไว้ตายตัว จึงไม่มีกฎของช่องเหล่านั้น
+กฎตรวจช่อง Model / S/N / ตำแหน่ง ก่อนบันทึก (Zod)
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`packages/shared/src/index.ts`](../../../packages/shared/src/index.ts.md) — `L`, `SN_RE`
+
+**ใช้ไลบรารีภายนอก:** `zod`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`frontend/src/components/detail/sections/RequestSection.tsx`](../components/detail/sections/RequestSection.tsx.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `optionalText`
 
-```ts
-import { z } from 'zod'
-```
-
-ดึง z จาก Zod — เครื่องมือเขียนกฎตรวจข้อมูล
-
-**บรรทัด 3–10**
-
-```ts
-/*
- * กฎตรวจข้อมูลอุปกรณ์ส่วนที่ "แก้ได้" ด้วย Zod
- *
- * รายการอุปกรณ์ (รหัส / ชื่อ / หมวด) ล็อกไว้ตายตัว — ไม่มีฟอร์มเพิ่มหรือลบอุปกรณ์
- * ผู้ใช้แก้ได้แค่ Model, S/N และตำแหน่ง — ใช้ตรวจตอนกด Save ในส่วน Request ของแผงรายละเอียด
- * (components/detail/sections/RequestSection.tsx: Model / S/N เก็บที่อุปกรณ์, Location เก็บที่ Request)
- * ตรวจฝั่งหน้าเว็บเพื่อแจ้งผู้ใช้ทันทีเท่านั้น backend ต้องตรวจซ้ำเสมอ
- */
-```
-
-คอมเมนต์อธิบายไฟล์: อุปกรณ์ล็อกตายตัว แก้ได้แค่ Model / S/N / ตำแหน่ง (Model / S/N เก็บที่อุปกรณ์ ตำแหน่งเก็บที่ Request) และการตรวจฝั่งหน้าเว็บเป็นแค่การเตือน backend ต้องตรวจซ้ำ
-
-**บรรทัด 12**
-
-```ts
-/** ข้อความไม่บังคับ: ตัดช่องว่างหัวท้าย ยอมให้เว้นว่าง และจำกัดความยาว */
-```
-
-คอมเมนต์
-
-**บรรทัด 13–14**
+ฟังก์ชัน · [บรรทัด 5](../../../../../frontend/src/schemas/equipment.schema.ts#L5)
 
 ```ts
 const optionalText = (label: string, max: number) =>
-  z.string().trim().max(max, { error: `${label}ไม่เกิน ${max} ตัวอักษร` })
 ```
 
-ฟังก์ชันย่อ optionalText: กฎข้อความไม่บังคับ — ตัดช่องว่างหัวท้าย และยาวไม่เกินที่กำหนด (ข้อความผิดพลาดเช่น "Model ไม่เกิน 100 ตัวอักษร")
+ข้อความไม่บังคับ: ตัดช่องว่างหัวท้าย ยอมให้เว้นว่าง และจำกัดความยาว
 
-**บรรทัด 16**
+### `equipmentDetailSchema`
+
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 8](../../../../../frontend/src/schemas/equipment.schema.ts#L8)
 
 ```ts
 export const equipmentDetailSchema = z.object({
 ```
 
-เริ่มกฎ equipmentDetailSchema (ข้อมูล 3 ช่อง)
+### `EquipmentDetailValues`
 
-**บรรทัด 17–18**
-
-```ts
-  /** รุ่น เช่น Eaton 93PM-100 — เว้นว่างได้ (หน้าเว็บแสดงเป็น ----) */
-  model: optionalText('Model ', 100),
-```
-
-model — ไม่บังคับ ไม่เกิน 100 ตัวอักษร
-
-**บรรทัด 19–20**
+ชนิดข้อมูล (type) · export · [บรรทัด 15](../../../../../frontend/src/schemas/equipment.schema.ts#L15)
 
 ```ts
-  /** เลขเครื่อง เช่น EA93-2201-0457 — เว้นว่างได้ ห้ามมีช่องว่างกลางคำ */
-  sn: optionalText('S/N ', 60).regex(/^\S*$/, { error: 'S/N ต้องไม่มีช่องว่าง' }),
-```
-
-sn — ไม่บังคับ ไม่เกิน 60 ตัวอักษร และห้ามมีช่องว่าง (รูปแบบ ^\S*$ = ไม่มีช่องว่างเลย)
-
-**บรรทัด 21–22**
-
-```ts
-  /** ตำแหน่งติดตั้ง (ข้อความ) — บังคับ */
-  location: z.string().trim().min(1, { error: 'กรุณาระบุตำแหน่ง' }).max(200, { error: 'ตำแหน่งไม่เกิน 200 ตัวอักษร' }),
-```
-
-location — บังคับ (ว่างแจ้ง "กรุณาระบุตำแหน่ง") ไม่เกิน 200 ตัวอักษร
-
-**บรรทัด 23**
-
-```ts
-})
-```
-
-ปิดกฎ
-
-**บรรทัด 25–26**
-
-```ts
-/** ค่าหลังตรวจผ่าน (ตัดช่องว่างหัวท้ายแล้ว) */
 export type EquipmentDetailValues = z.output<typeof equipmentDetailSchema>
 ```
 
-EquipmentDetailValues — ชนิดข้อมูลหลังตรวจผ่าน (Zod สร้างให้จากกฎ ตัดช่องว่างหัวท้ายแล้ว)
+ค่าหลังตรวจผ่าน (ตัดช่องว่างหัวท้ายแล้ว)

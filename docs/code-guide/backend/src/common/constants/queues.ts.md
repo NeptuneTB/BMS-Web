@@ -1,79 +1,28 @@
 # `backend/src/common/constants/queues.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/constants/`](README.md) · ไฟล์จริง: [`backend/src/common/constants/queues.ts`](../../../../../../backend/src/common/constants/queues.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/common/constants/`](README.md) · ไฟล์จริง: [`backend/src/common/constants/queues.ts`](../../../../../../backend/src/common/constants/queues.ts) · 9 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ชื่อคิวงานเบื้องหลัง (BullMQ บน Redis) — API ส่งงานเข้าคิว Worker หยิบไปทำ
+ชื่อคิวงานของ BullMQ (outbox และงานตั้งเวลา) ใช้ร่วมกันระหว่างตัวส่งและตัวรับงาน
 
 ## เชื่อมกับไฟล์อื่น
 
-ไม่มีไฟล์โค้ดอื่นเชื่อมกับไฟล์นี้ (เป็นโครงที่รอทำ เป็นจุดเริ่มต้นของโปรแกรม หรือเป็นไฟล์ค่าตั้ง)
+**ไฟล์ที่เรียกใช้ไฟล์นี้**
 
-## อธิบายทีละบรรทัด
+- [`backend/src/worker/outbox-dispatcher.service.ts`](../../worker/outbox-dispatcher.service.ts.md)
+- [`backend/src/worker/scheduler.service.ts`](../../worker/scheduler.service.ts.md)
 
-> เลขบรรทัดตรงกับไฟล์จริง
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-**บรรทัด 1**
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-```ts
-/** ชื่อ Queue ของ BullMQ */
-```
+### `QUEUES`
 
-คอมเมนต์
-
-**บรรทัด 2**
+ค่าคงที่ / ตัวแปร · export · [บรรทัด 2](../../../../../../backend/src/common/constants/queues.ts#L2)
 
 ```ts
 export const QUEUES = {
 ```
 
-เริ่มรายการ
-
-**บรรทัด 3**
-
-```ts
-  notifications: 'notifications',
-```
-
-คิวแจ้งเตือน
-
-**บรรทัด 4**
-
-```ts
-  inspectionScheduler: 'inspection-scheduler',
-```
-
-คิวสร้างรอบตรวจล่วงหน้า
-
-**บรรทัด 5**
-
-```ts
-  reports: 'reports',
-```
-
-คิวสร้างรายงาน
-
-**บรรทัด 6**
-
-```ts
-  fileProcessing: 'file-processing',
-```
-
-คิวจัดการไฟล์
-
-**บรรทัด 7**
-
-```ts
-  outbox: 'outbox',
-```
-
-คิวส่งงานจากกล่อง Outbox
-
-**บรรทัด 8**
-
-```ts
-} as const;
-```
-
-ปิดรายการ
+ชื่อ Queue ของ BullMQ

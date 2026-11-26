@@ -7,7 +7,7 @@ import Avatar from '../ui/Avatar'
 import MenuItem from '../ui/MenuItem'
 import PopupMenu from '../ui/PopupMenu'
 
-/** เมนูมุมบนขวา: My Account / Login (สลับบัญชี) / Logout */
+/** เมนูมุมบนขวา: My Account / Logout */
 export default function ProfileMenu() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
@@ -16,11 +16,6 @@ export default function ProfileMenu() {
   /** ไปหน้า My Account */
   function goMyAccount() {
     navigate(ROUTES.myAccount)
-  }
-
-  /** สลับบัญชี */
-  function switchAccount() {
-    navigate(ROUTES.login)
   }
 
   /** ออกจากระบบ */
@@ -46,7 +41,6 @@ export default function ProfileMenu() {
           <span>{roleLabel(user)}</span>
         </div>
         <MenuItem className="tab" label="My Account" onClick={goMyAccount} />
-        <MenuItem className="tab" label={<>Login<small> สลับบัญชี</small></>} onClick={switchAccount} />
         <MenuItem className="tab" danger label="Logout" onClick={handleLogout} />
       </PopupMenu>
     </>

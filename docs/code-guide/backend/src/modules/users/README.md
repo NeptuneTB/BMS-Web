@@ -1,20 +1,23 @@
 # `backend/src/modules/users/`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+บัญชีผู้ใช้: จัดการบัญชี (เพิ่ม / แก้ / ระงับ / รีเซ็ตรหัสผ่าน / ลบ) และ My Account (แก้โปรไฟล์ / เปลี่ยนรหัสผ่าน / รูปโปรไฟล์)
 
 ## โฟลเดอร์ย่อย
 
-| โฟลเดอร์ | จำนวนไฟล์ |
-|---|---|
-| [`dto/`](dto/README.md) | 3 |
-| [`entities/`](entities/README.md) | 1 |
+| โฟลเดอร์ | จำนวนไฟล์ | มีอะไร |
+|---|---|---|
+| [`dto/`](dto/README.md) | 3 | แบบฟอร์มข้อมูลของบัญชี: เพิ่ม แก้ไข เปลี่ยน / รีเซ็ตรหัสผ่าน |
+| [`entities/`](entities/README.md) | 1 | รูปแบบข้อมูลบัญชีที่ส่งให้หน้าเว็บ (ไม่มีรหัสผ่าน) |
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`profile.controller.ts`](profile.controller.ts.md) | ประตูรับคำขอของหน้า My Account (/profile): ดู/แก้ข้อมูลตัวเอง เปลี่ยนรหัสผ่าน |
-| [`users.controller.ts`](users.controller.ts.md) | ประตูรับคำขอจากหน้าเว็บของ "บัญชีผู้ใช้" |
-| [`users.module.ts`](users.module.ts.md) | ประกอบร่างโมดูล "บัญชีผู้ใช้" |
-| [`users.repository.ts`](users.repository.ts.md) | ตัวติดต่อฐานข้อมูลของ "บัญชีผู้ใช้" |
-| [`users.service.ts`](users.service.ts.md) | ตัวทำงานหลักของ "บัญชีผู้ใช้" |
+| [`profile.controller.ts`](profile.controller.ts.md) | API My Account: ดู / แก้โปรไฟล์, รูปโปรไฟล์, เปลี่ยนรหัสผ่าน (ทุกบทบาท) |
+| [`users.controller.ts`](users.controller.ts.md) | API จัดการบัญชี: รายการ ดู เพิ่ม แก้ ระงับ / เปิดใช้ รีเซ็ตรหัสผ่าน ลบ (ตามสิทธิ์) |
+| [`users.module.ts`](users.module.ts.md) | ทะเบียนโมดูลบัญชีผู้ใช้ |
+| [`users.repository.ts`](users.repository.ts.md) | อ่าน / เขียนบัญชีในฐานข้อมูล และตัดข้อมูลภายใน (แฮชรหัสผ่าน ตัวนับล็อกอินผิด) ก่อนส่งให้หน้าเว็บ |
+| [`users.service.spec.ts`](users.service.spec.ts.md) | ชุดทดสอบสิทธิ์จัดการบัญชี (Admin จัดการบัญชี Super Admin ไม่ได้, ห้ามลบ Super Admin คนสุดท้าย ฯลฯ) |
+| [`users.service.ts`](users.service.ts.md) | กฎของบัญชีผู้ใช้: ใครจัดการบทบาทไหนได้, ห้ามลบ / ระงับ Super Admin คนสุดท้ายหรือตัวเอง, ความยาวรหัสผ่าน, ระงับ / รีเซ็ตแล้ว token เก่าใช้ไม่ได้ |

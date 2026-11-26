@@ -1,17 +1,31 @@
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.ts';
-import { appConfig } from './config/app.config.ts';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
+import { AppModule } from './app.module.ts';
+import { appConfig, assertSafeConfig } from './config/app.config.ts';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.ts';
+import { setupSwagger } from './config/swagger.ts';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
+  assertSafeConfig();
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? 1));
+  app.disable('x-powered-by');
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Cache-Control', 'no-store');
+    next();
   });
+  app.useBodyParser('json', { limit: '2mb' });
   app.setGlobalPrefix(appConfig.apiPrefix);
   app.enableCors({ origin: appConfig.corsOrigin, credentials: true });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.useGlobalFilters(new HttpExceptionFilter());
   app.enableShutdownHooks();
-  // TODO: Swagger/OpenAPI (@nestjs/swagger) ที่ /api/docs
+  setupSwagger(app);
   await app.listen(appConfig.port);
 }
 await bootstrap();

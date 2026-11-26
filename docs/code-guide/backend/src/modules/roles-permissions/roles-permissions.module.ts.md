@@ -1,78 +1,35 @@
 # `backend/src/modules/roles-permissions/roles-permissions.module.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/roles-permissions/`](README.md) · ไฟล์จริง: [`backend/src/modules/roles-permissions/roles-permissions.module.ts`](../../../../../../backend/src/modules/roles-permissions/roles-permissions.module.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/roles-permissions/`](README.md) · ไฟล์จริง: [`backend/src/modules/roles-permissions/roles-permissions.module.ts`](../../../../../../backend/src/modules/roles-permissions/roles-permissions.module.ts) · 14 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประกอบร่างโมดูล "บทบาทและสิทธิ์" — บอก NestJS ว่าโมดูลนี้มี controller (ตัวรับคำขอ) และ service (ตัวทำงาน) อะไรบ้าง แล้วนำไปลงทะเบียนใน app.module.ts
+ทะเบียนโมดูลสิทธิ์ตามบทบาท (PermissionsService ใช้ได้ทุกโมดูล)
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/roles-permissions/roles-permissions.controller.ts`](roles-permissions.controller.ts.md)
-- [`backend/src/modules/roles-permissions/roles-permissions.repository.ts`](roles-permissions.repository.ts.md)
-- [`backend/src/modules/roles-permissions/roles-permissions.service.ts`](roles-permissions.service.ts.md)
+- [`backend/src/modules/roles-permissions/permissions.service.ts`](permissions.service.ts.md) — `PermissionsService`
+- [`backend/src/modules/roles-permissions/roles-permissions.controller.ts`](roles-permissions.controller.ts.md) — `RolesPermissionsController`
+- [`backend/src/modules/roles-permissions/roles-permissions.service.ts`](roles-permissions.service.ts.md) — `RolesPermissionsService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/app.module.ts`](../../app.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `RolesPermissionsModule`
 
-```ts
-import { Module } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Module
-
-**บรรทัด 2**
-
-```ts
-import { RolesPermissionsController } from './roles-permissions.controller.ts';
-```
-
-ดึง RolesPermissionsController (ตัวรับคำขอ) มาใช้ — จากไฟล์ roles-permissions.controller.ts
-
-**บรรทัด 3**
-
-```ts
-import { RolesPermissionsService } from './roles-permissions.service.ts';
-```
-
-ดึง RolesPermissionsService (ตัวทำงาน) มาใช้ — จากไฟล์ roles-permissions.service.ts
-
-**บรรทัด 4**
-
-```ts
-import { RolesPermissionsRepository } from './roles-permissions.repository.ts';
-```
-
-ดึง RolesPermissionsRepository (ตัวติดต่อฐานข้อมูล) มาใช้ — จากไฟล์ roles-permissions.repository.ts
-
-**บรรทัด 6–10**
-
-```ts
-@Module({
-  controllers: [RolesPermissionsController],
-  providers: [RolesPermissionsService, RolesPermissionsRepository],
-  exports: [RolesPermissionsService],
-})
-```
-
-ป้าย @Module — ประกอบโมดูล:
-- controllers = ตัวรับคำขอของโมดูลนี้: RolesPermissionsController
-- providers = ตัวทำงานที่โมดูลนี้สร้าง: RolesPermissionsService, RolesPermissionsRepository
-- exports = ให้โมดูลอื่นยืมใช้ได้: RolesPermissionsService
-
-**บรรทัด 11**
+Module (ทะเบียนโมดูล) · export · [บรรทัด 7](../../../../../../backend/src/modules/roles-permissions/roles-permissions.module.ts#L7)
 
 ```ts
 export class RolesPermissionsModule {}
 ```
 
-ประกาศ class RolesPermissionsModule (โมดูล) และส่งออกให้ไฟล์อื่นใช้ — ตัวนี้ว่าง เพราะหน้าที่ทั้งหมดอยู่ในป้ายด้านบน
+สิทธิ์ตามบทบาท — PermissionsService ใช้ได้ทุกโมดูล (global)

@@ -1,10 +1,12 @@
 # `backend/src/common/validators/`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์แม่](../README.md)
+
+ตัวตรวจข้อมูล เช่น ตรวจเนื้อไฟล์ที่อัปโหลดว่าเป็นชนิดเดียวกับนามสกุลจริง
 
 ## ไฟล์
 
 | ไฟล์ | ทำอะไร |
 |---|---|
-| [`file-type.validator.ts`](file-type.validator.ts.md) | ตัวตรวจชนิดไฟล์ที่อนุญาต |
-| [`status-transition.validator.ts`](status-transition.validator.ts.md) | ตัวตรวจการเปลี่ยนสถานะให้ถูกลำดับ (เช่น ห้ามปิดงานโดยไม่ผ่านการอนุมัติ) |
+| [`file-type.validator.spec.ts`](file-type.validator.spec.ts.md) | ชุดทดสอบการตรวจชนิดไฟล์ (ไฟล์ปลอมนามสกุลต้องไม่ผ่าน) |
+| [`file-type.validator.ts`](file-type.validator.ts.md) | ตรวจไฟล์ที่อัปโหลด: ดูนามสกุลว่าอนุญาตไหม และดูเนื้อไฟล์ (magic bytes) ว่าเป็นชนิดเดียวกับนามสกุลจริง กันไฟล์อันตรายที่เปลี่ยนชื่อมา |

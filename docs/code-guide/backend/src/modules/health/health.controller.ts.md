@@ -1,105 +1,44 @@
 # `backend/src/modules/health/health.controller.ts`
 
-> [หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/health/`](README.md) · ไฟล์จริง: [`backend/src/modules/health/health.controller.ts`](../../../../../../backend/src/modules/health/health.controller.ts)
+[หน้ารวม](../../../../README.md) · [โฟลเดอร์ `backend/src/modules/health/`](README.md) · ไฟล์จริง: [`backend/src/modules/health/health.controller.ts`](../../../../../../backend/src/modules/health/health.controller.ts) · 20 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-ประตูรับคำขอจากหน้าเว็บของ "การตรวจสุขภาพระบบ" — กำหนดว่า URL ไหน (GET / POST / PATCH / DELETE) จะเรียกฟังก์ชันอะไร แล้วส่งงานต่อให้ service ทำจริง ตอนนี้ทุกฟังก์ชันยังเป็น TODO
+API GET /health (ไม่ต้องล็อกอิน): ตอบสถานะ API / ฐานข้อมูล / Redis / ที่เก็บไฟล์ — ใช้กับ Monitoring และ bms.sh status
 
 ## เชื่อมกับไฟล์อื่น
 
-**ไฟล์นี้ดึงไฟล์เหล่านี้มาใช้**
+**ใช้ของจากไฟล์ในโปรเจกต์**
 
-- [`backend/src/modules/health/health.service.ts`](health.service.ts.md)
+- [`backend/src/common/decorators/public.decorator.ts`](../../common/decorators/public.decorator.ts.md) — `Public`
+- [`backend/src/modules/health/health.service.ts`](health.service.ts.md) — `HealthService`
+
+**ใช้ไลบรารีภายนอก:** `@nestjs/swagger`, `@nestjs/common`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/health/health.module.ts`](health.module.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `HealthController`
 
-```ts
-import { Controller, Get } from '@nestjs/common';
-```
-
-ดึงเครื่องมือของ NestJS มาใช้: Controller, Get
-
-**บรรทัด 2**
+Controller (รับคำขอ API) · export · [บรรทัด 7](../../../../../../backend/src/modules/health/health.controller.ts#L7)
 
 ```ts
-import { HealthService } from './health.service.ts';
+export class HealthController
 ```
 
-ดึง HealthService (ตัวทำงาน) มาใช้ — จากไฟล์ health.service.ts
+Health check (API / DB / Redis / Storage) — /health (ไม่ต้องล็อกอิน ไม่เปิดเผยรายละเอียด error)
 
-**บรรทัด 4**
+#### `HealthController.check`
+
+method · [บรรทัด 12](../../../../../../backend/src/modules/health/health.controller.ts#L12)
+
+**API:** `GET /api/v1/health` (ไม่ต้องล็อกอิน)
 
 ```ts
-/** Health check (API / DB / Redis / Storage) — /health */
+async check()
 ```
-
-คอมเมนต์: Health check (API / DB / Redis / Storage) — /health
-
-**บรรทัด 5**
-
-```ts
-@Controller('health')
-```
-
-ป้าย @Controller — ทุก URL ของตัวรับคำขอนี้ขึ้นต้นด้วย /api/v1/health
-
-**บรรทัด 6**
-
-```ts
-export class HealthController {
-```
-
-เริ่มประกาศ class HealthController (ตัวรับคำขอ) และส่งออกให้ไฟล์อื่นใช้
-
-**บรรทัด 7**
-
-```ts
-  constructor(private readonly service: HealthService) {}
-```
-
-ขอใช้ HealthService (ตัวทำงาน) เก็บไว้ในชื่อ service — NestJS ส่งมาให้เองอัตโนมัติ
-
-**บรรทัด 9**
-
-```ts
-  /** สถานะระบบ */
-```
-
-คอมเมนต์: สถานะระบบ
-
-**บรรทัด 10**
-
-```ts
-  @Get()
-```
-
-ป้าย @Get — ฟังก์ชันถัดไปรับคำขอชนิด GET (ขอดูข้อมูล) ที่ /api/v1/health
-
-**บรรทัด 11–13**
-
-```ts
-  check() {
-    // TODO
-  }
-```
-
-ฟังก์ชัน check
-- บรรทัด 12: ยังไม่ได้ทำ (TODO)
-- บรรทัด 13: ปิดฟังก์ชัน
-
-**บรรทัด 14**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล

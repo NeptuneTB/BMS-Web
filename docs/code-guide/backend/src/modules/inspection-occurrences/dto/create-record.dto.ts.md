@@ -1,98 +1,44 @@
 # `backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`
 
-> [หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`](../../../../../../../backend/src/modules/inspection-occurrences/dto/create-record.dto.ts)
+[หน้ารวม](../../../../../README.md) · [โฟลเดอร์ `backend/src/modules/inspection-occurrences/dto/`](README.md) · ไฟล์จริง: [`backend/src/modules/inspection-occurrences/dto/create-record.dto.ts`](../../../../../../../backend/src/modules/inspection-occurrences/dto/create-record.dto.ts) · 53 บรรทัด
 
 ## ไฟล์นี้ทำอะไร
 
-แบบฟอร์มข้อมูล (DTO) ของ "รอบตรวจ / Request / ปฏิทิน" — กำหนดว่าข้อมูลที่หน้าเว็บส่งเข้ามาต้องมีช่องอะไร
+แบบฟอร์มเพิ่ม Request: วันที่ อุปกรณ์ Service ตำแหน่ง รายละเอียด เวลายืนยันอัตโนมัติ และรอบตรวจซ้ำ
 
 ## เชื่อมกับไฟล์อื่น
+
+**ใช้ของจากไฟล์ในโปรเจกต์**
+
+- [`packages/shared/src/index.ts`](../../../../../packages/shared/src/index.ts.md) — `MAX_AUTO_CONFIRM_HOURS`, `MAX_RECURRENCE_INTERVAL`, `YMD_RE`
+- [`backend/src/common/enums/recurrence.enum.ts`](../../../common/enums/recurrence.enum.ts.md) — `RecurrenceUnit`
+
+**ใช้ไลบรารีภายนอก:** `class-transformer`, `class-validator`
 
 **ไฟล์ที่เรียกใช้ไฟล์นี้**
 
 - [`backend/src/modules/inspection-occurrences/my-requests.controller.ts`](../my-requests.controller.ts.md)
 - [`backend/src/modules/inspection-occurrences/records.controller.ts`](../records.controller.ts.md)
+- [`backend/src/modules/inspection-occurrences/records.service.ts`](../records.service.ts.md)
 
-## อธิบายทีละบรรทัด
+## ฟังก์ชัน / ส่วนประกอบในไฟล์
 
-> เลขบรรทัดตรงกับไฟล์จริง
+เรียงตามลำดับในไฟล์ · ข้อความใต้โค้ดมาจากคอมเมนต์เหนือฟังก์ชันนั้นในโค้ดจริง
 
-**บรรทัด 1**
+### `trim`
 
-```ts
-/** เพิ่ม Request (หน้า My Request: Date / Device / Device Name / Service / Location / Description / ยืนยันอัตโนมัติ) */
-```
-
-คอมเมนต์: แบบฟอร์มเพิ่ม Request — ช่องตามหน้า My Request รวมถึงการตั้งยืนยันอัตโนมัติ
-
-**บรรทัด 2**
+ฟังก์ชัน · [บรรทัด 19](../../../../../../../backend/src/modules/inspection-occurrences/dto/create-record.dto.ts#L19)
 
 ```ts
-export class CreateRecordDto {
+const trim = ({ value }: { value: unknown }) =>
 ```
 
-เริ่มประกาศ class CreateRecordDto (แบบฟอร์มข้อมูล) และส่งออกให้ไฟล์อื่นใช้
+### `CreateRecordDto`
 
-**บรรทัด 3**
+Class · export · [บรรทัด 23](../../../../../../../backend/src/modules/inspection-occurrences/dto/create-record.dto.ts#L23)
 
 ```ts
-  deviceId: string;
+export class CreateRecordDto
 ```
 
-deviceId — รหัสอุปกรณ์ (ข้อความ)
-
-**บรรทัด 4**
-
-```ts
-  date: string;
-```
-
-date — วันที่ (ข้อความ)
-
-**บรรทัด 5**
-
-```ts
-  service?: string;
-```
-
-service — บริการ (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 6**
-
-```ts
-  location?: string;
-```
-
-location — ตำแหน่ง (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 7**
-
-```ts
-  description?: string;
-```
-
-description — รายละเอียด (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 8**
-
-```ts
-  status?: string;
-```
-
-status — สถานะ (ข้อความ, ไม่บังคับ)
-
-**บรรทัด 9**
-
-```ts
-  autoConfirmHours?: number | null; // ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (ไม่ส่ง / null = ปิด)
-```
-
-autoConfirmHours — ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (ตัวเลข, ไม่บังคับ — ไม่ส่งหรือ null = ปิด ให้ Admin ยืนยันเอง)
-
-**บรรทัด 10**
-
-```ts
-}
-```
-
-ปิด class / รูปร่างข้อมูล
+เพิ่ม Request (Date / Device / Service / Location / Description / ยืนยันอัตโนมัติ)
