@@ -17,6 +17,7 @@ RUN npm run build -w frontend
 # ---- 2) Nginx ----
 FROM nginx:1.27-alpine
 COPY infrastructure/nginx/nginx.conf /etc/nginx/nginx.conf
+RUN rm -f /etc/nginx/conf.d/default.conf
 COPY infrastructure/nginx/conf.d/ /etc/nginx/conf.d/
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
 EXPOSE 80
