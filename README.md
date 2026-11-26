@@ -5,7 +5,7 @@
 - [ภาพรวมการใช้งาน](#ภาพรวมการใช้งาน)
 - [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
 - [ติดตั้งระบบ dev](#ติดตั้งระบบ-dev)
-- [ติดตั้งระบบจริง](#ติดตั้งระบบจริง) — [Ubuntu](#ubuntu--ubuntu-server) / [Windows Server](#windows-server-ผ่าน-wsl2)
+- [ติดตั้งระบบจริง](#ติดตั้งระบบจริง) — [Ubuntu](#ubuntu--ubuntu-server) / [Windows Server](#windows-server-ผ่าน-wsl2) / [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) / [เปิดสู่ Internet](#เปิดสู่-internet)
 - [ดูแลระบบจริง](#ดูแลระบบจริง) — คำสั่ง, อัปเดต, Backup / Restore, แก้ปัญหา
 - [ค่าตั้ง](#ค่าตั้ง)
 - [สำหรับนักพัฒนา](#สำหรับนักพัฒนา)
@@ -174,7 +174,7 @@ sudo chown 1000:1000 /mnt/nas/bms-files      # container รันเป็น u
 sudo mkdir -p /srv/backup/bms && sudo chown $USER: /srv/backup/bms
 
 # 4) ค่าตั้ง + ติดตั้ง
-infrastructure/scripts/bms.sh init           # ถาม path ไฟล์แนบ / พอร์ต / ที่เก็บ backup — สุ่มรหัสผ่าน / secret ให้
+infrastructure/scripts/bms.sh init           # ถามชื่อเว็บ / path ไฟล์แนบ / พอร์ต / ที่เก็บ backup — สุ่มรหัสผ่าน / secret ให้
 infrastructure/scripts/bms.sh deploy         # build + migrate + ใส่อุปกรณ์ + เปิดระบบ (ครั้งแรก 5–15 นาที)
 infrastructure/scripts/bms.sh create-admin   # Super Admin คนแรก (รหัสผ่าน ≥ 12 ตัวอักษร)
 
@@ -233,6 +233,41 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 8. **backup ทุกคืน** — ใน Ubuntu: `sudo systemctl enable --now cron` แล้ว `crontab -e` ใส่บรรทัดเดียวกับ Ubuntu ข้อ 6
 
 เปิดเว็บที่ `http://<IP ของ Windows Server>` (จากเครื่องอื่นในเครือข่าย)
+
+### ชื่อเว็บ (Domain)
+
+ให้ผู้ใช้เปิด `http://bms.company.local` แทน IP ของ Server — เข้าทาง IP ยังได้เหมือนเดิม
+
+1. **ตั้งชื่อในระบบ**: ตอบชื่อตอน `bms.sh init` หรือแก้ไฟล์ค่าตั้งที่มีอยู่แล้ว
+   - `infrastructure/docker/.env.production`: `DOMAIN=bms.company.local`
+   - `backend/.env.production`: `CORS_ORIGIN=http://bms.company.local` (ใส่ `:พอร์ต` ถ้า `WEB_PORT` ไม่ใช่ 80)
+   - แล้ว `bms.sh start` (สร้าง container web ใหม่ด้วยชื่อใหม่ — `restart` ไม่อ่านค่าใหม่) และ `bms.sh restart api`
+2. **ให้ชื่อชี้มาที่ Server (DNS)** — เลือกอย่างใดอย่างหนึ่ง:
+   - **DNS ขององค์กร** (แนะนำ): เพิ่ม A record `bms.company.local → <IP ของ Server>` เช่นใน Windows Server: DNS Manager → Forward Lookup Zones → โซนขององค์กร → New Host (A)
+   - **Router / Firewall** ที่มี DNS ในตัว: เพิ่ม Static DNS / Host override
+   - **ทดลองบางเครื่อง**: แก้ไฟล์ hosts ของเครื่องผู้ใช้ — Windows `C:\Windows\System32\drivers\etc\hosts`, Linux / macOS `/etc/hosts`: `<IP ของ Server>  bms.company.local`
+3. Server ควรใช้ **IP คงที่** (fix IP / DHCP reservation) ไม่อย่างนั้น DNS จะชี้ผิดเมื่อ IP เปลี่ยน
+4. ตรวจ: `nslookup bms.company.local` จากเครื่องผู้ใช้ ต้องได้ IP ของ Server แล้วเปิด `http://bms.company.local`
+
+ชื่อที่ลงท้าย `.local` บางเครือข่ายสงวนไว้ให้ mDNS — ถ้ามีปัญหาให้ใช้ชื่อในโดเมนขององค์กร เช่น `bms.corp.company.co.th`
+
+### เปิดสู่ Internet
+
+ตอนนี้ระบบตั้งไว้สำหรับเครือข่ายภายใน (HTTP) — **ยังเปิดออก Internet ไม่ได้** ต้องทำเพิ่ม:
+
+| สิ่งที่ต้องทำ | ใคร | ทำไม |
+|---|---|---|
+| **เปิด HTTPS** (ใบรับรอง Let's Encrypt ฟรี + ต่ออายุอัตโนมัติ), บังคับ HTTP → HTTPS, `COOKIE_SECURE=true`, เปิด HSTS | นักพัฒนา (ยังไม่ได้ทำในโค้ดนี้) | HTTP ส่งรหัสผ่าน / session cookie แบบอ่านได้ ใครดักเครือข่ายระหว่างทางก็ขโมยบัญชีได้ — เบราว์เซอร์ยังขึ้น "ไม่ปลอดภัย" ที่หน้าล็อกอิน |
+| **ชื่อโดเมนจริง** เช่น `bms.company.co.th` + DNS สาธารณะชี้ไป Public IP | ฝ่ายไอที | Let's Encrypt ออกใบรับรองให้เฉพาะชื่อที่เข้าถึงได้จาก Internet (ใช้กับ IP หรือ `.local` ไม่ได้) |
+| **Public IP คงที่** + firewall / port forward เฉพาะพอร์ต 80 และ 443 มาที่ Server | ฝ่ายไอที | ห้ามเปิดพอร์ตอื่น (PostgreSQL / Redis เปิดเฉพาะในเครื่องอยู่แล้ว) |
+| Server แยก (ไม่ใช่เครื่องที่ใช้งานอื่น), อัปเดต OS / Docker สม่ำเสมอ | ฝ่ายไอที | ลดความเสี่ยงถ้ามีช่องโหว่ |
+| Super Admin / Admin ใช้รหัสผ่านยาว, ลบบัญชีที่ไม่ใช้, ไม่มีบัญชีทดสอบ (`SEED_DEMO_USERS=false`) | ผู้ดูแลระบบ | บัญชีถูกเดารหัสได้จากทั่วโลก |
+| Monitoring + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน | ผู้ดูแลระบบ | รู้ตัวเร็วเมื่อมีปัญหา |
+| (แนะนำ) MFA สำหรับ Admin | นักพัฒนา (ยังไม่ได้ทำ) | รหัสผ่านหลุดแล้วยังเข้าไม่ได้ |
+
+ที่มีอยู่แล้วในระบบ: ล็อกบัญชีเมื่อใส่รหัสผิด 5 ครั้ง, Nginx จำกัดความถี่การล็อกอิน (5 ครั้ง/นาที/IP), cookie HttpOnly + SameSite, security headers, ตรวจเนื้อไฟล์ที่อัปโหลด, ปิด Swagger, ฐานข้อมูล / Redis ไม่เปิดออกนอกเครื่อง
+
+**ทางเลือกที่ไม่ต้องเปิดพอร์ต**: ให้ผู้ใช้นอกองค์กรต่อ **VPN** ขององค์กร (หรือ Tailscale / WireGuard) แล้วใช้ระบบเหมือนอยู่ในเครือข่ายภายใน — ปลอดภัยกว่าและใช้ระบบปัจจุบัน (HTTP) ได้เลย
 
 ---
 
@@ -305,6 +340,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 |---|---|
 | `COMPOSE_PROJECT_NAME` | ชื่อชุด (`bms-prod`) — volume ชื่อ `<ชื่อชุด>_pgdata` |
 | `POSTGRES_PASSWORD` | รหัสผ่านฐานข้อมูล (ต้องตรงกับใน `DATABASE_URL`) |
+| `DOMAIN` | ชื่อเว็บ เช่น `bms.company.local` (ว่าง = เข้าด้วย IP) — ดู [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) |
 | `WEB_PORT` | พอร์ตเว็บ (80) |
 | `NAS_PATH` | โฟลเดอร์ไฟล์แนบบน Server |
 | `BACKUP_DIR` / `FILES_BACKUP_DIR` / `BACKUP_RETENTION_DAYS` | ที่เก็บ backup / snapshot ไฟล์แนบ (ว่าง = ไม่ทำ) / เก็บกี่วัน (14) |

@@ -54,7 +54,8 @@ wait_db() {
 cmd_init() {
   [[ -f "$ENV_FILE" || -f "$BACKEND_ENV" ]] && die "มีไฟล์ค่าตั้งอยู่แล้ว ($ENV_FILE / $BACKEND_ENV) — ลบเองก่อนถ้าต้องการสร้างใหม่ (secret เปลี่ยน = ผู้ใช้ต้องล็อกอินใหม่, รหัสผ่านฐานข้อมูลเดิมจะใช้ไม่ได้)"
   command -v openssl >/dev/null || die "ต้องติดตั้ง openssl ก่อน (sudo apt install openssl)"
-  local nas port backup files pgpw jwt
+  local domain nas port backup files pgpw jwt origin
+  read -rp "ชื่อเว็บ (domain) เช่น bms.company.local (เว้นว่าง = เข้าด้วย IP ของ Server) []: " domain
   read -rp "โฟลเดอร์เก็บไฟล์แนบ (path ที่ mount NAS ไว้) [/mnt/nas/bms-files]: " nas
   nas="${nas:-/mnt/nas/bms-files}"
   read -rp "พอร์ตเว็บ (HTTP) [80]: " port
@@ -62,6 +63,8 @@ cmd_init() {
   read -rp "โฟลเดอร์เก็บ backup ฐานข้อมูล [/srv/backup/bms]: " backup
   backup="${backup:-/srv/backup/bms}"
   read -rp "โฟลเดอร์เก็บ snapshot ไฟล์แนบ (เว้นว่าง = ไม่ทำ, ใช้ snapshot ของ NAS แทน) []: " files
+  origin="http://${domain:-localhost}"
+  [[ "$port" != 80 ]] && origin="$origin:$port"
   pgpw="$(openssl rand -hex 24)"
   jwt="$(openssl rand -hex 32)"
   ( umask 077
@@ -74,13 +77,14 @@ POSTGRES_PASSWORD=$pgpw
 # พอร์ต PostgreSQL / Redis เปิดเฉพาะ 127.0.0.1 ของ Server (ไม่ออกเครือข่าย)
 POSTGRES_PORT=5434
 REDIS_PORT=6380
+DOMAIN=$domain
 WEB_PORT=$port
 NAS_PATH=$nas
 BACKUP_DIR=$backup
 FILES_BACKUP_DIR=$files
 EOF
     sed -e "s|^NODE_ENV=.*|NODE_ENV=production|" \
-      -e "s|^CORS_ORIGIN=.*|CORS_ORIGIN=http://localhost|" \
+      -e "s|^CORS_ORIGIN=.*|CORS_ORIGIN=$origin|" \
       -e "s|^DATABASE_URL=.*|DATABASE_URL=postgresql://bms:$pgpw@postgres:5432/building_maintenance?schema=public|" \
       -e "s|^REDIS_HOST=.*|REDIS_HOST=redis|" -e "s|^REDIS_PORT=.*|REDIS_PORT=6379|" \
       -e "s|^JWT_SECRET=.*|JWT_SECRET=$jwt|" -e "s|^COOKIE_SECURE=.*|COOKIE_SECURE=false|" \
@@ -111,9 +115,11 @@ cmd_deploy() {
 cmd_status() {
   need_env
   compose ps
-  local port; port="$(web_port)"
+  local port domain url; port="$(web_port)"; domain="$(env_value DOMAIN)"
+  url="http://${domain:-<IP ของ Server>}"
+  [[ "$port" != 80 ]] && url="$url:$port"
   echo
-  if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "ระบบทำงาน — เปิด http://<IP ของ Server>:$port"; else echo; log "health ไม่ผ่าน — ดู: $0 logs api"; fi
+  if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "ระบบทำงาน — เปิด $url"; else echo; log "health ไม่ผ่าน — ดู: $0 logs api"; fi
 }
 
 case "${1:-}" in

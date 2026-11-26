@@ -1,10 +1,11 @@
 # เว็บ BMS ผ่าน HTTP (พอร์ต 80) — / = หน้าเว็บ (static), /api = NestJS API
-# server_name _ = รับทุกชื่อ / IP ไม่ต้องแก้ตามเครื่อง
+# ${SERVER_NAME} มาจาก DOMAIN ใน infrastructure/docker/.env.production (ว่าง = _ รับทุกชื่อ)
+# default_server: เข้าทาง IP ของ Server ได้เสมอ
 # ถ้าจะเปิด HTTPS ภายหลัง: เพิ่ม server 443 + ใบรับรอง, ตั้ง COOKIE_SECURE=true ใน backend/.env.production
 
 server {
   listen 80 default_server;
-  server_name _;
+  server_name ${SERVER_NAME};
 
   # security headers (ไม่มี HSTS เพราะใช้ HTTP)
   add_header X-Content-Type-Options "nosniff" always;

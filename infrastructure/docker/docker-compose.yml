@@ -56,6 +56,9 @@ services:
     ports:
       # พอร์ตบน Server ที่เปิดเว็บ (ค่าเริ่มต้น 80) — เปลี่ยนได้ที่ WEB_PORT
       - "${WEB_PORT:-80}:80"
+    environment:
+      # ชื่อเว็บ (domain) — ว่าง = รับทุกชื่อ / IP
+      SERVER_NAME: ${DOMAIN:-_}
     depends_on: [api]
     restart: unless-stopped
 

@@ -19,5 +19,7 @@ FROM nginx:1.27-alpine
 COPY infrastructure/nginx/nginx.conf /etc/nginx/nginx.conf
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY infrastructure/nginx/conf.d/ /etc/nginx/conf.d/
+# templates/*.template → /etc/nginx/conf.d/ ตอน container เริ่ม (แทนค่า ${SERVER_NAME})
+COPY infrastructure/nginx/templates/ /etc/nginx/templates/
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
 EXPOSE 80
