@@ -13,11 +13,13 @@ usage() {
   create-admin        สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชีเลย)
   start | stop        เปิด / ปิดระบบ (ข้อมูลไม่หาย)
   restart [service]   เริ่มใหม่ (ทั้งหมด หรือ api / worker / web / postgres / redis / monitor)
+
+Monitoring + แจ้งเตือน (Uptime Kuma) เป็นทางเลือก: MONITORING=true / false ใน ENV_FILE แล้ว start
   status              สถานะ container + health check
   logs [service]      ดู log ต่อเนื่อง (Ctrl+C ออก)
   backup              backup ฐานข้อมูล (+ ไฟล์แนบ ถ้าตั้ง FILES_BACKUP_DIR)
   check-backup        backup ล่าสุดไม่เก่ากว่า 26 ชม.
-  check               ตรวจระบบ (health / container / งานค้าง / ดิสก์) แล้วส่งสถานะไป Uptime Kuma — ตั้ง cron ทุก 5 นาที
+  check               ตรวจระบบ (health / container / งานค้าง / ดิสก์) — ถ้าเปิด Monitoring ส่งสถานะไป Uptime Kuma (cron ทุก 5 นาที)
   verify-backup <ไฟล์.dump>   ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะฐานข้อมูลจริง)
   restore <ไฟล์.dump>         restore ทับฐานข้อมูลจริง (หยุดระบบระหว่างทำ)
   psql                เปิด psql เข้าฐานข้อมูล
@@ -32,7 +34,20 @@ export ENV_FILE="${ENV_FILE:-infrastructure/docker/.env.production}"
 BACKEND_ENV="backend/.env.production"
 BACKUP_SCRIPTS="infrastructure/database/backup"
 
-compose() { docker compose -f infrastructure/docker/docker-compose.yml --env-file "$ENV_FILE" --profile app "$@"; }
+monitoring_on() { [[ "$(env_value MONITORING)" == true ]]; }
+
+# docker compose ของระบบจริง (+ Uptime Kuma เมื่อ MONITORING=true)
+compose() {
+  local profiles=(--profile app)
+  monitoring_on && profiles+=(--profile monitor)
+  docker compose -f infrastructure/docker/docker-compose.yml --env-file "$ENV_FILE" "${profiles[@]}" "$@"
+}
+
+# MONITORING=false: เอา container monitor ที่เคยเปิดไว้ออก (ข้อมูลใน volume kumadata ยังอยู่)
+sync_monitor() {
+  monitoring_on && return 0
+  docker compose -f infrastructure/docker/docker-compose.yml --env-file "$ENV_FILE" --profile monitor rm -sf monitor >/dev/null 2>&1 || true
+}
 log() { echo "[bms] $*"; }
 die() { echo "[bms] $*" >&2; exit 1; }
 need_env() {
@@ -55,7 +70,7 @@ wait_db() {
 cmd_init() {
   [[ -f "$ENV_FILE" || -f "$BACKEND_ENV" ]] && die "มีไฟล์ค่าตั้งอยู่แล้ว ($ENV_FILE / $BACKEND_ENV) — ลบเองก่อนถ้าต้องการสร้างใหม่ (secret เปลี่ยน = ผู้ใช้ต้องล็อกอินใหม่, รหัสผ่านฐานข้อมูลเดิมจะใช้ไม่ได้)"
   command -v openssl >/dev/null || die "ต้องติดตั้ง openssl ก่อน (sudo apt install openssl)"
-  local domain nas port backup files pgpw jwt origin
+  local domain nas port backup files monitoring pgpw jwt origin
   read -rp "ชื่อเว็บ (domain) เช่น bms.company.local (เว้นว่าง = เข้าด้วย IP ของ Server) []: " domain
   read -rp "โฟลเดอร์เก็บไฟล์แนบ (path ที่ mount NAS ไว้) [/mnt/nas/bms-files]: " nas
   nas="${nas:-/mnt/nas/bms-files}"
@@ -64,6 +79,8 @@ cmd_init() {
   read -rp "โฟลเดอร์เก็บ backup ฐานข้อมูล [/srv/backup/bms]: " backup
   backup="${backup:-/srv/backup/bms}"
   read -rp "โฟลเดอร์เก็บ snapshot ไฟล์แนบ (เว้นว่าง = ไม่ทำ, ใช้ snapshot ของ NAS แทน) []: " files
+  read -rp "เปิด Monitoring + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน (Uptime Kuma) [Y/n]: " monitoring
+  [[ "${monitoring,,}" == n* ]] && monitoring=false || monitoring=true
   origin="http://${domain:-localhost}"
   [[ "$port" != 80 ]] && origin="$origin:$port"
   pgpw="$(openssl rand -hex 24)"
@@ -83,6 +100,7 @@ WEB_PORT=$port
 NAS_PATH=$nas
 BACKUP_DIR=$backup
 FILES_BACKUP_DIR=$files
+MONITORING=$monitoring
 MONITOR_BIND=127.0.0.1
 MONITOR_PORT=3001
 MONITOR_PUSH_SYSTEM=
@@ -114,6 +132,7 @@ cmd_deploy() {
   log "ใส่อุปกรณ์ตั้งต้น (รันซ้ำได้ ไม่ทับค่าที่แก้ไว้)"
   compose run --rm -e NPM_CONFIG_UPDATE_NOTIFIER=false api npm run prisma:seed
   compose up -d --no-build
+  sync_monitor
   sleep 5
   cmd_status
 }
@@ -126,14 +145,14 @@ cmd_status() {
   [[ "$port" != 80 ]] && url="$url:$port"
   echo
   if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "ระบบทำงาน — เปิด $url"; else echo; log "health ไม่ผ่าน — ดู: $0 logs api"; fi
-  log "หน้าตรวจระบบ (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<IP ของ Server>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')"
+  monitoring_on && log "หน้าตรวจระบบ (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<IP ของ Server>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')"
 }
 
 case "${1:-}" in
   init) cmd_init ;;
   deploy | update) cmd_deploy ;;
   create-admin) need_env; infrastructure/scripts/create-admin.sh "$ENV_FILE" ;;
-  start) need_env; compose up -d --no-build; sleep 5; cmd_status ;;
+  start) need_env; compose up -d --no-build; sync_monitor; sleep 5; cmd_status ;;
   stop) need_env; compose stop ;;
   restart) need_env; shift; compose restart "$@" ;;
   status) cmd_status ;;

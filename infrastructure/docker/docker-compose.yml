@@ -62,9 +62,10 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
-  # ตรวจระบบ + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน (Uptime Kuma) — หน้าตั้งค่าเปิดเฉพาะในเครื่อง (MONITOR_BIND)
+  # ตรวจระบบ + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน (Uptime Kuma) — ทางเลือก: เปิดด้วย MONITORING=true (bms.sh ใส่ --profile monitor ให้)
+  # หน้าตั้งค่าเปิดเฉพาะในเครื่อง (MONITOR_BIND)
   monitor:
-    profiles: [app]
+    profiles: [monitor]
     image: louislam/uptime-kuma:1.23.16
     ports:
       - "${MONITOR_BIND:-127.0.0.1}:${MONITOR_PORT:-3001}:3001"

@@ -13,7 +13,7 @@ ENV_FILE="${ENV_FILE:-infrastructure/docker/.env.production}"
 LIMIT="${DISK_ALERT_PERCENT:-85}"
 PROBLEMS=()
 
-compose() { docker compose -f infrastructure/docker/docker-compose.yml --env-file "$ENV_FILE" --profile app "$@"; }
+compose() { docker compose -f infrastructure/docker/docker-compose.yml --env-file "$ENV_FILE" --profile app --profile monitor "$@"; }
 
 # บันทึกปัญหาที่เจอ
 problem() { PROBLEMS+=("$1"); }
@@ -27,9 +27,10 @@ check_health() {
 
 # ทุก container ต้องทำงาน
 check_containers() {
-  local running svc
+  local running svc services=(postgres redis api worker web)
+  [[ "${MONITORING:-}" == true ]] && services+=(monitor)
   running="$(compose ps --status running --services 2>/dev/null)"
-  for svc in postgres redis api worker web monitor; do
+  for svc in "${services[@]}"; do
     grep -qx "$svc" <<<"$running" || problem "container $svc ไม่ทำงาน"
   done
 }

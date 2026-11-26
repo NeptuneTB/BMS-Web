@@ -114,7 +114,7 @@ scripts/                  build-shared.mjs (build @bms/shared หลัง npm i
 - **worker**: ยืนยันอัตโนมัติ (ทุก 5 นาที), แจ้งเตือนใกล้ถึง / เลยกำหนด (ทุก 15 นาที), ส่งงานจากตาราง `outbox_events` (แจ้งเตือน + สร้างรอบตรวจถัดไป)
 - **postgres**: ข้อมูลทั้งหมด / **redis**: คิวงานของ worker เท่านั้น
 - **ไฟล์แนบ**: ไม่เก็บในฐานข้อมูล — อยู่บนโฟลเดอร์ / NAS (`NAS_PATH`)
-- **monitor** (Uptime Kuma): ตรวจว่าระบบทำงาน / backup ผ่าน แล้วแจ้งเตือนผู้ดูแลทางช่องทางที่เลือก (อีเมล / Teams / Telegram ฯลฯ)
+- **monitor** (Uptime Kuma, ทางเลือก — `MONITORING=true`): ตรวจว่าระบบทำงาน / backup ผ่าน แล้วแจ้งเตือนผู้ดูแลทางช่องทางที่เลือก (อีเมล / Teams / Telegram ฯลฯ)
 
 ---
 
@@ -182,11 +182,12 @@ infrastructure/scripts/bms.sh create-admin   # Super Admin คนแรก (ร�
 # 5) firewall (ถ้าเปิด ufw) — เปิดเฉพาะพอร์ตเว็บ
 sudo ufw allow 80/tcp
 
-# 6) backup ทุกคืน + ตรวจระบบทุก 5 นาที (crontab -e)
+# 6) backup ทุกคืน (crontab -e)
 30 2 * * * /opt/bms/infrastructure/scripts/bms.sh backup >> /srv/backup/bms/backup.log 2>&1
+#    + ถ้าเปิด Monitoring: ตรวจระบบทุก 5 นาที
 */5 * * * * /opt/bms/infrastructure/scripts/bms.sh check > /dev/null 2>&1
 
-# 7) ตั้งแจ้งเตือน — ดูหัวข้อ Monitoring + แจ้งเตือน
+# 7) (ทางเลือก) ตั้งแจ้งเตือน — ดูหัวข้อ Monitoring + แจ้งเตือน
 ```
 
 เปิดเว็บที่ `http://<IP ของ Server>` — ระบบเปิดเองหลังรีบูต (Docker เปิดตอนบูต + container ตั้ง `restart: unless-stopped`)
@@ -234,8 +235,8 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
    - Settings: ยกเลิก "Stop the task if it runs longer than" (สคริปต์ค้าง WSL ไว้ไม่ให้ปิดตัวเอง)
 
    สคริปต์จะ: เปิด Docker ใน WSL → ส่งต่อพอร์ตเว็บจาก Windows เข้า WSL (เมื่อไม่ได้ใช้ mirrored) → เปิด Windows Firewall พอร์ตเว็บ → ค้าง WSL ไว้
-8. **backup + ตรวจระบบ** — ใน Ubuntu: `sudo systemctl enable --now cron` แล้ว `crontab -e` ใส่ 2 บรรทัดเดียวกับ Ubuntu ข้อ 6
-9. **ตั้งแจ้งเตือน** — ดูหัวข้อ [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน) (เปิดหน้า Uptime Kuma ได้ที่ `http://localhost:3001` บน Windows Server)
+8. **backup (+ ตรวจระบบ ถ้าเปิด Monitoring)** — ใน Ubuntu: `sudo systemctl enable --now cron` แล้ว `crontab -e` ใส่บรรทัดเดียวกับ Ubuntu ข้อ 6
+9. **(ทางเลือก) ตั้งแจ้งเตือน** — ดูหัวข้อ [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน) (เปิดหน้า Uptime Kuma ได้ที่ `http://localhost:3001` บน Windows Server)
 
 เปิดเว็บที่ `http://<IP ของ Windows Server>` (จากเครื่องอื่นในเครือข่าย)
 
@@ -286,11 +287,11 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 | `deploy` | build → migrate → ใส่อุปกรณ์ → เปิดระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดต) |
 | `create-admin` | สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชี) |
 | `start` / `stop` | เปิด / ปิดระบบ (ข้อมูลไม่หาย) |
-| `restart [api\|worker\|web\|postgres\|redis\|monitor]` | เริ่มใหม่ |
+| `restart [api\|worker\|web\|postgres\|redis\|monitor]` | เริ่มใหม่ (`monitor` เมื่อเปิด Monitoring) |
 | `status` | สถานะ container + health check |
 | `logs [service]` | ดู log ต่อเนื่อง |
 | `backup` / `check-backup` | backup / ตรวจว่า backup ล่าสุดไม่เก่ากว่า 26 ชม. |
-| `check` | ตรวจระบบ (health / container / งานค้าง / ดิสก์) แล้วส่งสถานะไป Uptime Kuma |
+| `check` | ตรวจระบบ (health / container / งานค้าง / ดิสก์) — ถ้าเปิด Monitoring ส่งสถานะไป Uptime Kuma |
 | `verify-backup <ไฟล์>` | ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะของจริง) |
 | `restore <ไฟล์>` | restore ทับฐานข้อมูลจริง |
 | `psql` | เข้าฐานข้อมูล |
@@ -318,7 +319,10 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 
 ### Monitoring + แจ้งเตือน
 
-ใช้ **Uptime Kuma** (container `monitor`) แจ้งเตือนผู้ดูแลเมื่อระบบล่มหรือ backup ไม่ผ่าน — แจ้งออกนอกระบบ (กระดิ่งในเว็บใช้ไม่ได้ตอนระบบล่ม)
+**ทางเลือก** — ใช้ **Uptime Kuma** (container `monitor`) แจ้งเตือนผู้ดูแลเมื่อระบบล่มหรือ backup ไม่ผ่าน — แจ้งออกนอกระบบ (กระดิ่งในเว็บใช้ไม่ได้ตอนระบบล่ม)
+
+- **เปิด / ปิด**: ตอบตอน `bms.sh init` หรือแก้ `MONITORING=true` / `false` ใน `infrastructure/docker/.env.production` แล้ว `bms.sh start`
+- ปิดแล้ว: container `monitor` ถูกเอาออก (ตั้งค่าของ Kuma ใน volume `bms-prod_kumadata` ยังอยู่ — เปิดกลับมาใช้ต่อได้), `backup.sh` ไม่ส่งสถานะ, ไม่ต้องตั้ง cron `bms.sh check` (สั่งรันเองยังได้ — แสดงผลตรวจบนจอ)
 
 | ตัวตรวจ | ชนิดใน Kuma | แจ้งเตือนเมื่อ |
 |---|---|---|
@@ -384,6 +388,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 | `WEB_PORT` | พอร์ตเว็บ (80) |
 | `NAS_PATH` | โฟลเดอร์ไฟล์แนบบน Server |
 | `BACKUP_DIR` / `FILES_BACKUP_DIR` / `BACKUP_RETENTION_DAYS` | ที่เก็บ backup / snapshot ไฟล์แนบ (ว่าง = ไม่ทำ) / เก็บกี่วัน (14) |
+| `MONITORING` | เปิด Monitoring + แจ้งเตือน (Uptime Kuma) — `true` / `false` |
 | `MONITOR_BIND` / `MONITOR_PORT` | หน้า Uptime Kuma (`127.0.0.1` / 3001) |
 | `MONITOR_PUSH_SYSTEM` / `MONITOR_PUSH_BACKUP` | Push URL จาก Kuma (ว่าง = ไม่ส่ง) |
 | `DISK_ALERT_PERCENT` | แจ้งเตือนเมื่อดิสก์ใช้เกิน (85) |
