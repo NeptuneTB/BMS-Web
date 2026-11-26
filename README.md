@@ -6,7 +6,7 @@
 - [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
 - [ติดตั้งระบบ dev](#ติดตั้งระบบ-dev)
 - [ติดตั้งระบบจริง](#ติดตั้งระบบจริง) — [Ubuntu](#ubuntu--ubuntu-server) / [Windows Server](#windows-server-ผ่าน-wsl2) / [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) / [เปิดสู่ Internet](#เปิดสู่-internet)
-- [ดูแลระบบจริง](#ดูแลระบบจริง) — คำสั่ง, อัปเดต, Backup / Restore, แก้ปัญหา
+- [ดูแลระบบจริง](#ดูแลระบบจริง) — คำสั่ง, อัปเดต, Backup / Restore, [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน), แก้ปัญหา
 - [ค่าตั้ง](#ค่าตั้ง)
 - [สำหรับนักพัฒนา](#สำหรับนักพัฒนา)
 
@@ -98,7 +98,7 @@ infrastructure/
   scripts/                bms.sh (จัดการระบบจริง), create-admin.sh, dev-up.sh / dev-down.sh
   database/backup/        backup.sh / restore.sh / check-backup.sh + ตัวอย่าง cron
   windows/                start-bms.ps1 (เปิดระบบใน WSL ตอน Windows Server บูต)
-  monitoring/             Prometheus / Grafana / Loki / Alertmanager (ยังไม่ได้ตั้งค่า)
+  monitoring/             check.sh (ตรวจระบบทุก 5 นาที) + _push.sh (ส่งสถานะไป Uptime Kuma)
 scripts/                  build-shared.mjs (build @bms/shared หลัง npm install)
 ```
 
@@ -114,6 +114,7 @@ scripts/                  build-shared.mjs (build @bms/shared หลัง npm i
 - **worker**: ยืนยันอัตโนมัติ (ทุก 5 นาที), แจ้งเตือนใกล้ถึง / เลยกำหนด (ทุก 15 นาที), ส่งงานจากตาราง `outbox_events` (แจ้งเตือน + สร้างรอบตรวจถัดไป)
 - **postgres**: ข้อมูลทั้งหมด / **redis**: คิวงานของ worker เท่านั้น
 - **ไฟล์แนบ**: ไม่เก็บในฐานข้อมูล — อยู่บนโฟลเดอร์ / NAS (`NAS_PATH`)
+- **monitor** (Uptime Kuma): ตรวจว่าระบบทำงาน / backup ผ่าน แล้วแจ้งเตือนผู้ดูแลทางช่องทางที่เลือก (อีเมล / Teams / Telegram ฯลฯ)
 
 ---
 
@@ -181,8 +182,11 @@ infrastructure/scripts/bms.sh create-admin   # Super Admin คนแรก (ร�
 # 5) firewall (ถ้าเปิด ufw) — เปิดเฉพาะพอร์ตเว็บ
 sudo ufw allow 80/tcp
 
-# 6) backup ทุกคืน (crontab -e)
+# 6) backup ทุกคืน + ตรวจระบบทุก 5 นาที (crontab -e)
 30 2 * * * /opt/bms/infrastructure/scripts/bms.sh backup >> /srv/backup/bms/backup.log 2>&1
+*/5 * * * * /opt/bms/infrastructure/scripts/bms.sh check > /dev/null 2>&1
+
+# 7) ตั้งแจ้งเตือน — ดูหัวข้อ Monitoring + แจ้งเตือน
 ```
 
 เปิดเว็บที่ `http://<IP ของ Server>` — ระบบเปิดเองหลังรีบูต (Docker เปิดตอนบูต + container ตั้ง `restart: unless-stopped`)
@@ -230,7 +234,8 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
    - Settings: ยกเลิก "Stop the task if it runs longer than" (สคริปต์ค้าง WSL ไว้ไม่ให้ปิดตัวเอง)
 
    สคริปต์จะ: เปิด Docker ใน WSL → ส่งต่อพอร์ตเว็บจาก Windows เข้า WSL (เมื่อไม่ได้ใช้ mirrored) → เปิด Windows Firewall พอร์ตเว็บ → ค้าง WSL ไว้
-8. **backup ทุกคืน** — ใน Ubuntu: `sudo systemctl enable --now cron` แล้ว `crontab -e` ใส่บรรทัดเดียวกับ Ubuntu ข้อ 6
+8. **backup + ตรวจระบบ** — ใน Ubuntu: `sudo systemctl enable --now cron` แล้ว `crontab -e` ใส่ 2 บรรทัดเดียวกับ Ubuntu ข้อ 6
+9. **ตั้งแจ้งเตือน** — ดูหัวข้อ [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน) (เปิดหน้า Uptime Kuma ได้ที่ `http://localhost:3001` บน Windows Server)
 
 เปิดเว็บที่ `http://<IP ของ Windows Server>` (จากเครื่องอื่นในเครือข่าย)
 
@@ -262,7 +267,7 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 | **Public IP คงที่** + firewall / port forward เฉพาะพอร์ต 80 และ 443 มาที่ Server | ฝ่ายไอที | ห้ามเปิดพอร์ตอื่น (PostgreSQL / Redis เปิดเฉพาะในเครื่องอยู่แล้ว) |
 | Server แยก (ไม่ใช่เครื่องที่ใช้งานอื่น), อัปเดต OS / Docker สม่ำเสมอ | ฝ่ายไอที | ลดความเสี่ยงถ้ามีช่องโหว่ |
 | Super Admin / Admin ใช้รหัสผ่านยาว, ลบบัญชีที่ไม่ใช้, ไม่มีบัญชีทดสอบ (`SEED_DEMO_USERS=false`) | ผู้ดูแลระบบ | บัญชีถูกเดารหัสได้จากทั่วโลก |
-| Monitoring + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน | ผู้ดูแลระบบ | รู้ตัวเร็วเมื่อมีปัญหา |
+| ตั้งแจ้งเตือนใน Uptime Kuma ([Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน)) + ตัวตรวจจากเครื่องอื่น | ผู้ดูแลระบบ | รู้ตัวเร็วเมื่อมีปัญหา |
 | (แนะนำ) MFA สำหรับ Admin | นักพัฒนา (ยังไม่ได้ทำ) | รหัสผ่านหลุดแล้วยังเข้าไม่ได้ |
 
 ที่มีอยู่แล้วในระบบ: ล็อกบัญชีเมื่อใส่รหัสผิด 5 ครั้ง, Nginx จำกัดความถี่การล็อกอิน (5 ครั้ง/นาที/IP), cookie HttpOnly + SameSite, security headers, ตรวจเนื้อไฟล์ที่อัปโหลด, ปิด Swagger, ฐานข้อมูล / Redis ไม่เปิดออกนอกเครื่อง
@@ -281,10 +286,11 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 | `deploy` | build → migrate → ใส่อุปกรณ์ → เปิดระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดต) |
 | `create-admin` | สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชี) |
 | `start` / `stop` | เปิด / ปิดระบบ (ข้อมูลไม่หาย) |
-| `restart [api\|worker\|web\|postgres\|redis]` | เริ่มใหม่ |
+| `restart [api\|worker\|web\|postgres\|redis\|monitor]` | เริ่มใหม่ |
 | `status` | สถานะ container + health check |
 | `logs [service]` | ดู log ต่อเนื่อง |
 | `backup` / `check-backup` | backup / ตรวจว่า backup ล่าสุดไม่เก่ากว่า 26 ชม. |
+| `check` | ตรวจระบบ (health / container / งานค้าง / ดิสก์) แล้วส่งสถานะไป Uptime Kuma |
 | `verify-backup <ไฟล์>` | ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะของจริง) |
 | `restore <ไฟล์>` | restore ทับฐานข้อมูลจริง |
 | `psql` | เข้าฐานข้อมูล |
@@ -310,12 +316,46 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 - Server ใหม่: ติดตั้งตามขั้นตอนถึง `bms.sh deploy` (ข้าม `create-admin`) แล้ว `bms.sh restore <ไฟล์>`
 - ไม่ต้อง backup Redis (เป็นแค่คิว — งานค้างอยู่ในตาราง `outbox_events`)
 
+### Monitoring + แจ้งเตือน
+
+ใช้ **Uptime Kuma** (container `monitor`) แจ้งเตือนผู้ดูแลเมื่อระบบล่มหรือ backup ไม่ผ่าน — แจ้งออกนอกระบบ (กระดิ่งในเว็บใช้ไม่ได้ตอนระบบล่ม)
+
+| ตัวตรวจ | ชนิดใน Kuma | แจ้งเตือนเมื่อ |
+|---|---|---|
+| BMS เว็บ | HTTP — `http://web/api/v1/health` ทุก 60 วินาที | เว็บ / API / ฐานข้อมูล / Redis / ที่เก็บไฟล์ ล่ม |
+| BMS ระบบ | Push — `bms.sh check` (cron ทุก 5 นาที) | container ใดหยุด (รวม worker), งานเบื้องหลังค้าง / ล้มเหลว, ดิสก์ใช้เกิน `DISK_ALERT_PERCENT` (85%) — หรือ cron ไม่ส่งมาเกิน 10 นาที |
+| BMS backup | Push — `backup.sh` ส่งทุกครั้งที่รัน | backup ล้มเหลว (แจ้งทันที) หรือไม่มี backup สำเร็จเกิน 26 ชม. |
+
+**ตั้งค่าครั้งแรก** (ทำทันทีหลัง `deploy` — คนแรกที่เปิดหน้านี้จะได้สร้างบัญชีผู้ดูแล Kuma)
+
+1. เปิดหน้า Uptime Kuma (เปิดเฉพาะบนเครื่อง Server — `MONITOR_BIND=127.0.0.1`)
+   - Windows Server: เปิด `http://localhost:3001` บนเครื่อง Server
+   - Ubuntu Server (ไม่มีหน้าจอ): จากเครื่องผู้ดูแล `ssh -L 3001:localhost:3001 <user>@<IP ของ Server>` แล้วเปิด `http://localhost:3001`
+   - สร้างบัญชีผู้ดูแล Kuma (คนละชุดกับบัญชี BMS) + เลือกภาษาไทยได้ที่ Settings > General
+2. **ช่องทางแจ้งเตือน**: Settings > Notifications > Setup Notification → เลือก เช่น Email (SMTP ขององค์กร), Microsoft Teams, Telegram, LINE Messaging API, Discord → กด Test → ติ๊ก "Default enabled" และ "Apply on all existing monitors"
+3. **เพิ่มตัวตรวจ** (Add New Monitor):
+   - Monitor Type `HTTP(s)`, Friendly Name `BMS เว็บ`, URL `http://web/api/v1/health`, Heartbeat Interval `60`, Retries `2`
+   - Monitor Type `Push`, Friendly Name `BMS ระบบ`, Heartbeat Interval `600` → คัดลอก Push URL
+   - Monitor Type `Push`, Friendly Name `BMS backup`, Heartbeat Interval `93600` (26 ชม.) → คัดลอก Push URL
+4. ใส่ Push URL ใน `infrastructure/docker/.env.production` (เปลี่ยนส่วนหน้าเป็น `http://127.0.0.1:3001` ถ้าคัดลอกมาจากชื่ออื่น):
+   ```
+   MONITOR_PUSH_SYSTEM=http://127.0.0.1:3001/api/push/xxxxxxxx
+   MONITOR_PUSH_BACKUP=http://127.0.0.1:3001/api/push/yyyyyyyy
+   ```
+5. ตั้ง cron (Ubuntu ข้อ 6) แล้วทดสอบ: `bms.sh check` และ `bms.sh backup` → ตัวตรวจใน Kuma ต้องเป็นสีเขียว
+6. ทดสอบแจ้งเตือนจริง: `bms.sh stop` → ภายใน ~2 นาทีต้องได้แจ้งเตือน "BMS เว็บ" ล่ม → `bms.sh start`
+
+- ข้อมูลของ Kuma อยู่ใน volume `bms-prod_kumadata` (ไม่อยู่ใน backup ของระบบ — ถ้าหายแค่ตั้งใหม่)
+- **ข้อจำกัด**: Kuma อยู่บน Server เดียวกัน ถ้าทั้งเครื่องดับ / เครือข่ายขาด จะไม่มีใครแจ้ง — แนะนำติดตั้ง Uptime Kuma อีกตัวบนเครื่องอื่นในองค์กร (`docker run -d -p 3001:3001 louislam/uptime-kuma:1.23.16`) ให้ตรวจ `http://<IP ของ Server>/api/v1/health`
+- อยากเปิดหน้า Kuma จากเครื่องอื่น: ตั้ง `MONITOR_BIND=0.0.0.0` แล้ว `bms.sh start` (ตั้งรหัสผ่าน Kuma ให้แข็งแรงก่อน)
+
 ### แก้ปัญหา
 
 เริ่มจาก `bms.sh status` (health: `{"status":"ok","checks":{"api","database","redis","storage"}}`) และ `bms.sh logs api`
 
 | อาการ | สาเหตุ / วิธีแก้ |
 |---|---|
+| ได้แจ้งเตือน "BMS ระบบ" | ข้อความแจ้งเตือนบอกสาเหตุ (container ไหนหยุด / งานค้าง / ดิสก์ไหนเต็ม) — แก้ตามแถวด้านล่าง; ถ้าเป็น "No heartbeat" = cron ไม่ได้รัน `bms.sh check` |
 | เปิดเว็บไม่ได้เลย | `bms.sh status` — container หยุด: `bms.sh start`; Windows: ดูว่า Task ใน Task Scheduler ทำงาน / firewall เปิดพอร์ต |
 | 502 Bad Gateway | api ไม่ทำงาน: `bms.sh logs api` — ค่าตั้งผิด (JWT_SECRET สั้นกว่า 32, UPLOAD_FILE_EXTENSIONS ผิด) API จะไม่ยอมเริ่ม; หลังอัปเดตแล้วพัง: `bms.sh deploy` อีกครั้ง |
 | health `database: down` | `bms.sh logs postgres` — ดิสก์เต็ม (`df -h`), รหัสผ่านใน 2 ไฟล์ค่าตั้งไม่ตรงกัน; แก้แล้ว `bms.sh restart` |
@@ -344,6 +384,9 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 | `WEB_PORT` | พอร์ตเว็บ (80) |
 | `NAS_PATH` | โฟลเดอร์ไฟล์แนบบน Server |
 | `BACKUP_DIR` / `FILES_BACKUP_DIR` / `BACKUP_RETENTION_DAYS` | ที่เก็บ backup / snapshot ไฟล์แนบ (ว่าง = ไม่ทำ) / เก็บกี่วัน (14) |
+| `MONITOR_BIND` / `MONITOR_PORT` | หน้า Uptime Kuma (`127.0.0.1` / 3001) |
+| `MONITOR_PUSH_SYSTEM` / `MONITOR_PUSH_BACKUP` | Push URL จาก Kuma (ว่าง = ไม่ส่ง) |
+| `DISK_ALERT_PERCENT` | แจ้งเตือนเมื่อดิสก์ใช้เกิน (85) |
 | `POSTGRES_PORT` / `REDIS_PORT` | พอร์ตที่เปิดเฉพาะ 127.0.0.1 ของ Server |
 
 **`backend/.env.production`** (api / worker)
@@ -395,4 +438,4 @@ npm install <pkg> -w backend          # เพิ่มแพ็กเกจ (�
 
 ### ยังไม่ได้ทำ
 
-Maintenance Plan / Inspection Template แยกจาก Request, ผลตรวจแบบ checklist + อนุมัติผลตรวจ, หน้าจัดการหมวด / รุ่นอุปกรณ์, MFA, HTTPS, monitoring (Prometheus / Grafana)
+Maintenance Plan / Inspection Template แยกจาก Request, ผลตรวจแบบ checklist + อนุมัติผลตรวจ, หน้าจัดการหมวด / รุ่นอุปกรณ์, MFA, HTTPS, เก็บ metric ระยะยาว (CPU / RAM / กราฟ)

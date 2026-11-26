@@ -7,6 +7,8 @@ DOCKER_DIR="$(cd "$HERE/../../docker" && pwd)"
 ENV_FILE="${ENV_FILE:-$DOCKER_DIR/.env}"
 # shellcheck source=_env.sh
 . "$HERE/_env.sh" && load_env "$ENV_FILE"
+# shellcheck source=../../monitoring/_push.sh
+. "$HERE/../../monitoring/_push.sh"
 
 BACKUP_DIR="${BACKUP_DIR:-/var/backups/bms}"
 RETENTION="${BACKUP_RETENTION_DAYS:-14}"
@@ -21,7 +23,7 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$BACKUP_DIR/db"
 OUT="$BACKUP_DIR/db/bms-$STAMP.dump"
 TMP="$OUT.part"
-trap 'rm -f "$TMP"; echo "[backup] FAILED $(date -u +%FT%TZ) (บรรทัด $LINENO) — ดู README หัวข้อ แก้ปัญหา" >&2' ERR
+trap 'rm -f "$TMP"; echo "[backup] FAILED $(date -u +%FT%TZ) (บรรทัด $LINENO) — ดู README หัวข้อ แก้ปัญหา" >&2; push_status "${MONITOR_PUSH_BACKUP:-}" down "backup ล้มเหลว (บรรทัด $LINENO) — ดู backup.log"' ERR
 
 log "dump ฐานข้อมูล $DB_NAME → $OUT"
 compose exec -T postgres pg_dump -U "$DB_USER" -d "$DB_NAME" --format=custom --compress=6 >"$TMP"
@@ -32,7 +34,7 @@ log "ฐานข้อมูลเสร็จ ($(du -h "$OUT" | cut -f1))"
 
 if [[ -n "$FILES_BACKUP_DIR" ]]; then
   SRC="${NAS_PATH:?ต้องตั้ง NAS_PATH (path ที่ mount NAS ไว้)}"
-  [[ -d "$SRC" ]] || { echo "[backup] FAILED ไม่พบ NAS_PATH: $SRC" >&2; exit 1; }
+  [[ -d "$SRC" ]] || { echo "[backup] FAILED ไม่พบ NAS_PATH: $SRC" >&2; push_status "${MONITOR_PUSH_BACKUP:-}" down "ไม่พบโฟลเดอร์ไฟล์แนบ $SRC"; exit 1; }
   mkdir -p "$FILES_BACKUP_DIR"
   LINK=()
   [[ -d "$FILES_BACKUP_DIR/latest" ]] && LINK=(--link-dest="$FILES_BACKUP_DIR/latest")
@@ -49,3 +51,4 @@ find "$BACKUP_DIR/db" -name 'bms-*.dump*' -mtime "+$RETENTION" -delete
 
 echo "$STAMP $OUT" >"$BACKUP_DIR/last-success"
 log "สำเร็จ — เก็บไว้ $(find "$BACKUP_DIR/db" -name 'bms-*.dump' | wc -l) ชุด (ลบที่เก่ากว่า $RETENTION วัน)"
+push_status "${MONITOR_PUSH_BACKUP:-}" up "backup สำเร็จ $STAMP ($(du -h "$OUT" | cut -f1))"

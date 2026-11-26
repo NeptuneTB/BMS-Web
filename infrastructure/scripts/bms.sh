@@ -12,11 +12,12 @@ usage() {
   deploy              build image → เปิดฐานข้อมูล → migrate → ใส่อุปกรณ์ 17 ตัว → เปิดทั้งระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดตเวอร์ชัน)
   create-admin        สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชีเลย)
   start | stop        เปิด / ปิดระบบ (ข้อมูลไม่หาย)
-  restart [service]   เริ่มใหม่ (ทั้งหมด หรือ api / worker / web / postgres / redis)
+  restart [service]   เริ่มใหม่ (ทั้งหมด หรือ api / worker / web / postgres / redis / monitor)
   status              สถานะ container + health check
   logs [service]      ดู log ต่อเนื่อง (Ctrl+C ออก)
   backup              backup ฐานข้อมูล (+ ไฟล์แนบ ถ้าตั้ง FILES_BACKUP_DIR)
   check-backup        backup ล่าสุดไม่เก่ากว่า 26 ชม.
+  check               ตรวจระบบ (health / container / งานค้าง / ดิสก์) แล้วส่งสถานะไป Uptime Kuma — ตั้ง cron ทุก 5 นาที
   verify-backup <ไฟล์.dump>   ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะฐานข้อมูลจริง)
   restore <ไฟล์.dump>         restore ทับฐานข้อมูลจริง (หยุดระบบระหว่างทำ)
   psql                เปิด psql เข้าฐานข้อมูล
@@ -82,6 +83,11 @@ WEB_PORT=$port
 NAS_PATH=$nas
 BACKUP_DIR=$backup
 FILES_BACKUP_DIR=$files
+MONITOR_BIND=127.0.0.1
+MONITOR_PORT=3001
+MONITOR_PUSH_SYSTEM=
+MONITOR_PUSH_BACKUP=
+DISK_ALERT_PERCENT=85
 EOF
     sed -e "s|^NODE_ENV=.*|NODE_ENV=production|" \
       -e "s|^CORS_ORIGIN=.*|CORS_ORIGIN=$origin|" \
@@ -120,6 +126,7 @@ cmd_status() {
   [[ "$port" != 80 ]] && url="$url:$port"
   echo
   if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "ระบบทำงาน — เปิด $url"; else echo; log "health ไม่ผ่าน — ดู: $0 logs api"; fi
+  log "หน้าตรวจระบบ (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<IP ของ Server>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')"
 }
 
 case "${1:-}" in
@@ -133,6 +140,7 @@ case "${1:-}" in
   logs) need_env; shift; compose logs -f --tail=200 "$@" ;;
   backup) need_env; "$BACKUP_SCRIPTS/backup.sh" ;;
   check-backup) need_env; "$BACKUP_SCRIPTS/check-backup.sh" ;;
+  check) need_env; infrastructure/monitoring/check.sh ;;
   verify-backup) need_env; "$BACKUP_SCRIPTS/restore.sh" --verify "${2:?ระบุไฟล์ .dump}" ;;
   restore) need_env; "$BACKUP_SCRIPTS/restore.sh" --yes "${2:?ระบุไฟล์ .dump}" ;;
   psql) need_env; compose exec postgres psql -U "$(env_value POSTGRES_USER)" -d "$(env_value POSTGRES_DB)" ;;

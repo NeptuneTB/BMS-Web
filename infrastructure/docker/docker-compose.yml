@@ -62,6 +62,17 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
+  # ตรวจระบบ + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน (Uptime Kuma) — หน้าตั้งค่าเปิดเฉพาะในเครื่อง (MONITOR_BIND)
+  monitor:
+    profiles: [app]
+    image: louislam/uptime-kuma:1.23.16
+    ports:
+      - "${MONITOR_BIND:-127.0.0.1}:${MONITOR_PORT:-3001}:3001"
+    volumes:
+      - kumadata:/app/data
+    restart: unless-stopped
+
 volumes:
   pgdata:
   redisdata:
+  kumadata:
