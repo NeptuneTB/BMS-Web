@@ -252,10 +252,60 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
    - **DNS ขององค์กร** (แนะนำ): เพิ่ม A record `bms.company.local → <IP ของ Server>` เช่นใน Windows Server: DNS Manager → Forward Lookup Zones → โซนขององค์กร → New Host (A)
    - **Router / Firewall** ที่มี DNS ในตัว: เพิ่ม Static DNS / Host override
    - **ทดลองบางเครื่อง**: แก้ไฟล์ hosts ของเครื่องผู้ใช้ — Windows `C:\Windows\System32\drivers\etc\hosts`, Linux / macOS `/etc/hosts`: `<IP ของ Server>  bms.company.local`
-3. Server ควรใช้ **IP คงที่** (fix IP / DHCP reservation) ไม่อย่างนั้น DNS จะชี้ผิดเมื่อ IP เปลี่ยน
+3. Server ควรใช้ **IP คงที่** ไม่อย่างนั้น DNS จะชี้ผิดเมื่อ IP เปลี่ยน — ดู [เมื่อ IP ของ Server เปลี่ยน](#เมื่อ-ip-ของ-server-เปลี่ยน)
 4. ตรวจ: `nslookup bms.company.local` จากเครื่องผู้ใช้ ต้องได้ IP ของ Server แล้วเปิด `http://bms.company.local`
 
 ชื่อที่ลงท้าย `.local` บางเครือข่ายสงวนไว้ให้ mDNS — ถ้ามีปัญหาให้ใช้ชื่อในโดเมนขององค์กร เช่น `bms.corp.company.co.th`
+
+#### เมื่อ IP ของ Server เปลี่ยน
+
+ระบบไม่ได้ผูกกับ IP (Nginx รับทุกชื่อ / IP, `CORS_ORIGIN` ใช้ชื่อเว็บ) — **ไม่ต้องแก้ไฟล์ค่าตั้งหรือรันคำสั่งใหม่** แค่ให้ชื่อชี้ไป IP ที่ถูก เลือกอย่างใดอย่างหนึ่ง (เรียงจากแนะนำ):
+
+| วิธี | ทำที่ไหน | หมายเหตุ |
+|---|---|---|
+| **ล็อก IP ไม่ให้เปลี่ยน** — DHCP reservation (ผูก MAC ของ Server กับ IP) | Router / DHCP Server | ดีที่สุด ทำครั้งเดียวจบ DNS ไม่ต้องแก้อีก |
+| ตั้ง **Static IP** ในเครื่อง Server (นอกช่วงที่ DHCP แจก) | Ubuntu: netplan (`/etc/netplan/*.yaml`) · Windows: Network adapter → IPv4 → Use the following IP address | ต้องเลือก IP ที่ไม่ชนเครื่องอื่น |
+| **Dynamic DNS ของ Windows / Active Directory** — Server ที่ join domain ลงชื่อตัวเองใน DNS อัตโนมัติ แล้วเพิ่ม CNAME `bms → <ชื่อเครื่อง Server>` | DNS Manager → New Alias (CNAME) | IP เปลี่ยน → record ของเครื่องอัปเดตเอง ชื่อ `bms` ตามไปด้วย |
+| แก้ A record เอง (`bms.company.local → IP ใหม่`) | DNS Manager / Router | ต้องทำทุกครั้งที่ IP เปลี่ยน, เครื่องผู้ใช้อาจจำค่าเก่า → `ipconfig /flushdns` |
+| ใช้ **Tailscale** — IP `100.x` และชื่อ MagicDNS ของเครื่องไม่เปลี่ยนตาม IP ในแลน | ดู [เข้าผ่าน VPN (Tailscale)](#เข้าผ่าน-vpn-tailscale) | ผู้ใช้ทุกเครื่องต้องลง Tailscale |
+
+ถ้าใช้ไฟล์ hosts ทดลองไว้ ต้องแก้ IP ในไฟล์ hosts ของทุกเครื่องด้วย
+
+### เข้าผ่าน VPN (Tailscale)
+
+ให้ผู้ใช้ทั้งในและนอกองค์กรเข้าระบบโดย **ไม่ต้องทำ HTTPS และไม่ต้องเปิดพอร์ตที่ Router** — Tailscale เข้ารหัสข้อมูลระหว่างเครื่องด้วย WireGuard อยู่แล้ว เว็บที่เป็น HTTP จึงไม่ถูกดักอ่านระหว่างทาง ระบบไม่ต้องแก้อะไร (Nginx รับทุกชื่อ, หน้าเว็บกับ API อยู่ origin เดียวกัน, `COOKIE_SECURE=false`)
+
+**ฝั่ง Server**
+
+1. ลง Tailscale แล้ว login บัญชีขององค์กร
+   - Ubuntu: `curl -fsSL https://tailscale.com/install.sh | sh` แล้ว `sudo tailscale up`
+   - Windows Server: ลงตัวติดตั้งของ Windows **บนเครื่องหลัก** (ไม่ใช่ใน WSL) — `start-bms.ps1` ทำ portproxy ที่ `0.0.0.0` และ firewall rule "BMS Web" ทุก profile อยู่แล้ว จึงเข้าผ่าน IP Tailscale ได้ทันที
+2. หน้า [Tailscale admin](https://login.tailscale.com/admin/machines) → เครื่อง Server → `…`
+   - **Disable key expiry** — ไม่อย่างนั้นประมาณทุก 180 วัน Server หลุดจาก VPN จนกว่าจะ login ใหม่
+   - **Edit machine name** เป็นชื่อสั้นๆ เช่น `bms` (ใช้เป็นชื่อเว็บผ่าน MagicDNS)
+3. ดู IP / ชื่อ: `tailscale ip -4` และ `tailscale status`
+
+**ฝั่งผู้ใช้**
+
+4. ลงแอป Tailscale (Windows / macOS / iOS / Android) แล้ว login เข้า tailnet เดียวกัน — คนนอกองค์กรใช้ **Share** เฉพาะเครื่อง Server แทนการเชิญเข้าทั้ง tailnet
+5. เปิด `http://bms` (MagicDNS) หรือ `http://bms.<tailnet>.ts.net` หรือ `http://100.x.y.z` — **พิมพ์ `http://` ให้ครบ** (บางเบราว์เซอร์ลอง `https://` เองแล้วเปิดไม่ขึ้น)
+
+ถ้าอยากให้ชื่อที่ผู้ใช้เปิดตรงกับ `DOMAIN` ให้ตั้ง `DOMAIN=bms` / `CORS_ORIGIN=http://bms` (ไม่ตั้งก็ใช้ได้ — เข้าทาง IP หรือชื่ออื่นได้อยู่แล้ว)
+
+**ความปลอดภัย (แนะนำ)**
+
+- จำกัดสิทธิ์ด้วย ACL (admin → Access controls): ให้ผู้ใช้เข้า Server ได้เฉพาะพอร์ตเว็บ ส่วน SSH / RDP เฉพาะผู้ดูแล เช่น ใส่ tag `tag:bms` ให้ Server แล้ว
+
+  ```json
+  "grants": [
+    { "src": ["group:bms-users"], "dst": ["tag:bms"], "ip": ["tcp:80"] },
+    { "src": ["group:bms-admins"], "dst": ["tag:bms"], "ip": ["*"] }
+  ]
+  ```
+
+- ถ้าจะให้เข้า **ผ่าน VPN เท่านั้น** (ไม่รับจากแลนตรงๆ): Windows แก้ rule "BMS Web" เป็น `Set-NetFirewallRule -DisplayName "BMS Web" -RemoteAddress 100.64.0.0/10` · Ubuntu ใช้ ufw ไม่ได้ผล เพราะ Docker เปิดพอร์ตผ่าน iptables ของตัวเองข้าม ufw — ให้กันที่ firewall / Router ของเครือข่ายแทน
+
+**ข้อจำกัด**: ทุกเครื่องที่ใช้เว็บต้องลงและ login Tailscale, แผน Free จำกัดจำนวนผู้ใช้ / เครื่อง, Server ต้องออก Internet ได้ (Tailscale ใช้ประสานการเชื่อมต่อ ข้อมูลวิ่งตรงระหว่างเครื่อง)
 
 ### เปิดสู่ Internet
 
@@ -273,7 +323,7 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 
 ที่มีอยู่แล้วในระบบ: ล็อกบัญชีเมื่อใส่รหัสผิด 5 ครั้ง, Nginx จำกัดความถี่การล็อกอิน (5 ครั้ง/นาที/IP), cookie HttpOnly + SameSite, security headers, ตรวจเนื้อไฟล์ที่อัปโหลด, ปิด Swagger, ฐานข้อมูล / Redis ไม่เปิดออกนอกเครื่อง
 
-**ทางเลือกที่ไม่ต้องเปิดพอร์ต**: ให้ผู้ใช้นอกองค์กรต่อ **VPN** ขององค์กร (หรือ Tailscale / WireGuard) แล้วใช้ระบบเหมือนอยู่ในเครือข่ายภายใน — ปลอดภัยกว่าและใช้ระบบปัจจุบัน (HTTP) ได้เลย
+**ทางเลือกที่ไม่ต้องเปิดพอร์ต**: ให้ผู้ใช้นอกองค์กรต่อ **VPN** ขององค์กร (หรือ [Tailscale](#เข้าผ่าน-vpn-tailscale) / WireGuard) แล้วใช้ระบบเหมือนอยู่ในเครือข่ายภายใน — ปลอดภัยกว่าและใช้ระบบปัจจุบัน (HTTP) ได้เลย
 
 ---
 
