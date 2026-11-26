@@ -17,7 +17,7 @@ fi
 read -r STAMP FILE <"$STATUS"
 AGE_H=$(( ($(date -u +%s) - $(stat -c %Y "$STATUS")) / 3600 ))
 if (( AGE_H >= MAX_AGE_HOURS )); then
-  echo "BACKUP FAIL: backup ล่าสุดเมื่อ $STAMP (${AGE_H} ชม.ที่แล้ว) เกิน ${MAX_AGE_HOURS} ชม. — ดู docs/runbooks/backup-failed.md"
+  echo "BACKUP FAIL: backup ล่าสุดเมื่อ $STAMP (${AGE_H} ชม.ที่แล้ว) เกิน ${MAX_AGE_HOURS} ชม. — ดู README หัวข้อ แก้ปัญหา"
   exit 1
 fi
 if [[ ! -s "$FILE" ]]; then

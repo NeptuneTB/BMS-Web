@@ -1,7 +1,7 @@
 import { ROLES, type Role } from './labels.ts';
 
 /**
- * รายการสิทธิ์ทั้งหมดของระบบ (docs/requirements/role-permission-matrix.md)
+ * รายการสิทธิ์ทั้งหมดของระบบ (ค่าตั้งต้นดู README หัวข้อ บทบาทและสิทธิ์)
  * - ค่าที่ใช้จริงเก็บในตาราง role_permissions — Super Admin ปรับได้ที่หน้า Settings > สิทธิ์ตามบทบาท
  * - `defaults` = ค่าตั้งต้น (ใส่ลงตารางตอน migration และใช้กับข้อมูลจำลองของหน้าเว็บ)
  * - เพิ่มสิทธิ์ใหม่: เพิ่มที่นี่ + เขียน migration ใส่ค่าตั้งต้นลง role_permissions

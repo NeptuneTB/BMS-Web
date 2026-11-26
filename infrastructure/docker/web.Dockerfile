@@ -19,4 +19,4 @@ FROM nginx:1.27-alpine
 COPY infrastructure/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY infrastructure/nginx/conf.d/ /etc/nginx/conf.d/
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
-EXPOSE 80 443
+EXPOSE 80

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Restore ฐานข้อมูลจากไฟล์ backup.sh (runbook: docs/runbooks/database-restore.md)
+# Restore ฐานข้อมูลจากไฟล์ backup.sh (README หัวข้อ Backup / Restore)
 #
 #   restore.sh --verify <ไฟล์.dump>        ทดสอบ: restore ลงฐานข้อมูลชั่วคราว นับแถว แล้วลบทิ้ง — ไม่แตะฐานข้อมูลจริง (ทำทุกเดือน)
 #   restore.sh --yes <ไฟล์.dump>           restore ทับฐานข้อมูลจริง: หยุด api / worker → ลบแล้วสร้างฐานข้อมูลใหม่ → restore → migrate → เปิดกลับ
 #   restore.sh --yes --target-db <ชื่อ> <ไฟล์.dump>   restore ลงฐานข้อมูลชื่ออื่น (ไม่หยุดระบบ) เช่น ดึงข้อมูลบางส่วนกลับมา
 #
-# ไฟล์แนบบน NAS restore แยก (rsync จาก snapshot) — ดู runbook
+# ไฟล์แนบบน NAS restore แยก (rsync จาก snapshot) — ดู README หัวข้อ Backup / Restore
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"

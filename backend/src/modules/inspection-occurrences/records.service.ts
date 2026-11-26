@@ -53,7 +53,7 @@ const INSPECTION_VALUE_KEYS = new Set([
   'installed',
 ]);
 
-/** Request / งานตรวจ (เดิม records ใน mockup) — สถานะ "รอการยืนยัน" ดู docs/database/state-diagrams.md */
+/** Request / งานตรวจ (เดิม records ใน mockup) — สถานะ "รอการยืนยัน" ดู README หัวข้อ Request */
 @Injectable()
 export class RecordsService {
   private readonly logger = new Logger('Records');

@@ -1,4 +1,4 @@
-/** สถานะ Work Order (docs/database/state-diagrams.md) */
+/** สถานะ Work Order (ดู README หัวข้อ Work Order) */
 export const WorkOrderStatus = {
   Open: 'OPEN',
   Assigned: 'ASSIGNED',

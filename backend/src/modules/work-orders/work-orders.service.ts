@@ -33,7 +33,7 @@ import {
 type Status = WorkOrderStatus;
 const S = WorkOrderStatus;
 
-/** การเปลี่ยนสถานะที่อนุญาต (docs/database/state-diagrams.md) — who: work = ผู้รับมอบหมาย, manage = ผู้มีสิทธิ์จัดการ */
+/** การเปลี่ยนสถานะที่อนุญาต (ดู README หัวข้อ Work Order) — who: work = ผู้รับมอบหมาย, manage = ผู้มีสิทธิ์จัดการ */
 const ACTIONS = {
   start: {
     from: [S.Open, S.Assigned, S.OnHold],

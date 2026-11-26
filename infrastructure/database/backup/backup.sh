@@ -9,7 +9,7 @@
 # 4) เขียนเวลาที่สำเร็จล่าสุดที่ $BACKUP_DIR/last-success (check-backup.sh / monitoring อ่าน)
 #
 # ไม่ backup Redis: เก็บแค่ queue ชั่วคราว — งานที่ยังไม่เสร็จอยู่ในตาราง outbox_events ของ PostgreSQL แล้ว
-# ล้มเหลว = exit code ≠ 0 และข้อความขึ้นต้น [backup] FAILED (runbook: docs/runbooks/backup-failed.md)
+# ล้มเหลว = exit code ≠ 0 และข้อความขึ้นต้น [backup] FAILED (README หัวข้อ แก้ปัญหา)
 #
 # ค่าตั้ง (env หรือใน infrastructure/docker/.env):
 #   BACKUP_DIR              ที่เก็บ backup (ค่าเริ่มต้น /var/backups/bms) — ควรอยู่คนละดิสก์ / คนละเครื่องกับฐานข้อมูล
@@ -38,7 +38,7 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$BACKUP_DIR/db"
 OUT="$BACKUP_DIR/db/bms-$STAMP.dump"
 TMP="$OUT.part"
-trap 'rm -f "$TMP"; echo "[backup] FAILED $(date -u +%FT%TZ) (บรรทัด $LINENO) — ดู docs/runbooks/backup-failed.md" >&2' ERR
+trap 'rm -f "$TMP"; echo "[backup] FAILED $(date -u +%FT%TZ) (บรรทัด $LINENO) — ดู README หัวข้อ แก้ปัญหา" >&2' ERR
 
 # ---- 1) ฐานข้อมูล ----
 log "dump ฐานข้อมูล $DB_NAME → $OUT"

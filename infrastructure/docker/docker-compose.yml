@@ -46,16 +46,14 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
-  # Nginx: จุดเดียวที่เปิดออก Internet (80/443)
+  # Nginx: จุดเดียวที่ผู้ใช้เข้าถึง (HTTP)
   web:
     profiles: [app]
     build: { context: ../.., dockerfile: infrastructure/docker/web.Dockerfile }
     image: bms-web:latest
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ${TLS_CERT_DIR:-/etc/bms/certs}:/etc/nginx/certs:ro
+      # พอร์ตบน Server ที่เปิดเว็บ (ค่าเริ่มต้น 80) — เปลี่ยนได้ที่ WEB_PORT
+      - "${WEB_PORT:-80}:80"
     depends_on: [api]
     restart: unless-stopped
 
