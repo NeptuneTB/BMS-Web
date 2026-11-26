@@ -1,25 +1,28 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module.ts';
-import { FileStorageModule } from '../integrations/file-storage/file-storage.module.ts';
+import { AuditLogsModule } from '../modules/audit-logs/audit-logs.module.ts';
+import { AutoConfirmService } from '../modules/inspection-occurrences/auto-confirm.service.ts';
+import { RecurrenceService } from '../modules/inspection-occurrences/recurrence.service.ts';
+import { NotificationGeneratorService } from '../modules/notifications/notification-generator.service.ts';
+import { NotificationRulesService } from '../modules/notifications/notification-rules.service.ts';
 import { OutboxModule } from '../modules/outbox/outbox.module.ts';
-import { NotificationsModule } from '../modules/notifications/notifications.module.ts';
-import { InspectionSchedulerProcessor } from './processors/inspection-scheduler.processor.ts';
-import { NotificationProcessor } from './processors/notification.processor.ts';
-import { ReportProcessor } from './processors/report.processor.ts';
-import { FileProcessingProcessor } from './processors/file-processing.processor.ts';
 import { OutboxDispatcherService } from './outbox-dispatcher.service.ts';
 import { SchedulerService } from './scheduler.service.ts';
 
-/** Worker process: ไม่มี HTTP controller ใช้ domain module ร่วมกับ API */
+/**
+ * Worker process: ไม่มี HTTP controller ใช้ฐานข้อมูลร่วมกับ API
+ * - งานประจำ (scheduler.service.ts): ยืนยันอัตโนมัติทุก 5 นาที, แจ้งเตือนใกล้ถึง/เลยกำหนดทุก 15 นาที
+ * - outbox (outbox-dispatcher.service.ts): แจ้งเตือนจาก event + สร้างรอบตรวจถัดไป
+ */
 @Module({
-  imports: [DatabaseModule, FileStorageModule, OutboxModule, NotificationsModule],
+  imports: [DatabaseModule, AuditLogsModule, OutboxModule],
   providers: [
-    InspectionSchedulerProcessor,
-    NotificationProcessor,
-    ReportProcessor,
-    FileProcessingProcessor,
-    OutboxDispatcherService,
+    AutoConfirmService,
+    RecurrenceService,
+    NotificationRulesService,
+    NotificationGeneratorService,
     SchedulerService,
+    OutboxDispatcherService,
   ],
 })
 export class WorkerModule {}

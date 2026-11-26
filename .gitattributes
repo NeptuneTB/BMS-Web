@@ -1,0 +1,11 @@
+# บังคับ LF ทุกไฟล์ข้อความ — clone บน Windows แล้วสคริปต์ / .env ยังรันใน WSL / Linux ได้ (CRLF ทำให้ bash พัง)
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary
+*.ttf binary
+*.xlsx binary
+*.docx binary

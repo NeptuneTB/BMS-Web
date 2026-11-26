@@ -1,13 +1,20 @@
 import { Module } from '@nestjs/common';
-import { NotificationsController } from './notifications.controller.ts';
-import { NotificationsService } from './notifications.service.ts';
-import { NotificationsRepository } from './notifications.repository.ts';
+import { NotificationGeneratorService } from './notification-generator.service.ts';
 import { NotificationRulesService } from './notification-rules.service.ts';
-import { NotificationDeliveryService } from './notification-delivery.service.ts';
+import {
+  NotificationRulesController,
+  NotificationsController,
+} from './notifications.controller.ts';
+import { NotificationsService } from './notifications.service.ts';
 
+/** กระดิ่งแจ้งเตือน (ตาราง notifications) + กฎแจ้งเตือนที่ตั้งได้ — Worker ใช้ NotificationGeneratorService สร้างแจ้งเตือน */
 @Module({
-  controllers: [NotificationsController],
-  providers: [NotificationsService, NotificationsRepository, NotificationRulesService, NotificationDeliveryService],
-  exports: [NotificationsService, NotificationRulesService, NotificationDeliveryService],
+  controllers: [NotificationsController, NotificationRulesController],
+  providers: [
+    NotificationsService,
+    NotificationRulesService,
+    NotificationGeneratorService,
+  ],
+  exports: [NotificationRulesService, NotificationGeneratorService],
 })
 export class NotificationsModule {}

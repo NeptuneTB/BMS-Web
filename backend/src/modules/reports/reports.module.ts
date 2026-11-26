@@ -5,6 +5,5 @@ import { ReportsService } from './reports.service.ts';
 @Module({
   controllers: [ReportsController],
   providers: [ReportsService],
-  exports: [ReportsService],
 })
 export class ReportsModule {}

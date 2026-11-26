@@ -33,7 +33,7 @@ export function makeZip(files: { name: string; data: Uint8Array }[]) {
     const local = new DataView(new ArrayBuffer(30))
     local.setUint32(0, 0x04034b50, true)
     local.setUint16(4, 20, true)
-    local.setUint16(6, 0x0800, true) // ชื่อไฟล์เป็น UTF-8
+    local.setUint16(6, 0x0800, true)
     local.setUint16(10, dosTime, true)
     local.setUint16(12, dosDate, true)
     local.setUint32(14, crc, true)

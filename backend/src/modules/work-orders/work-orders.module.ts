@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common';
 import { WorkOrdersController } from './work-orders.controller.ts';
 import { WorkOrdersService } from './work-orders.service.ts';
-import { WorkOrdersRepository } from './work-orders.repository.ts';
 
+/** Work Order / ประวัติการซ่อม (ไฟล์แนบอยู่ในโมดูล attachments) */
 @Module({
   controllers: [WorkOrdersController],
-  providers: [WorkOrdersService, WorkOrdersRepository],
-  exports: [WorkOrdersService],
+  providers: [WorkOrdersService],
 })
 export class WorkOrdersModule {}

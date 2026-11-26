@@ -6,14 +6,12 @@ import Icon from '../ui/Icon'
 type SlidePanelProps = {
   open: boolean
   onClose: () => void
-  /** ส่วนหัวแผง (วันที่ / ปุ่ม Duplicate / More) — ปุ่มปิดใส่ให้อัตโนมัติ */
   head?: React.ReactNode
   children?: React.ReactNode
 }
 
 /** แผงสไลด์ด้านขวา (ใช้ร่วมกัน: รายละเอียดอุปกรณ์ / เพิ่ม Request / จัดการบัญชี) */
 export default function SlidePanel({ open, onClose, head, children }: SlidePanelProps) {
-  // เลื่อนเข้าหลัง mount 1 เฟรม เพื่อให้เห็นแอนิเมชัน
   const [shown, setShown] = useState(false)
   useEffect(() => {
     if (!open) return

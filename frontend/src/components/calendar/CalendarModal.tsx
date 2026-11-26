@@ -13,13 +13,9 @@ import DayPopup from './DayPopup'
 type CalendarModalProps = {
   open: boolean
   onClose: () => void
-  /** เช่น "ปฏิทินหลัก" / "ปฏิทินอุปกรณ์" */
   title: string
-  /** ขอบเขต เช่น "ทุกอุปกรณ์ (...)" / "UPS · UPS 1" */
   label?: string
-  /** ไม่ระบุ = ทุกอุปกรณ์ */
   deviceId?: string
-  /** เดือนเริ่มต้น (YYYY-MM-DD) */
   startDate?: string
   onOpenRecord: (item: RecordSummary) => void
 }
@@ -55,7 +51,6 @@ export default function CalendarModal({ open, onClose, title, label, deviceId, s
 
   if (!open) return null
 
-  // ตารางคงที่ 6 สัปดาห์ x 7 วัน เริ่มวันอาทิตย์
   const start = new Date(view.getFullYear(), view.getMonth(), 1 - view.getDay())
   const today = todayStr()
   const cells = Array.from({ length: 42 }, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))

@@ -13,10 +13,8 @@ export function todayStr() {
   return ymd(new Date())
 }
 
-/** 'YYYY-MM-DD' -> 'DD-MM-YYYY' (ตามแบบ) */
-export function fmtDate(s?: string) {
-  return s ? s.split('-').reverse().join('-') : ''
-}
+/** 'YYYY-MM-DD' -> 'DD-MM-YYYY' (ตามแบบ) — ชุดเดียวกับ backend */
+export { fmtDate } from '@bms/shared'
 
 /** 'YYYY-MM-DD' -> Date */
 export function parseYmd(s: string) {

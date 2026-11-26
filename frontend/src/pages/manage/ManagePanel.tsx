@@ -14,6 +14,7 @@ import Modal from '../../components/ui/Modal'
 import PopupMenu from '../../components/ui/PopupMenu'
 import { isAdminRole, MANAGE, ROLE_NAME } from '../../constants/manage'
 import { useAuth } from '../../hooks/useAuth'
+import { useClientConfig } from '../../hooks/useClientConfig'
 import { toast } from '../../hooks/useToast'
 import type { ManageKind, Role, User } from '../../types/user'
 import { fullName } from '../../utils/labels'
@@ -36,6 +37,7 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
   const [pwOpen, setPwOpen] = useState(false)
   const [newPw, setNewPw] = useState('')
+  const { passwordMinLength: minPw } = useClientConfig()
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const { data: a, isLoading } = useQuery({
@@ -77,7 +79,7 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
 
   /** รีเซ็ตรหัสผ่าน */
   async function handleResetPassword() {
-    if (newPw.length < 6) return toast('รหัสผ่านอย่างน้อย 6 ตัวอักษร', 'err')
+    if (newPw.length < minPw) return toast(`รหัสผ่านอย่างน้อย ${minPw} ตัวอักษร`, 'err')
     await run(async () => {
       await resetPassword(accountId, newPw)
       setPwOpen(false)
@@ -112,7 +114,12 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
       <div className="p-spacer" />
       <div className="split">
         <span className="split-l">More</span>
-        <button className="split-r" type="button" aria-label="More actions" onClick={(e) => setMoreAnchor(moreAnchor ? null : e.currentTarget.parentElement)}>
+        <button
+          className="split-r"
+          type="button"
+          aria-label="More actions"
+          onClick={(e) => setMoreAnchor(moreAnchor ? null : e.currentTarget.parentElement)}
+        >
           <Icon name="chevron" size={16} />
         </button>
       </div>
@@ -141,7 +148,9 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
               title="Profile"
               editable
               editing={!!profile}
-              onEdit={() => setProfile({ firstName: a.firstName, lastName: a.lastName, empId: a.empId, jobTitle: a.jobTitle, company: a.company })}
+              onEdit={() =>
+                setProfile({ firstName: a.firstName, lastName: a.lastName, empId: a.empId, jobTitle: a.jobTitle, company: a.company })
+              }
               onCancel={() => setProfile(null)}
               onSave={() => {
                 if (!profile?.firstName.trim()) return toast('กรุณากรอก First name', 'err')
@@ -187,7 +196,12 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
                     <KvRow label="Username">{input(acc, setAcc, 'username')}</KvRow>
                     {isAdminRole(a.role) ? (
                       <KvRow label="Role">
-                        <select className="in" disabled={isSelf} value={acc.role} onChange={(e) => setAcc({ ...acc, role: e.target.value as Role })}>
+                        <select
+                          className="in"
+                          disabled={isSelf}
+                          value={acc.role}
+                          onChange={(e) => setAcc({ ...acc, role: e.target.value as Role })}
+                        >
                           <option value="SUPER_ADMIN">Super Admin — จัดการบัญชี Admin ได้</option>
                           <option value="ADMIN">Admin — จัดการบัญชี Admin ไม่ได้</option>
                         </select>
@@ -221,7 +235,14 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
           >
             <label className="fld">
               New password
-              <input className="in" type="text" autoComplete="off" placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)" value={newPw} onChange={(e) => setNewPw(e.target.value)} />
+              <input
+                className="in"
+                type="text"
+                autoComplete="off"
+                placeholder={`รหัสผ่านใหม่ (อย่างน้อย ${minPw} ตัวอักษร)`}
+                value={newPw}
+                onChange={(e) => setNewPw(e.target.value)}
+              />
             </label>
           </Modal>
           <ConfirmDialog

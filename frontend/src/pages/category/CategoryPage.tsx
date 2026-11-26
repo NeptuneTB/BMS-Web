@@ -17,7 +17,6 @@ export default function CategoryPage({ cat }: CategoryPageProps) {
   const deviceId = params.get('device')
   const recordId = params.get('record') ?? undefined
 
-  /** โหลดรายการของหมวด */
   const { data: devices = [], isLoading } = useQuery({
     queryKey: [...queryKeys.equipment, 'list', cat],
     queryFn: () => listEquipment(cat),

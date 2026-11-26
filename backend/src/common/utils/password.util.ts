@@ -1,14 +1,16 @@
-import bycrpt from 'bcrypt';
+import bcrypt from 'bcrypt';
 
-/** แฮชรหัสผ่านก่อนเก็บ */
+const ROUNDS = 12;
+
+/** แฮชรหัสผ่านก่อนเก็บ (ไม่เคยเก็บรหัสผ่านจริง) */
 export async function hashPassword(plain: string) {
-  const saltRounds = 10;
-  const hash = await bycrpt.hash(plain, saltRounds);
-  return hash;
+  return bcrypt.hash(plain, ROUNDS);
 }
 
 /** เทียบรหัสผ่านกับค่าแฮช */
 export async function verifyPassword(plain: string, hash: string) {
-  const isMatch = await bycrpt.compare(plain, hash);
-  return isMatch;
+  return bcrypt.compare(plain, hash);
 }
+
+/** hash จำลองไว้เทียบเมื่อไม่พบ username — ให้เวลาตอบเท่ากับกรณีพบ (กันเดาว่ามีบัญชีนี้ไหม) */
+export const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', ROUNDS);

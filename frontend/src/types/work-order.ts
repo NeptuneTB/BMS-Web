@@ -1,26 +1,59 @@
-export type WorkOrderStatus =
-  | 'เปิดงาน'        // OPEN
-  | 'คัดกรองแล้ว'    // TRIAGED
-  | 'มอบหมายแล้ว'    // ASSIGNED
-  | 'กำลังดำเนินการ' // IN_PROGRESS
-  | 'พักงาน'         // ON_HOLD
-  | 'เสร็จสิ้น'      // COMPLETED
-  | 'ตรวจรับแล้ว'    // VERIFIED
-  | 'รออนุมัติปิดงาน' // PENDING_CLOSE_APPROVAL (Admin ต้องอนุมัติก่อนปิด)
-  | 'ปิดงาน'         // CLOSED
-  | 'ยกเลิก'         // CANCELLED
-export type WorkOrderPriority = 'ต่ำ' | 'กลาง' | 'สูง' | 'สำคัญ'
+import type { WorkOrderPriorityTh, WorkOrderStatusTh } from '@bms/shared'
+import type { Attachment } from './attachment'
+import type { Device } from './device'
+import type { RecordStatus } from './record'
+import type { Role } from './user'
 
-/** Work Order */
+/** สถานะ / ความเร่งด่วนเป็นข้อความไทย — รหัสคู่กันดู WO_STATUS_TH / WO_PRIORITY_TH ใน @bms/shared */
+export type WorkOrderStatus = WorkOrderStatusTh
+export type WorkOrderPriority = WorkOrderPriorityTh
+
+export interface PersonRef {
+  id: string
+  username: string
+  name: string
+}
+
+/** Work Order (ใบสั่งงานซ่อม) */
 export interface WorkOrder {
   id: string
   code: string
   equipmentId: string
-  occurrenceId?: string
+  equipment: Device
+  requestId: string | null
   title: string
   description: string
   priority: WorkOrderPriority
   status: WorkOrderStatus
-  assignedTo?: string
-  dueAt?: string
+  assignedTo: PersonRef | null
+  createdBy: PersonRef
+  dueDate: string | null
+  repairNotes: string
+  closedBy: string | null
+  closedAt: number | null
+  createdAt: number
+  updatedAt: number
+}
+
+/** ประวัติของ Work Order */
+export interface WorkOrderEvent {
+  id: string
+  actor: string | null
+  action: string
+  fromStatus: WorkOrderStatus | null
+  toStatus: WorkOrderStatus | null
+  note: string
+  createdAt: number
+}
+
+export interface WorkOrderDetail extends WorkOrder {
+  request: { id: string; date: string; status: RecordStatus } | null
+  events: WorkOrderEvent[]
+  images: Attachment[]
+  files: Attachment[]
+}
+
+/** ผู้ที่มอบหมายงานให้ได้ */
+export interface Assignee extends PersonRef {
+  role: Role
 }

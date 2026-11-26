@@ -1,53 +1,37 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseEnumPipe, Put } from '@nestjs/common';
+import { ArrayMaxSize, IsArray, IsString } from 'class-validator';
+import type { AuthUser } from '../../common/auth/auth-user.ts';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
+import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
+import { Role } from '../../common/enums/role.enum.ts';
 import { RolesPermissionsService } from './roles-permissions.service.ts';
-import { CreateRolesPermissionsDto } from './dto/create-roles-permissions.dto.ts';
-import { UpdateRolesPermissionsDto } from './dto/update-roles-permissions.dto.ts';
-import { QueryRolesPermissionsDto } from './dto/query-roles-permissions.dto.ts';
 
-/** Role / Permission / Data Scope (RBAC) — /roles */
-@Controller('roles')
+class SetRolePermissionsDto {
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  permissions: string[];
+}
+
+/** สิทธิ์ตามบทบาท (Super Admin) */
+@ApiTags('ตั้งค่า')
+@Controller('roles-permissions')
+@RequirePermissions('settings.roles')
 export class RolesPermissionsController {
   constructor(private readonly service: RolesPermissionsService) {}
 
-  /** รายการ */
   @Get()
-  findAll(@Query() query: QueryRolesPermissionsDto) {
-    // TODO
+  get() {
+    return this.service.get();
   }
 
-  /** รายละเอียด */
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    // TODO
-  }
-
-  /** สร้าง */
-  @Post()
-  create(@Body() dto: CreateRolesPermissionsDto) {
-    // TODO
-  }
-
-  /** แก้ไข */
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateRolesPermissionsDto) {
-    // TODO
-  }
-
-  /** ลบ */
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    // TODO
-  }
-
-  /** permission ทั้งหมด */
-  @Get('permissions/all')
-  listPermissions() {
-    // TODO
-  }
-
-  /** กำหนด permission */
-  @Put(':id/permissions')
-  setRolePermissions(@Param('id') id: string, @Body() dto: UpdateRolesPermissionsDto) {
-    // TODO
+  @Put(':role')
+  set(
+    @Param('role', new ParseEnumPipe(Role)) role: Role,
+    @Body() dto: SetRolePermissionsDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.service.setRole(role, dto.permissions, user);
   }
 }

@@ -8,7 +8,6 @@ import ListTable from '../../components/ui/ListTable'
 import { devLabel } from '../../utils/labels'
 import AddRequestForm from './AddRequestForm'
 
-/** แผงที่เปิดอยู่: ฟอร์มเพิ่ม / รายละเอียดรายการ */
 type PanelState = { kind: 'add' } | { kind: 'detail'; deviceId: string; recordId: string | null } | null
 
 /** หน้า My Request: รายการที่ตัวเองแจ้ง + เพิ่ม Request */
@@ -16,7 +15,6 @@ export default function MyRequest() {
   const qc = useQueryClient()
   const [panel, setPanel] = useState<PanelState>(null)
 
-  /** โหลดรายการ */
   const { data: recs = [], isLoading } = useQuery({
     queryKey: queryKeys.myRequests,
     queryFn: listMyRequests,

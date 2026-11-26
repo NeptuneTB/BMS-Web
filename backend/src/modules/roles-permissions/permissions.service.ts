@@ -1,0 +1,49 @@
+import { Injectable } from '@nestjs/common';
+import type { Role } from '../../common/enums/role.enum.ts';
+import {
+  ALL_PERMISSIONS,
+  ALL_ROLES,
+  defaultPermissions,
+  isPermission,
+  type Permission,
+} from '@bms/shared';
+import { PrismaService } from '../../database/prisma.service.ts';
+
+const CACHE_MS = 30_000;
+
+/** สิทธิ์ของแต่ละบทบาทจากตาราง role_permissions (มี cache) */
+@Injectable()
+export class PermissionsService {
+  private cache?: { at: number; map: Map<Role, Permission[]> };
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** สิทธิ์ทั้งหมดของบทบาท */
+  async forRole(role: Role): Promise<Permission[]> {
+    return (await this.matrix()).get(role) ?? [];
+  }
+
+  /** บทบาท -> สิทธิ์ (ทุกบทบาท) */
+  async matrix(): Promise<Map<Role, Permission[]>> {
+    if (this.cache && Date.now() - this.cache.at < CACHE_MS)
+      return this.cache.map;
+    const rows = await this.prisma.rolePermission.findMany();
+    const map = new Map<Role, Permission[]>(ALL_ROLES.map((r) => [r, []]));
+    for (const r of rows)
+      if (isPermission(r.permission)) map.get(r.role)!.push(r.permission);
+    for (const [r, list] of map)
+      map.set(
+        r,
+        ALL_PERMISSIONS.filter((p) => list.includes(p)),
+      );
+    if (!rows.length)
+      for (const r of ALL_ROLES) map.set(r, defaultPermissions(r));
+    this.cache = { at: Date.now(), map };
+    return map;
+  }
+
+  /** ล้าง cache หลังแก้สิทธิ์ */
+  invalidate() {
+    this.cache = undefined;
+  }
+}

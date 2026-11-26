@@ -1,12 +1,7 @@
-/** ไฟล์แนบ (รูป / เอกสาร) ของรายการ */
-export interface Attachment {
+/** ไฟล์แนบที่ส่งให้หน้าเว็บ (หน้าเว็บสร้าง URL ดาวน์โหลดจาก id เอง) */
+export interface AttachmentDto {
   id: string;
-  recordId: string;
-  kind: 'image' | 'file';
   name: string;
   mime: string;
   size: number;
-  path: string; // ตำแหน่งไฟล์ใน UPLOAD_DIR / storage
-  uploadedBy: string;
-  uploadedAt: number;
 }

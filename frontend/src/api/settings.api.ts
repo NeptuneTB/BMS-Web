@@ -1,24 +1,29 @@
-/** ค่าตั้งระบบ */
-export function getSettings() {
-  // TODO
+import type { NotificationRule, NotificationType } from '../types/notification'
+import type { Permission, PermissionInfo, RolePermissions } from '../types/permission'
+import type { Role } from '../types/user'
+import { env } from '../config/env'
+import { realBackendOnly } from './mock'
+import { get, request } from './client'
+
+export async function getNotificationRules(): Promise<NotificationRule[]> {
+  if (env.useMock) return realBackendOnly()
+  return get('/notification-rules')
 }
 
-/** แก้ค่าตั้ง */
-export function updateSetting(key: string, value: unknown) {
-  // TODO
+export async function updateNotificationRule(
+  type: NotificationType,
+  data: Partial<Pick<NotificationRule, 'enabled' | 'daysBefore' | 'recipientRoles'>>,
+): Promise<NotificationRule> {
+  if (env.useMock) return realBackendOnly()
+  return request('PUT', `/notification-rules/${type}`, data)
 }
 
-/** กฎแจ้งเตือน */
-export function getNotificationRules() {
-  // TODO
+export async function getRolePermissions(): Promise<{ permissions: PermissionInfo[]; roles: RolePermissions[] }> {
+  if (env.useMock) return realBackendOnly()
+  return get('/roles-permissions')
 }
 
-/** Role */
-export function listRoles() {
-  // TODO
-}
-
-/** กำหนด permission */
-export function setRolePermissions(roleId: string, permissions: string[]) {
-  // TODO
+export async function setRolePermissions(role: Role, permissions: Permission[]): Promise<RolePermissions> {
+  if (env.useMock) return realBackendOnly()
+  return request('PUT', `/roles-permissions/${role}`, { permissions })
 }

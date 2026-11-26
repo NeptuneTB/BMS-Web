@@ -2,14 +2,12 @@ import Button from '../ui/Button'
 
 type SectionHeaderProps = {
   title: string
-  /** มีสิทธิ์แก้ไข (ไม่มีสิทธิ์ = ไม่แสดงปุ่ม) */
   editable?: boolean
   editing?: boolean
   saving?: boolean
   onEdit?: () => void
   onSave?: () => void
   onCancel?: () => void
-  /** ปุ่มอื่นเพิ่มเติม (เช่น + Image / + File) */
   extra?: React.ReactNode
 }
 

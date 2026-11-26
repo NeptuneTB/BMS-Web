@@ -8,12 +8,7 @@ export const MANAGE: Record<ManageKind, { title: string; singular: string; roles
 }
 
 /** ชื่อบทบาทแบบสั้น */
-export const ROLE_NAME: Record<Role, string> = {
-  SUPER_ADMIN: 'Super Admin',
-  ADMIN: 'Admin',
-  TECHNICIAN: 'Technician',
-  VIEWER: 'Viewer',
-}
+export { ROLE_NAME } from '@bms/shared'
 
 /** Super Admin หรือ Admin */
 export const isAdminRole = (r?: Role) => r === 'SUPER_ADMIN' || r === 'ADMIN'

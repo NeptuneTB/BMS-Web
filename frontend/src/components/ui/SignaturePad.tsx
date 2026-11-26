@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import Button from './Button'
 
 type SignaturePadProps = {
-  /** ลายเซ็นเดิม (data URL) */
   value?: string
   onChange: (dataUrl: string) => void
 }
@@ -24,7 +23,6 @@ export default function SignaturePad({ value, onChange }: SignaturePadProps) {
     return c
   }
 
-  // วาดลายเซ็นเดิมลงในช่อง (ครั้งแรกเท่านั้น) โดยรักษาสัดส่วน
   useEffect(() => {
     if (!value) return
     const img = new Image()

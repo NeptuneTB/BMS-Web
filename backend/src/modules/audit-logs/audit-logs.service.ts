@@ -1,35 +1,30 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../database/prisma.service.ts';
 
-/** Audit Log (อ่านอย่างเดียวจาก API) */
+/** บันทึกการใช้งาน (ใครทำอะไรเมื่อไร) — การบันทึกพลาดจะไม่ทำให้งานหลักล้ม */
 @Injectable()
 export class AuditLogsService {
-  /** รายการ */
-  async findAll(query: unknown) {
-    // TODO
-  }
+  private readonly logger = new Logger('Audit');
+  constructor(private readonly prisma: PrismaService) {}
 
-  /** รายละเอียด */
-  async findOne(id: string) {
-    // TODO
-  }
-
-  /** สร้าง */
-  async create(dto: unknown, actorId: string) {
-    // TODO
-  }
-
-  /** แก้ไข */
-  async update(id: string, dto: unknown, actorId: string) {
-    // TODO
-  }
-
-  /** ลบ */
-  async remove(id: string, actorId: string) {
-    // TODO
-  }
-
-  /** บันทึก audit (ไม่เก็บ password / token) */
-  async record(entry: unknown) {
-    // TODO
+  async record(entry: {
+    actor: string | null;
+    action: string;
+    entityType: string;
+    entityId?: string | null;
+    detail?: object;
+    ip?: string | null;
+  }) {
+    try {
+      await this.prisma.auditLog.create({
+        data: {
+          ...entry,
+          entityId: entry.entityId ?? null,
+          ip: entry.ip ?? null,
+        },
+      });
+    } catch (e) {
+      this.logger.error(`บันทึก audit ไม่สำเร็จ: ${String(e)}`);
+    }
   }
 }

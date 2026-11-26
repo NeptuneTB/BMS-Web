@@ -10,3 +10,6 @@ uploads/*
 dist/
 *.tsbuildinfo
 node_modules/
+
+# Prisma Client (สร้างด้วย npm run prisma:generate)
+src/generated/

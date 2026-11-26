@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@bms/shared": "*",
     "@hookform/resolvers": "^7.0.7",
     "@tanstack/react-query": "^5.108.1",
     "antd": "^6.7.1",

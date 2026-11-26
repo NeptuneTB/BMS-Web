@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { changePassword } from '../../api/profile.api'
 import Button from '../../components/ui/Button'
+import { useClientConfig } from '../../hooks/useClientConfig'
 import { toast } from '../../hooks/useToast'
 import AccountHead from './AccountHead'
 
@@ -14,11 +15,13 @@ export default function ChangePasswordForm({ onDone }: ChangePasswordFormProps) 
   const [n1, setN1] = useState('')
   const [n2, setN2] = useState('')
   const [err, setErr] = useState('')
+  const { passwordMinLength: minPw } = useClientConfig()
 
   /** บันทึก */
   async function handleSubmit() {
     setErr('')
     if (!cur || !n1 || !n2) return setErr('กรุณากรอกข้อมูลให้ครบทุกช่อง')
+    if (n1.length < minPw) return setErr(`รหัสผ่านใหม่ต้องยาวอย่างน้อย ${minPw} ตัวอักษร`)
     if (n1 !== n2) return setErr('รหัสผ่านใหม่และช่องยืนยันไม่ตรงกัน')
     if (n1 === cur) return setErr('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม')
     try {

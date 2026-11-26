@@ -1,27 +1,46 @@
 import { env } from '../config/env'
-import type { Role } from '../types/user'
+import { DEFAULT_PERMISSIONS, type Permission } from '../types/permission'
 import { useAuth } from './useAuth'
 
-/** ตารางสิทธิ์ตามบทบาท (Perm ใน mockup) — ซ่อนปุ่มเพื่อ UX เท่านั้น backend ต้องตรวจซ้ำ */
+/**
+ * สิทธิ์ของผู้ใช้ปัจจุบัน — ใช้ซ่อน/แสดงเมนูและปุ่มเพื่อ UX เท่านั้น (backend ตรวจซ้ำทุกครั้ง)
+ * ระบบจริง: สิทธิ์มากับบัญชีจาก backend (ตาราง role_permissions — Super Admin ปรับได้ที่ Settings)
+ */
 export function usePermission() {
   const { user: u } = useAuth()
-  // ช่วงยังไม่เปิดระบบล็อกอิน (VITE_AUTH_ENABLED=false) ให้เห็นทุกเมนู/ทุกปุ่ม
   const all = !env.authEnabled
-  const is = (...roles: Role[]) => all || (!!u && roles.includes(u.role))
+  const perms = new Set<Permission>(u?.permissions ?? (u ? DEFAULT_PERMISSIONS[u.role] : []))
+  const has = (...p: Permission[]) => all || p.some((x) => perms.has(x))
   return {
-    /** Technician + Admin + Super Admin แก้ไขได้ */
-    canEdit: () => is('TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'),
-    /** Admin + Super Admin ลบได้ */
-    canDelete: () => is('ADMIN', 'SUPER_ADMIN'),
-    /** เฉพาะ Admin + Super Admin เห็น My Request (Viewer ไม่มี) */
-    canMyRequest: () => is('ADMIN', 'SUPER_ADMIN'),
-    /** Admin + Super Admin จัดการบัญชี Technician / Viewer */
-    canManageStaff: () => is('ADMIN', 'SUPER_ADMIN'),
-    /** Super Admin จัดการบัญชี Admin */
-    canManageAdmins: () => is('SUPER_ADMIN'),
-    /** Admin + Super Admin อนุมัติผลตรวจ / คำขอเลื่อน-ข้ามรอบ / การปิด Work Order */
-    canApprove: () => is('ADMIN', 'SUPER_ADMIN'),
+    has,
+    /** แก้ไข Request / แบบฟอร์มตรวจ / ลายเซ็น / ไฟล์แนบ */
+    canEdit: () => has('records.edit'),
+    /** ส่งงานเป็น รอการยืนยัน */
+    canSubmit: () => has('records.submit'),
+    /** ลบ Request */
+    canDelete: () => has('records.delete'),
+    /** My Request (Viewer ไม่มี) */
+    canMyRequest: () => has('records.myRequest'),
+    /** จัดการบัญชี Technician / Viewer */
+    canManageStaff: () => has('users.manageStaff'),
+    /** จัดการบัญชี Admin / Super Admin */
+    canManageAdmins: () => has('users.manageAdmins'),
+    /** ยืนยัน / ส่งกลับงาน, ตั้ง เสร็จสิ้น, เปลี่ยนวันที่ของรอบโดยตรง */
+    canApprove: () => has('records.approve'),
+    /** ขอเลื่อน / ข้ามรอบ */
+    canRequestSchedule: () => has('schedule.request'),
+    /** อนุมัติคำขอเลื่อน / ข้ามรอบ */
+    canReviewSchedule: () => has('schedule.review'),
+    canCreateWorkOrder: () => has('workOrders.create'),
+    canWorkOnWorkOrder: () => has('workOrders.work'),
+    canManageWorkOrders: () => has('workOrders.manage'),
+    canViewDashboard: () => has('dashboard.view'),
+    canExportReports: () => has('reports.export'),
+    canNotificationRules: () => has('settings.notifications'),
+    canManageRoles: () => has('settings.roles'),
+    /** เข้าหน้า Settings ได้ (มีอย่างน้อยหนึ่งแท็บ) */
+    canSettings: () => has('settings.notifications', 'settings.roles'),
   }
 }
 
-export type PermissionKey = keyof ReturnType<typeof usePermission>
+export type PermissionKey = Exclude<keyof ReturnType<typeof usePermission>, 'has'>

@@ -1,20 +1,40 @@
+import type { RecordStatusTh, RecurrenceUnit } from '@bms/shared'
 import type { Attachment } from './attachment'
 import type { Device, InspectionValue } from './device'
 
-export type RecordStatus =
-  | 'รอดำเนินการ'    // PENDING
-  | 'กำลังดำเนินการ' // IN_PROGRESS
-  | 'รอการยืนยัน'    // PENDING_CONFIRMATION (ช่างส่งงานแล้ว รอ Admin ยืนยัน)
-  | 'เสร็จสิ้น'      // COMPLETED
-  | 'ยกเลิก'         // CANCELLED
+/** สถานะงานเป็นข้อความไทย (รอดำเนินการ / กำลังดำเนินการ / รอการยืนยัน / เสร็จสิ้น / ยกเลิก / ข้ามรอบ) — รหัสคู่กันดู RECORD_STATUS_TH ใน @bms/shared */
+export type RecordStatus = RecordStatusTh
+
+/** หน่วยรอบตรวจ DAY / WEEK / MONTH / YEAR */
+export type { RecurrenceUnit }
+
+/** รอบตรวจ: ทุก interval × unit (นับจากวันที่กำหนด ไม่ใช่วันที่ทำเสร็จ) */
+export interface Recurrence {
+  unit: RecurrenceUnit
+  interval: number
+}
+
+/** คำขอเลื่อน / ข้ามรอบ */
+export interface ScheduleChange {
+  id: string
+  requestId: string
+  type: 'POSTPONE' | 'SKIP'
+  fromDate: string
+  toDate: string | null
+  reason: string
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  requestedBy: string
+  reviewedBy: string | null
+  reviewedAt: number | null
+  reviewNote: string
+  createdAt: number
+}
 
 /** ผู้ลงนาม */
 export interface SignatureBlock {
   company: string
   name: string
-  /** data URL ของรูปลายเซ็น ('' = ยังไม่เซ็น) */
   signature: string
-  /** YYYY-MM-DD */
   date: string
 }
 
@@ -22,7 +42,6 @@ export interface SignatureBlock {
 export interface MaintenanceRecord {
   id: string
   deviceId: string
-  /** YYYY-MM-DD */
   date: string
   status: RecordStatus
   service: string
@@ -35,13 +54,15 @@ export interface MaintenanceRecord {
   files: Attachment[]
   createdBy: string
   createdAt: number
-  /** ยืนยันอัตโนมัติเมื่อส่งงานแล้วผ่านไปกี่ชั่วโมง (null / ไม่มี = ต้องให้ Admin ยืนยันเอง) — กำหนดตอนสร้าง Request */
   autoConfirmHours?: number | null
-  /** เวลาที่ช่างส่งงาน (เปลี่ยนเป็น รอการยืนยัน) — ใช้นับเวลายืนยันอัตโนมัติ */
   submittedAt?: number | null
-  /** ผู้ยืนยัน (username) — 'auto' = ระบบยืนยันอัตโนมัติ */
   confirmedBy?: string | null
   confirmedAt?: number | null
+  recurrence?: Recurrence | null
+  seriesSeq?: number | null
+  plannedDate?: string | null
+  pendingChange?: ScheduleChange | null
+  workOrders?: { id: string; code: string; title: string; status: string }[]
 }
 
 /** รายการแบบย่อ + อุปกรณ์ (ใช้ใน Home / My Request / ปฏิทิน) */

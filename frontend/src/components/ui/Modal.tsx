@@ -7,7 +7,6 @@ type ModalProps = {
   open: boolean
   onClose: () => void
   children?: React.ReactNode
-  /** ปุ่มด้านล่าง */
   footer?: React.ReactNode
   wide?: boolean
   className?: string

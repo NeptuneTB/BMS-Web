@@ -3,17 +3,21 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "packages/shared",
     "frontend",
     "backend"
   ],
   "scripts": {
-    "dev:web": "npm run dev -w frontend",
-    "dev:api": "npm run start:dev -w backend",
-    "dev:worker": "npm run start:worker:dev -w backend",
+    "dev:web": "npm run build:shared && npm run dev -w frontend",
+    "dev:api": "npm run build:shared && npm run start:dev -w backend",
+    "dev:worker": "npm run build:shared && npm run start:worker:dev -w backend",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces",
     "test": "npm test -w backend",
-    "format": "prettier --write \"frontend/src/**/*.{ts,tsx}\" \"backend/{src,test}/**/*.ts\""
+    "format": "prettier --write \"frontend/src/**/*.{ts,tsx}\" \"backend/{src,test}/**/*.ts\"",
+    "build:shared": "npm run build -w @bms/shared",
+    "postinstall": "node scripts/build-shared.mjs",
+    "dev:shared": "npm run dev -w @bms/shared"
   },
   "devDependencies": {
     "prettier": "^3.4.2"
