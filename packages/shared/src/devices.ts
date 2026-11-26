@@ -1,9 +1,3 @@
-/**
- * ข้อมูลอุปกรณ์ที่ใช้ร่วมกันทั้ง backend และ frontend
- * - ชนิดข้อมูลอุปกรณ์ / แบบฟอร์มตรวจไฟฟ้า
- * - รายการอุปกรณ์ 17 ตัว (ล็อกไว้ตายตัว) + แบบฟอร์มตรวจ + ตัวเลือก Service
- */
-
 /** หมวดอุปกรณ์ (เมนูซ้าย) */
 export type DeviceCategory = 'ups' | 'battery' | 'chiller' | 'electrical';
 /** ชนิดแบบฟอร์มตรวจ: std = UPS/Battery/Chiller, trafo = หม้อแปลง, mdb = แรงต่ำ, hv = แรงสูง */
@@ -11,14 +5,11 @@ export type FormType = 'std' | 'trafo' | 'mdb' | 'hv';
 
 /** อุปกรณ์ 1 ตัว (UPS 1, Battery 2, หม้อแปลง 1 ฯลฯ) */
 export interface Device {
-  /** รหัส เช่น ups-1, elec-3 */
   id: string;
   cat: DeviceCategory;
   name: string;
-  /** ป้ายแยกอุปกรณ์ชื่อซ้ำ เช่น FCU-01 */
   tag?: string;
   form: FormType;
-  /** มีแถว Detail (Model / S/N) หรือไม่ */
   hasDetail: boolean;
   model: string;
   sn: string;
@@ -32,16 +23,11 @@ export interface InspectionField {
   k: string;
   label: string;
   kind: InspectionFieldKind;
-  /** ระดับย่อหน้า 0 / 1 / 2 */
   level?: number;
   opts?: string[];
-  /** มีตัวเลือก "อื่นๆ" + ช่องกรอก */
   other?: boolean;
-  /** แสดงตัวเลือกเป็น 2 คอลัมน์ */
   cols?: number;
-  /** มีช่องติ๊ก "มีอุปกรณ์" ท้ายชื่อหัวข้อ */
   installed?: boolean;
-  /** มีช่องกรอกข้อความท้ายชื่อหัวข้อ (ใช้คู่กับ installed) */
   otherText?: boolean;
 }
 
@@ -69,17 +55,14 @@ export function devLabel(d: { name: string; tag?: string | null }) {
  * ใช้เป็นข้อมูลตั้งต้นตอนใส่ลงฐานข้อมูล (backend/prisma/seed.ts) และข้อมูลจำลองของหน้าเว็บ (frontend/src/mocks)
  */
 export const DEVICES: readonly Device[] = [
-  // ---- UPS ----
   { id: 'ups-1', cat: 'ups', name: 'UPS 1', form: 'std', hasDetail: true, model: 'Eaton 93PM-100', sn: 'EA93-2201-0457', location: 'ห้อง UPS ชั้น 1' },
   { id: 'ups-2', cat: 'ups', name: 'UPS 2', form: 'std', hasDetail: true, model: 'Eaton 93PM-100', sn: 'EA93-2201-0458', location: 'ห้อง UPS ชั้น 1' },
 
-  // ---- Battery ----
   { id: 'battery-1', cat: 'battery', name: 'Battery 1', form: 'std', hasDetail: true, model: 'GS Battery SW1000 (12V 100Ah x 32)', sn: 'BT-A-23-0101', location: 'ห้องแบตเตอรี่ ชั้น 1' },
   { id: 'battery-2', cat: 'battery', name: 'Battery 2', form: 'std', hasDetail: true, model: 'GS Battery SW1000 (12V 100Ah x 32)', sn: 'BT-A-23-0102', location: 'ห้องแบตเตอรี่ ชั้น 1' },
   { id: 'battery-3', cat: 'battery', name: 'Battery 3', form: 'std', hasDetail: true, model: 'Yuasa REC36-12 (12V 36Ah x 40)', sn: 'BT-B-23-0203', location: 'ห้องแบตเตอรี่ ชั้น 1' },
   { id: 'battery-4', cat: 'battery', name: 'Battery 4', form: 'std', hasDetail: true, model: 'Yuasa REC36-12 (12V 36Ah x 40)', sn: 'BT-B-23-0204', location: 'ห้องแบตเตอรี่ ชั้น 1' },
 
-  // ---- Chiller ----
   { id: 'chiller-1', cat: 'chiller', name: 'Chiller No.1', form: 'std', hasDetail: true, model: 'Carrier 30XA-252', sn: 'CR30-19-004521', location: 'ห้อง Chiller ดาดฟ้า' },
   { id: 'chiller-2', cat: 'chiller', name: 'Chiller No.2', form: 'std', hasDetail: true, model: 'Carrier 30XA-252', sn: 'CR30-19-004522', location: 'ห้อง Chiller ดาดฟ้า' },
   { id: 'chiller-3', cat: 'chiller', name: 'Chilled Water Pump (CHP) and VSD (18.5 kW)', form: 'std', hasDetail: true, model: 'Grundfos NK 80-200 / Danfoss FC-102', sn: 'GF-CHP-20-3318', location: 'ห้องปั๊ม ชั้น 1' },
@@ -88,14 +71,12 @@ export const DEVICES: readonly Device[] = [
   { id: 'chiller-6', cat: 'chiller', name: 'Fan Coil Unit (FCU)', tag: 'FCU-01', form: 'std', hasDetail: true, model: 'Daikin FWF06', sn: 'DK-FCU-0611', location: 'ห้องประชุม ชั้น 2' },
   { id: 'chiller-7', cat: 'chiller', name: 'Fan Coil Unit (FCU)', tag: 'FCU-02', form: 'std', hasDetail: true, model: 'Daikin FWF06', sn: 'DK-FCU-0612', location: 'ห้องควบคุม ชั้น 2' },
 
-  // ---- Electrical (form ตรวจไฟฟ้า: mdb = แรงต่ำ, hv = แรงสูง, trafo = หม้อแปลง) ----
   { id: 'elec-1', cat: 'electrical', name: 'ระบบไฟฟ้าแรงต่ำ MDB', form: 'mdb', hasDetail: false, model: '', sn: '', location: 'ห้องไฟฟ้า ชั้น 1' },
   { id: 'elec-2', cat: 'electrical', name: 'ระบบไฟฟ้าแรงสูง', form: 'hv', hasDetail: false, model: '', sn: '', location: 'หน้าอาคาร (เสาไฟฟ้าแรงสูง)' },
   { id: 'elec-3', cat: 'electrical', name: 'หม้อแปลง 1', form: 'trafo', hasDetail: true, model: 'ABB Resibloc 1000 kVA 22kV/416V', sn: 'TR-ABB-0721-1', location: 'ลานหม้อแปลง ด้านหลังอาคาร' },
   { id: 'elec-4', cat: 'electrical', name: 'หม้อแปลง 2', form: 'trafo', hasDetail: true, model: 'ABB Resibloc 1000 kVA 22kV/416V', sn: 'TR-ABB-0721-2', location: 'ลานหม้อแปลง ด้านหลังอาคาร' },
 ];
 
-/** ฟอร์มตรวจสอบหม้อแปลง 1 และ 2 (FORM_TRAFO) */
 const FORM_TRAFO: InspectionField[] = [
   { k: 'tr', label: 'หม้อแปลง', kind: 'status' },
   { k: 'tr_v', label: 'แรงดัน', level: 1, kind: 'text' },
@@ -151,7 +132,6 @@ const FORM_TRAFO: InspectionField[] = [
   { k: 'cons', label: 'การประกอบคอน', kind: 'status' },
 ];
 
-/** ฟอร์มตรวจสอบระบบไฟฟ้าแรงต่ำ MDB (FORM_MDB) */
 const FORM_MDB: InspectionField[] = [
   {
     k: 'wiring',
@@ -208,7 +188,6 @@ const FORM_MDB: InspectionField[] = [
   },
 ];
 
-/** ฟอร์มตรวจสอบระบบไฟฟ้าแรงสูง (FORM_HV) */
 const FORM_HV: InspectionField[] = [
   { k: 'air', label: 'สายอากาศ', kind: 'header' },
   { k: 'pole', label: 'สภาพเสา', level: 1, kind: 'status' },
@@ -253,7 +232,6 @@ const FORM_HV: InspectionField[] = [
     otherText: true,
   },
 ];
-
 
 /** ฟอร์มตรวจสอบตามชนิด (std ไม่มีฟอร์มตรวจสอบ) */
 export const FORMS: Partial<Record<FormType, readonly InspectionField[]>> = {

@@ -21,7 +21,6 @@ export class AutoConfirmService {
   /** ยืนยันงานที่ครบเวลา — คืนจำนวนที่ยืนยัน */
   async confirmDue(): Promise<number> {
     this.lastRun = Date.now();
-    // ยืนยัน + เขียน outbox (สร้างรอบถัดไป) ในคำสั่งเดียว = transaction เดียว
     const rows = await this.prisma.$queryRaw<{ id: string }[]>`
       WITH done AS (
         UPDATE maintenance_requests

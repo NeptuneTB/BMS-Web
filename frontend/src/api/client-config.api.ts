@@ -5,9 +5,7 @@ import { get } from './client'
 export interface ClientConfig {
   passwordMinLength: number
   maxUploadMb: number
-  /** นามสกุลรูป (ปุ่ม + Image) ไม่มีจุด เช่น 'jpg' */
   imageExtensions: string[]
-  /** นามสกุลไฟล์ (ปุ่ม + File) — ตั้งที่ UPLOAD_FILE_EXTENSIONS */
   fileExtensions: string[]
 }
 

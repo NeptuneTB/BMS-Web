@@ -13,7 +13,6 @@ import { Role } from '../../../common/enums/role.enum.ts';
 
 export class UpdateNotificationRuleDto {
   @IsOptional() @IsBoolean() enabled?: boolean;
-  /** เตือนล่วงหน้ากี่วัน (0 = วันครบกำหนด) */
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(10)

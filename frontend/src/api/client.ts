@@ -1,12 +1,6 @@
 import { env } from '../config/env'
 import type { ApiError } from '../types/api'
 
-/*
- * ตัวเรียก backend จริง (ใช้เมื่อ VITE_USE_MOCK=false)
- * - ล็อกอินเก็บเป็น cookie HttpOnly ที่ backend ตั้งให้ — หน้าเว็บไม่เห็น/ไม่เก็บ token เอง (ห้ามมี secret ฝั่ง browser)
- * - error จาก backend มีข้อความภาษาไทยใน message — โยนเป็น HttpError ให้หน้าเว็บแสดง
- */
-
 /** error จาก backend (status = HTTP status code) */
 export class HttpError extends Error {
   readonly status: number

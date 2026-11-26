@@ -15,9 +15,7 @@ import KvRow from '../KvRow'
 import SectionHeader from '../SectionHeader'
 
 export type RequestPatch = Pick<MaintenanceRecord, 'date' | 'service' | 'description' | 'location' | 'status' | 'autoConfirmHours'> & {
-  /** Model / S/N เก็บที่อุปกรณ์ (เฉพาะอุปกรณ์ที่มีแถว Detail) */
   device?: Pick<Device, 'model' | 'sn'>
-  /** รอบตรวจ (ส่งเฉพาะเมื่อเปลี่ยน — null = ยกเลิกรอบ) */
   recurrenceUnit?: RecurrenceUnit | null
   recurrenceInterval?: number | null
 }
@@ -26,12 +24,9 @@ type RequestSectionProps = {
   record: MaintenanceRecord
   device: Device
   canEdit: boolean
-  /** Admin / Super Admin — ตั้งสถานะ เสร็จสิ้น ได้ */
   canApprove: boolean
   onSave: (patch: RequestPatch) => Promise<void>
-  /** ผู้มีสิทธิ์อนุมัติคำขอเลื่อน / ข้ามรอบ */
   canReviewSchedule?: boolean
-  /** หลังอนุมัติ / ปฏิเสธคำขอ */
   onChanged?: () => void
 }
 
@@ -50,7 +45,6 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
   const [draft, setDraft] = useState<RequestPatch | null>(null)
   const [rec, setRec] = useState({ unit: '' as RecurrenceUnit | '', interval: '1' })
   const [auto, setAuto] = useState(splitHours(r.autoConfirmHours))
-  /** ข้อความผิดพลาดใต้ช่อง Model / S/N / Location (จาก equipmentDetailSchema) */
   const [errors, setErrors] = useState<Partial<Record<'model' | 'sn' | 'location', string>>>({})
   const [saving, setSaving] = useState(false)
   const set = (patch: Partial<RequestPatch>) => setDraft((p) => (p ? { ...p, ...patch } : p))
@@ -90,14 +84,12 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
     set({ autoConfirmHours: next.amount && h > 0 ? h : null })
   }
 
-  // ช่างตั้ง เสร็จสิ้น เองไม่ได้ (ต้องส่งเป็น รอการยืนยัน) — ยกเว้นงานที่เสร็จสิ้นอยู่แล้ว
   const statusOptions = STATUSES.filter((s) => canApprove || !ADMIN_ONLY_STATUSES.includes(s) || s === r.status)
   const due = autoConfirmDue(r)
 
   async function save() {
     if (!draft) return
     if (!draft.date) return toast('กรุณาระบุวันที่', 'err')
-    // ตรวจ Model / S/N / Location ด้วย schema กลาง (อุปกรณ์ที่ไม่มีแถว Detail ส่ง Model / S/N เป็นค่าว่าง)
     const check = equipmentDetailSchema.safeParse({ model: draft.device?.model ?? '', sn: draft.device?.sn ?? '', location: draft.location })
     if (!check.success) {
       const next: typeof errors = {}
@@ -110,7 +102,6 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
     }
     setErrors({})
     const { model, sn, location } = check.data
-    // รอบตรวจ: ส่งเฉพาะเมื่อเปลี่ยน (เปลี่ยนแล้วเริ่มนับชุดใหม่จากรายการนี้)
     const interval = Math.round(Number(rec.interval))
     if (rec.unit && (!interval || interval < 1 || interval > MAX_RECURRENCE_INTERVAL)) return toast(`รอบตรวจต้องเป็น 1–${MAX_RECURRENCE_INTERVAL}`, 'err')
     const recChanged = (rec.unit || null) !== (r.recurrence?.unit ?? null) || (!!rec.unit && interval !== r.recurrence?.interval)
@@ -132,7 +123,6 @@ export default function RequestSection({ record: r, device: d, canEdit, canAppro
           {draft ? (
             <>
               <KvRow label="Date">
-                {/* ช่างเปลี่ยนวันที่เองไม่ได้ — ใช้ More > ขอเลื่อนรอบ */}
                 <input type="date" className="in" value={draft.date} disabled={!canApprove} title={canApprove ? undefined : 'ใช้เมนู More > ขอเลื่อนรอบ'} onChange={(e) => set({ date: e.target.value })} />
               </KvRow>
               {d.hasDetail && draft.device && (

@@ -33,7 +33,6 @@ import {
 type Status = WorkOrderStatus;
 const S = WorkOrderStatus;
 
-/** การเปลี่ยนสถานะที่อนุญาต (ดู README หัวข้อ Work Order) — who: work = ผู้รับมอบหมาย, manage = ผู้มีสิทธิ์จัดการ */
 const ACTIONS = {
   start: {
     from: [S.Open, S.Assigned, S.OnHold],
@@ -94,8 +93,6 @@ export class WorkOrdersService {
     private readonly audit: AuditLogsService,
     private readonly perms: PermissionsService,
   ) {}
-
-  /* ---------- อ่าน ---------- */
 
   async findAll(f: WorkOrderFilterDto, user: AuthUser) {
     const statuses = (f.status ?? '')
@@ -185,8 +182,6 @@ export class WorkOrdersService {
     }));
   }
 
-  /* ---------- สร้าง / แก้ไข ---------- */
-
   async create(dto: CreateWorkOrderDto, actor: AuthUser) {
     const eq = await this.prisma.equipment.findUnique({
       where: { id: dto.equipmentId },
@@ -209,7 +204,6 @@ export class WorkOrdersService {
       await this.assertAssignee(dto.assignedToId);
     }
 
-    // เลขที่ WO-ปี-ลำดับ: ชนกันเมื่อสร้างพร้อมกัน → ลองใหม่
     for (let attempt = 0; ; attempt++) {
       try {
         const w = await this.prisma.$transaction(async (tx) => {
@@ -359,7 +353,6 @@ export class WorkOrdersService {
     const rule = ACTIONS[action];
     const w = await this.getRow(id);
     const manager = can(actor, 'workOrders.manage');
-    // เริ่มงานที่ยังไม่มีคนรับ = รับงานเอง (ต้องมีสิทธิ์ทำงานตาม Work Order)
     const selfAssign =
       action === 'start' && !w.assignedToId && can(actor, 'workOrders.work');
     if (rule.who === 'manage' && !manager)
@@ -448,8 +441,6 @@ export class WorkOrdersService {
       data: { workOrderId: id, actor: actor.username, action: 'comment', note },
     });
   }
-
-  /* ---------- ตัวช่วย ---------- */
 
   private async getRow(id: string) {
     const w = await this.prisma.workOrder.findUnique({ where: { id } });

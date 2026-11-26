@@ -17,7 +17,6 @@ export interface PersonRef {
 /** Work Order (ใบสั่งงานซ่อม) */
 export interface WorkOrder {
   id: string
-  /** เลขที่ เช่น WO-2026-0001 */
   code: string
   equipmentId: string
   equipment: Device
@@ -28,9 +27,7 @@ export interface WorkOrder {
   status: WorkOrderStatus
   assignedTo: PersonRef | null
   createdBy: PersonRef
-  /** YYYY-MM-DD */
   dueDate: string | null
-  /** ผลการซ่อม */
   repairNotes: string
   closedBy: string | null
   closedAt: number | null
@@ -42,7 +39,6 @@ export interface WorkOrder {
 export interface WorkOrderEvent {
   id: string
   actor: string | null
-  /** created | assigned | updated | start | hold | request-close | approve-close | reject-close | close | cancel | comment */
   action: string
   fromStatus: WorkOrderStatus | null
   toStatus: WorkOrderStatus | null

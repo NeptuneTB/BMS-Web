@@ -1,7 +1,3 @@
-/* =====================================================================
-   index.css — สไตล์ทั้งหมดของหน้าเว็บ (ยกมาจาก mockup css/style.css)
-   ตัวแปรสี/ขนาดอยู่ที่ styles/variables.css
-   ===================================================================== */
 * {
   box-sizing: border-box;
 }
@@ -41,7 +37,6 @@ button {
   display: block;
 }
 
-/* ---------- โครงหน้า ---------- */
 .shell {
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
@@ -199,7 +194,6 @@ button {
   margin-top: 4px;
 }
 
-/* ---------- ปุ่ม ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -299,7 +293,6 @@ button {
   background: #eee;
 }
 
-/* ---------- ตารางรายการ (ID | Device) ---------- */
 .list-table {
   width: calc(100% - 36px);
   margin: 0 18px;
@@ -356,7 +349,6 @@ tr.row:focus-visible {
   outline-offset: -2px;
 }
 
-/* ---------- Home ---------- */
 .home-bar {
   display: flex;
   align-items: center;
@@ -387,7 +379,6 @@ tr.row:focus-visible {
   font-size: 18px;
 }
 
-/* ---------- แผงสไลด์ด้านขวา ---------- */
 .panel {
   position: fixed;
   top: var(--topbar-h);
@@ -479,7 +470,6 @@ tr.row:focus-visible {
   justify-items: center;
 }
 
-/* ตารางข้อมูล (ช่องซ้ายเทา ช่องขวาขาว) */
 .kv {
   table-layout: fixed;
   width: calc(100% - 12px);
@@ -556,7 +546,6 @@ tr.row:focus-visible {
   min-height: 84px;
 }
 
-/* ช่องเซ็นชื่อ */
 .sig-canvas {
   width: 100%;
   max-width: 440px;
@@ -576,7 +565,6 @@ tr.row:focus-visible {
   font-size: 14px;
 }
 
-/* ตาราง Inspection (หม้อแปลง / MDB / แรงสูง) */
 .insp-table th.k {
   font-size: 16px;
   padding: 6px 14px;
@@ -645,7 +633,6 @@ tr.row:focus-visible {
   gap: 6px;
 }
 
-/* Report : รูป + เอกสาร */
 .report .sec-head {
   margin-bottom: 14px;
 }
@@ -795,7 +782,6 @@ tr.row:focus-visible {
   height: 24px;
 }
 
-/* ---------- ฟอร์ม ---------- */
 .in {
   font: inherit;
   font-size: 17px;
@@ -893,7 +879,6 @@ textarea.in {
   margin: 4px 0 14px;
 }
 
-/* ---------- My Account ---------- */
 .acc {
   padding: 34px 36px 40px;
 }
@@ -977,7 +962,6 @@ hr.thin {
   opacity: 0.85;
 }
 
-/* ---------- สถานะ (Badge) ---------- */
 .badge {
   display: inline-block;
   padding: 3px 12px;
@@ -1007,7 +991,6 @@ hr.thin {
   color: #666;
 }
 
-/* ---------- ปฏิทิน (ป๊อปอัพเต็มด้านขวาของ Sidebar) ---------- */
 .cal-overlay {
   position: fixed;
   left: var(--sidebar-w);
@@ -1151,7 +1134,6 @@ hr.thin {
   opacity: 0.55;
 }
 
-/* ป๊อปอัพรายละเอียดวันที่ */
 .day-list {
   display: grid;
   gap: 14px;
@@ -1203,7 +1185,6 @@ hr.thin {
   justify-content: flex-end;
 }
 
-/* ---------- Modal / Toast / เมนู ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1461,7 +1442,6 @@ hr.thin {
   margin-top: 2px;
 }
 
-/* ---------- Login ---------- */
 .login-page {
   min-height: 100vh;
   background: var(--bg);
@@ -1520,7 +1500,6 @@ hr.thin {
   font-size: 12px;
 }
 
-/* ---------- จอเล็ก / พิมพ์ ---------- */
 @media (max-width: 900px) {
   .shell {
     grid-template-columns: 1fr;
@@ -1627,7 +1606,6 @@ hr.thin {
   }
 }
 
-/* ---------- กระดิ่ง: อ่านแล้ว / หัว ---------- */
 .notif-head-row {
   display: flex;
   align-items: center;
@@ -1647,7 +1625,6 @@ hr.thin {
   font-weight: 500;
 }
 
-/* ---------- ความเร่งด่วน (Work Order) ---------- */
 .pr-low {
   background: #eef2f5;
   color: #4a5a68;
@@ -1665,7 +1642,6 @@ hr.thin {
   color: #b11c1c;
 }
 
-/* ---------- หน้าใหม่ (Dashboard / Work Order / รายงาน / Settings) ---------- */
 .page-body {
   padding: 0 19px;
 }
@@ -1885,7 +1861,6 @@ button.stat:hover {
   font-size: 14px;
 }
 
-/* ---------- ช่องเลือกอุปกรณ์ (DeviceSelect) ---------- */
 .device-select {
   display: inline-flex;
   align-items: center;
@@ -1898,7 +1873,6 @@ button.stat:hover {
 }
 .device-menu {
   width: 340px;
-  /* ความสูงตายตัว (เปิดลงล่างหรือขึ้นบนก็สูงเท่ากัน) — เกินแล้วเลื่อนดูในกล่อง */
   height: 220px;
   overflow-y: auto;
   padding: 0 0 6px;

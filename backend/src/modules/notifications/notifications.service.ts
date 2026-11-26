@@ -5,7 +5,6 @@ import { PrismaService } from '../../database/prisma.service.ts';
 import { toDevice } from '../equipment/equipment.repository.ts';
 import { NotificationGeneratorService } from './notification-generator.service.ts';
 
-/** แสดงในกระดิ่งกี่รายการล่าสุด */
 const LIST_LIMIT = 50;
 
 /** กระดิ่งแจ้งเตือนของผู้ใช้ (ตาราง notifications — สร้างโดย Worker ตามกฎแจ้งเตือน) */
@@ -19,7 +18,6 @@ export class NotificationsService {
   ) {}
 
   async list(user: AuthUser) {
-    // ล้างแจ้งเตือนที่ล้าสมัย (งานยืนยันแล้ว / เลื่อนวันแล้ว) ทันที ไม่ต้องรอ Worker — เว้นอย่างน้อย 30 วินาที
     if (Date.now() - this.lastCleanup > 30_000) {
       this.lastCleanup = Date.now();
       await this.generator.cleanup().catch(() => undefined);

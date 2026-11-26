@@ -84,7 +84,6 @@ export class AttachmentsService {
       throw new BadRequestException(`ไฟล์ต้องไม่เกิน ${appConfig.maxUploadMb} MB`);
     const name = sanitizeName(file.originalname);
     const ext = extOf(name);
-    // รูป: เฉพาะชนิดที่แสดงในแกลเลอรีได้ / ไฟล์: ตาม UPLOAD_FILE_EXTENSIONS ใน .env
     const allowed =
       kind === 'IMAGE' ? IMAGE_EXTENSIONS : appConfig.uploadFileExtensions;
     const mime = mimeForName(name);
@@ -127,7 +126,7 @@ export class AttachmentsService {
       });
       return toDto(a);
     } catch (e) {
-      await this.storage.deleteObject({ key }).catch(() => undefined); // บันทึก metadata ไม่สำเร็จ → ลบไฟล์ทิ้ง ไม่ให้ค้างบน NAS
+      await this.storage.deleteObject({ key }).catch(() => undefined);
       throw e;
     }
   }
@@ -197,7 +196,6 @@ export function sanitizeName(raw: string) {
     const utf8 = Buffer.from(raw, 'latin1').toString('utf8');
     if (!utf8.includes('�')) name = utf8;
   } catch {
-    /* ใช้ชื่อเดิม */
   }
   name = name.split(/[\\/]/).pop() ?? '';
   // eslint-disable-next-line no-control-regex

@@ -32,7 +32,6 @@ export function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        {/* ---- ตาม mockup ---- */}
         <Route path={ROUTES.home} element={<Home />} />
         <Route path={ROUTES.ups} element={<Ups />} />
         <Route path={ROUTES.battery} element={<Battery />} />
@@ -44,7 +43,6 @@ export function AppRoutes() {
         <Route path={ROUTES.manageUser} element={<ProtectedRoute permission="canManageStaff"><ManageUser /></ProtectedRoute>} />
         <Route path={ROUTES.manageAdmin} element={<ProtectedRoute permission="canManageAdmins"><ManageAdmin /></ProtectedRoute>} />
 
-        {/* ---- งาน / ระบบ ---- */}
         <Route path={ROUTES.dashboard} element={<ProtectedRoute permission="canViewDashboard"><Dashboard /></ProtectedRoute>} />
         <Route path={ROUTES.workOrders} element={<WorkOrders />} />
         <Route path={ROUTES.scheduleChanges} element={<ProtectedRoute permission="canReviewSchedule"><ScheduleChanges /></ProtectedRoute>} />

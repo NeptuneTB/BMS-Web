@@ -4,9 +4,7 @@ import type { RecordStatus } from './record'
 /** งานที่กำลังจะมาถึง (Home) */
 export interface NotificationItem {
   recordId: string
-  /** YYYY-MM-DD */
   date: string
-  /** จำนวนวันจากวันนี้ (0 = วันนี้, ติดลบ = เลยกำหนด) */
   diff: number
   status: RecordStatus
   service: string
@@ -32,9 +30,7 @@ export interface BellNotification {
   body: string
   createdAt: number
   readAt: number | null
-  /** ลิงก์ไปรายการ (Request) */
   request: { id: string; date: string; status: RecordStatus; device: Device } | null
-  /** ลิงก์ไป Work Order */
   workOrder: { id: string; code: string } | null
 }
 
@@ -47,11 +43,8 @@ export interface NotificationList {
 export interface NotificationRule {
   type: NotificationType
   label: string
-  /** ผู้รับ (คำอธิบาย) */
   recipients: string
-  /** ตั้งบทบาทผู้รับได้ */
   roles: boolean
-  /** ตั้งจำนวนวันล่วงหน้าได้ */
   days: boolean
   enabled: boolean
   daysBefore: number[]

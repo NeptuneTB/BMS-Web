@@ -57,18 +57,18 @@ export function matchesFileSignature(buffer: Buffer, mime: string) {
     case KNOWN_FILE_TYPES.zip:
       return (
         startsWith(buffer, [0x50, 0x4b, 0x03, 0x04]) ||
-        startsWith(buffer, [0x50, 0x4b, 0x05, 0x06]) // zip ว่าง
-      ); // ไฟล์ Office รุ่นใหม่ก็เป็น zip
+        startsWith(buffer, [0x50, 0x4b, 0x05, 0x06])
+      );
     case KNOWN_FILE_TYPES.doc:
     case KNOWN_FILE_TYPES.xls:
     case KNOWN_FILE_TYPES.ppt:
       return startsWith(
         buffer,
         [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],
-      ); // Office รุ่นเก่า (OLE)
+      );
     case 'text/csv':
     case 'text/plain':
-      return !buffer.subarray(0, 4096).includes(0); // ข้อความ: ไม่มี byte 0
+      return !buffer.subarray(0, 4096).includes(0);
     default:
       return false;
   }

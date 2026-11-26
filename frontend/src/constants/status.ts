@@ -39,7 +39,6 @@ export const RECURRENCE_UNITS = (Object.keys(RECURRENCE_UNIT_TH) as RecurrenceUn
 /** ข้อความรอบตรวจ เช่น "ทุก 3 เดือน" */
 export { recurrenceLabel }
 
-/* ---------- Work Order ---------- */
 export const WO_STATUS_CLASS: Record<WorkOrderStatus, string> = {
   เปิดงาน: 'st-pending',
   มอบหมายแล้ว: 'st-pending',

@@ -18,10 +18,10 @@ export const ROLE_NAME: Record<Role, string> = {
 export const RECORD_STATUS_TH = {
   PENDING: 'รอดำเนินการ',
   IN_PROGRESS: 'กำลังดำเนินการ',
-  PENDING_CONFIRMATION: 'รอการยืนยัน', // ช่างส่งงานแล้ว รอ Admin ยืนยัน
+  PENDING_CONFIRMATION: 'รอการยืนยัน',
   COMPLETED: 'เสร็จสิ้น',
   CANCELLED: 'ยกเลิก',
-  SKIPPED: 'ข้ามรอบ', // Admin อนุมัติคำขอข้ามรอบ
+  SKIPPED: 'ข้ามรอบ',
 } as const;
 export type RecordStatusCode = keyof typeof RECORD_STATUS_TH;
 export type RecordStatusTh = (typeof RECORD_STATUS_TH)[RecordStatusCode];
@@ -32,7 +32,7 @@ export const WO_STATUS_TH = {
   ASSIGNED: 'มอบหมายแล้ว',
   IN_PROGRESS: 'กำลังดำเนินการ',
   ON_HOLD: 'พักงาน',
-  PENDING_CLOSE_APPROVAL: 'รออนุมัติปิดงาน', // Admin ต้องอนุมัติก่อนปิด
+  PENDING_CLOSE_APPROVAL: 'รออนุมัติปิดงาน',
   CLOSED: 'ปิดงาน',
   CANCELLED: 'ยกเลิก',
 } as const;

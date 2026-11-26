@@ -17,12 +17,10 @@ type AttachmentsSectionProps = {
   images: Attachment[]
   files: Attachment[]
   canEdit: boolean
-  /** ชื่อไฟล์ .zip ตอน Download all = `${zipName}_images.zip` */
   zipName: string
   upload: (kind: AttachmentKind, file: File) => Promise<void>
   download: (a: Attachment) => Promise<Blob | null>
   remove: (a: Attachment) => Promise<void>
-  /** หลังอัปโหลด/ลบไฟล์ (ให้แผงโหลดใหม่) */
   onChanged: () => void
 }
 
@@ -33,9 +31,7 @@ export default function AttachmentsSection({ title, images, files: docs, canEdit
   const [viewIndex, setViewIndex] = useState<number | null>(null)
   const [openDoc, setOpenDoc] = useState<Attachment | null>(null)
   const [toDelete, setToDelete] = useState<Attachment | null>(null)
-  // ขนาด / นามสกุลที่รับ มาจาก .env ของ backend (MAX_UPLOAD_MB, UPLOAD_FILE_EXTENSIONS)
   const cfg = useClientConfig()
-  // รูปรับทุกชนิดที่เบราว์เซอร์เปิดได้ เพราะ attachments.api ย่อเป็น .jpg ก่อนอัปโหลด — ตรวจนามสกุลเฉพาะปุ่ม + File
   const fileExts = cfg.fileExtensions
   const fileAccept = fileExts.map((e) => '.' + e).join(',')
 

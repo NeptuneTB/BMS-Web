@@ -68,7 +68,6 @@ export class AuthController {
   async me(@CurrentUser() user: AuthUser | undefined) {
     if (!user) return null;
     const u = await this.service.me(user.id);
-    // สิทธิ์ตามบทบาท — หน้าเว็บใช้ซ่อน/แสดงเมนู (backend ตรวจซ้ำทุกครั้ง)
     return u ? { ...u, permissions: user.permissions } : null;
   }
 }

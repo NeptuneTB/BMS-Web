@@ -16,7 +16,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('HTTP');
 
   catch(raw: unknown, host: ArgumentsHost) {
-    // error ของ Prisma ที่รู้จัก (ข้อมูลซ้ำ / ไม่พบ / ยังถูกอ้างถึง) → 409 / 404 แทน 500
     const exception = fromPrismaError(raw) ?? raw;
     const res = host.switchToHttp().getResponse<Response>();
     let status = HttpStatus.INTERNAL_SERVER_ERROR;

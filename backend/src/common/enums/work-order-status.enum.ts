@@ -4,7 +4,7 @@ export const WorkOrderStatus = {
   Assigned: 'ASSIGNED',
   InProgress: 'IN_PROGRESS',
   OnHold: 'ON_HOLD',
-  PendingCloseApproval: 'PENDING_CLOSE_APPROVAL', // ช่างขอปิดงาน รอ Admin อนุมัติ
+  PendingCloseApproval: 'PENDING_CLOSE_APPROVAL',
   Closed: 'CLOSED',
   Cancelled: 'CANCELLED',
 } as const;

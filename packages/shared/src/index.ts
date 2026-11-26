@@ -3,4 +3,3 @@ export * from './devices.ts';
 export * from './labels.ts';
 export * from './permissions.ts';
 export * from './validation.ts';
-// บัญชีทดสอบอยู่ที่ '@bms/shared/demo' (แยก entry — ไม่รวมใน index)

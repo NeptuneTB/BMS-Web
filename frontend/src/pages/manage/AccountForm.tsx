@@ -9,7 +9,6 @@ import type { ManageKind, Role } from '../../types/user'
 
 type AccountFormProps = {
   kind: ManageKind
-  /** เพิ่มสำเร็จ (id ของบัญชีใหม่) */
   onDone: (newId: string | null) => void
   onClose: () => void
 }
@@ -39,7 +38,6 @@ export default function AccountForm({ kind, onDone, onClose }: AccountFormProps)
     }
     if (f.password.length < minPw) return toast(`Password อย่างน้อย ${minPw} ตัวอักษร`, 'err')
     const data: UserInput = {
-      // กลุ่ม admin เลือกได้ว่าเป็น Admin หรือ Super Admin (ค่าเริ่มต้น Admin)
       role: f.role || (kind === 'admin' ? 'ADMIN' : MANAGE[kind].roles[0]),
       firstName: f.firstName.trim(),
       lastName: f.lastName.trim(),

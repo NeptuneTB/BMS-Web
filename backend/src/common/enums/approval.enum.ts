@@ -8,7 +8,7 @@ export type ApprovalStatus = (typeof ApprovalStatus)[keyof typeof ApprovalStatus
 
 /** คำขอเปลี่ยนกำหนดรอบตรวจที่ Technician ส่งให้ Admin อนุมัติ */
 export const ScheduleChangeType = {
-  Postpone: 'POSTPONE', // เลื่อนกำหนด
-  Skip: 'SKIP', // ข้ามรอบ
+  Postpone: 'POSTPONE',
+  Skip: 'SKIP',
 } as const;
 export type ScheduleChangeType = (typeof ScheduleChangeType)[keyof typeof ScheduleChangeType];

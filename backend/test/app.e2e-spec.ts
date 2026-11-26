@@ -5,7 +5,6 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.ts';
 import { HttpExceptionFilter } from './../src/common/filters/http-exception.filter.ts';
 
-/** ทดสอบผ่าน HTTP กับฐานข้อมูลจริง — ต้องมีบัญชีทดสอบ (SEED_DEMO_USERS=true npm run prisma:seed -w backend) */
 describe('BMS API (e2e)', () => {
   let app: INestApplication<App>;
 
@@ -46,7 +45,6 @@ describe('BMS API (e2e)', () => {
       .set('Cookie', cookie)
       .expect(200);
     expect(list.body).toHaveLength(17);
-    // Viewer แก้อุปกรณ์ไม่ได้
     await request(app.getHttpServer())
       .patch('/api/v1/equipment/ups-1')
       .set('Cookie', cookie)
@@ -57,7 +55,7 @@ describe('BMS API (e2e)', () => {
   it('รหัสผ่านผิด = 401', () =>
     request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ username: 'no-such-user', password: 'wrong' }) // บัญชีที่ไม่มี: รันซ้ำได้ไม่โดนล็อกบัญชี
+      .send({ username: 'no-such-user', password: 'wrong' })
       .expect(401));
 
   it('สิทธิ์ตามบทบาท: Viewer ดู Work Order / Dashboard ได้ แต่เปิดงาน / ตั้งสิทธิ์ไม่ได้', async () => {

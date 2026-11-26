@@ -20,7 +20,6 @@ export class CreateScheduleChangeDto {
     message: 'ชนิดคำขอต้องเป็น POSTPONE หรือ SKIP',
   })
   type: ScheduleChangeType;
-  /** วันที่ใหม่ (เฉพาะ POSTPONE) */
   @ValidateIf((o: CreateScheduleChangeDto) => o.type === 'POSTPONE')
   @Matches(YMD_RE, { message: 'วันที่ใหม่ต้องเป็นรูปแบบ YYYY-MM-DD' })
   toDate?: string;

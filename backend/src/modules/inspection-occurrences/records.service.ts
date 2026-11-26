@@ -68,8 +68,6 @@ export class RecordsService {
     @Inject(FILE_STORAGE) private readonly storage: FileStorageService,
   ) {}
 
-  /* ---------- อ่าน ---------- */
-
   /** รายการ All Requests (?deviceId=&cat=) เรียงตามวันที่ */
   async findAll(filter: {
     deviceId?: string;
@@ -148,8 +146,6 @@ export class RecordsService {
     return JSON.stringify({ ...r, device }, null, 2);
   }
 
-  /* ---------- สร้าง / แก้ไข ---------- */
-
   /** เพิ่มรายการ — คืน { id } */
   async create(dto: CreateRecordDto, actor: AuthUser) {
     if (!isYmd(dto.date)) throw new BadRequestException('วันที่ไม่ถูกต้อง');
@@ -213,7 +209,6 @@ export class RecordsService {
     const r = await this.getRow(id);
     if (dto.date !== undefined && !isYmd(dto.date))
       throw new BadRequestException('วันที่ไม่ถูกต้อง');
-    // เปลี่ยนวันที่ตรง ๆ ได้เฉพาะผู้มีสิทธิ์ยืนยันงาน — ช่างต้องส่งคำขอเลื่อนรอบให้ Admin อนุมัติ
     if (
       dto.date !== undefined &&
       dto.date !== ymd(r.date) &&
@@ -233,7 +228,6 @@ export class RecordsService {
         ? { autoConfirmHours: dto.autoConfirmHours || null }
         : {}),
     };
-    // เปลี่ยนรอบ → เริ่มชุดใหม่จากรายการนี้ (รอบถัดไปนับจากวันที่ของรายการนี้)
     const recurrenceChanged =
       dto.recurrenceUnit !== undefined &&
       (dto.recurrenceUnit !== r.recurrenceUnit ||
@@ -253,7 +247,6 @@ export class RecordsService {
       Object.assign(data, this.statusChange(r.status, dto.status!, actor));
     await this.prisma.$transaction(async (tx) => {
       if (statusChanged) {
-        // เปลี่ยนเฉพาะเมื่อสถานะยังเป็นค่าเดิม (กันชนกับยืนยันอัตโนมัติ / คนอื่น)
         const n = await tx.maintenanceRequest.updateMany({
           where: { id, status: r.status },
           data: data as Prisma.MaintenanceRequestUncheckedUpdateManyInput,
@@ -320,8 +313,6 @@ export class RecordsService {
       detail: { section },
     });
   }
-
-  /* ---------- สถานะ / การยืนยัน ---------- */
 
   /** Mark as Completed — Admin ปิดงานเป็น เสร็จสิ้น ได้ทันที */
   async markCompleted(id: string, actor: AuthUser) {
@@ -408,8 +399,6 @@ export class RecordsService {
       },
     });
   }
-
-  /* ---------- ตัวช่วย ---------- */
 
   /** ข้อมูลที่ต้องเปลี่ยนเมื่อสถานะเปลี่ยน (กฎเดียวกับ applyStatus ของข้อมูลจำลอง) */
   statusChange(

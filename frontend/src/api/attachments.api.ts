@@ -18,13 +18,10 @@ export async function listAttachments(recordId: string, kind?: AttachmentKind): 
 export async function uploadTo(base: string, kind: AttachmentKind, file: File): Promise<void> {
   let blob: Blob = file
   let name = file.name
-  if (kind === 'image') {
-    try {
-      blob = await downscaleImage(file)
-      name = name.replace(/\.[^.]+$/, '') + '.jpg'
-    } catch {
-      /* ใช้ไฟล์เดิม */
-    }
+  const small = kind === 'image' ? await downscaleImage(file).catch(() => null) : null
+  if (small) {
+    blob = small
+    name = name.replace(/\.[^.]+$/, '') + '.jpg'
   }
   await upload(`${base}/attachments/${kind}`, blob, name)
 }
@@ -44,7 +41,6 @@ export async function downloadAttachment(recordId: string, attachmentId: string)
 /** Download all images / files เป็น .zip */
 export async function downloadAllZip(recordId: string, kind: AttachmentKind): Promise<Blob | null> {
   if (env.useMock) return (await mock()).downloadAllZip(recordId, kind)
-  // หน้าเว็บรวม .zip เองจาก downloadAttachment (ReportSection) — backend ไม่มี endpoint zip
   void recordId
   void kind
   return null

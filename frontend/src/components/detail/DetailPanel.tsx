@@ -21,9 +21,7 @@ import RequestSection, { type RequestPatch } from './sections/RequestSection'
 
 type DetailPanelProps = {
   deviceId: string
-  /** ไม่ระบุ = เปิดรายการที่ใกล้วันนี้ที่สุดของอุปกรณ์ */
   recordId?: string
-  /** เปลี่ยนรายการที่แสดง (เลือกจากปฏิทิน / Duplicate / สร้างใหม่ / ลบ) */
   onSelectRecord: (recordId: string | null) => void
   onClose: () => void
 }
@@ -42,7 +40,6 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
     queryFn: () => getEquipment(deviceId),
   })
 
-  /** โหลดรายการ */
   const { data: record, isLoading: loadingRecord } = useQuery({
     queryKey: [...queryKeys.records, recordId ?? `nearest:${deviceId}`],
     queryFn: () => (recordId ? getRecord(recordId) : getNearestRecord(deviceId)),

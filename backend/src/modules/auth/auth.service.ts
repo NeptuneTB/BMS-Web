@@ -12,7 +12,6 @@ import { AuditLogsService } from '../audit-logs/audit-logs.service.ts';
 import { toPublicUser, UsersRepository } from '../users/users.repository.ts';
 
 const INVALID = 'Username หรือ Password ไม่ถูกต้อง';
-/** จำกัดจำนวนครั้งล็อกอินผิดต่อ IP (นอกเหนือจากล็อกบัญชี) — ด่านแรกอยู่ที่ rate limit ของ Nginx */
 const IP_MAX_FAILURES = 30;
 const IP_WINDOW_MS = 15 * 60 * 1000;
 

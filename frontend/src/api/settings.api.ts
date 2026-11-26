@@ -1,4 +1,3 @@
-/** Settings: กฎแจ้งเตือน + สิทธิ์ตามบทบาท */
 import type { NotificationRule, NotificationType } from '../types/notification'
 import type { Permission, PermissionInfo, RolePermissions } from '../types/permission'
 import type { Role } from '../types/user'

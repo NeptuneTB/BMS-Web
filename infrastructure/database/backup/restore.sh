@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Restore ฐานข้อมูลจากไฟล์ backup.sh (README หัวข้อ Backup / Restore)
-#
-#   restore.sh --verify <ไฟล์.dump>        ทดสอบ: restore ลงฐานข้อมูลชั่วคราว นับแถว แล้วลบทิ้ง — ไม่แตะฐานข้อมูลจริง (ทำทุกเดือน)
-#   restore.sh --yes <ไฟล์.dump>           restore ทับฐานข้อมูลจริง: หยุด api / worker → ลบแล้วสร้างฐานข้อมูลใหม่ → restore → migrate → เปิดกลับ
-#   restore.sh --yes --target-db <ชื่อ> <ไฟล์.dump>   restore ลงฐานข้อมูลชื่ออื่น (ไม่หยุดระบบ) เช่น ดึงข้อมูลบางส่วนกลับมา
-#
-# ไฟล์แนบบน NAS restore แยก (rsync จาก snapshot) — ดู README หัวข้อ Backup / Restore
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -20,7 +13,17 @@ compose() { docker compose -f "$DOCKER_DIR/docker-compose.yml" --env-file "$ENV_
 app() { compose --profile app "$@"; }
 psql_admin() { compose exec -T postgres psql -U "$DB_USER" -d postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
 log() { echo "[restore] $(date -u +%FT%TZ) $*"; }
-usage() { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+# วิธีใช้คำสั่ง
+usage() {
+  cat <<'USAGE'
+Restore ฐานข้อมูลจากไฟล์ของ backup.sh
+
+  restore.sh --verify <ไฟล์.dump>                  ทดสอบ: restore ลงฐานข้อมูลชั่วคราว นับแถว แล้วลบทิ้ง (ไม่แตะฐานข้อมูลจริง)
+  restore.sh --yes <ไฟล์.dump>                     restore ทับฐานข้อมูลจริง: หยุด api / worker → restore → migrate → เปิดกลับ
+  restore.sh --yes --target-db <ชื่อ> <ไฟล์.dump>  restore ลงฐานข้อมูลชื่ออื่น (ไม่หยุดระบบ)
+USAGE
+  exit 2
+}
 
 MODE="" TARGET="$DB_NAME" FILE=""
 while [[ $# -gt 0 ]]; do
@@ -36,7 +39,6 @@ done
 [[ -n "$MODE" && -f "$FILE" ]] || usage
 [[ "$TARGET" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "ชื่อฐานข้อมูลไม่ถูกต้อง: $TARGET" >&2; exit 2; }
 
-# ตรวจ checksum (ถ้ามีไฟล์ .sha256 คู่กัน)
 if [[ -f "$FILE.sha256" ]]; then
   (cd "$(dirname "$FILE")" && sha256sum --check --quiet "$(basename "$FILE").sha256")
   log "checksum ถูกต้อง"

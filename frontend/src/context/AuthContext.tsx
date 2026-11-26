@@ -12,7 +12,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(await authApi.me())
   }, [])
 
-  // ตอนเปิดเว็บ: ถามว่าล็อกอินอยู่หรือไม่
   useEffect(() => {
     authApi
       .me()

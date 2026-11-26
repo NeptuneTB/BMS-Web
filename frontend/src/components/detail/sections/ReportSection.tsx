@@ -5,7 +5,6 @@ import AttachmentsSection from '../AttachmentsSection'
 type ReportSectionProps = {
   record: MaintenanceRecord
   canEdit: boolean
-  /** หลังอัปโหลด/ลบไฟล์ (ให้แผงโหลดใหม่) */
   onChanged: () => void
 }
 

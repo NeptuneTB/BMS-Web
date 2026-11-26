@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-// ลำดับกล่องที่เปิดอยู่ (แผง -> ปฏิทิน -> modal -> เมนู) กด Esc ปิดเฉพาะกล่องบนสุด
 const stack: { current: () => void }[] = []
 
 if (typeof window !== 'undefined') {

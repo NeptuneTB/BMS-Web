@@ -18,7 +18,6 @@ type AppLayoutProps = {
 /** โครงหน้า: Sidebar + Topbar + เนื้อหา (หน้าในเส้นทางย่อยแสดงที่ <Outlet />) */
 export default function AppLayout({ children }: AppLayoutProps) {
   const { pathname } = useLocation()
-  // มือถือ: เปิด/ปิด Sidebar — จำ path ตอนเปิดไว้ เปลี่ยนหน้าแล้วจึงปิดเอง
   const [navOpenAt, setNavOpenAt] = useState<string | null>(null)
   const navOpen = navOpenAt === pathname
   const section = '/' + (pathname.split('/')[1] ?? '')

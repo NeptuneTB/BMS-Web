@@ -14,7 +14,6 @@ import type { WorkOrderPriority } from '../../types/work-order'
 import { devLabel } from '../../utils/labels'
 
 type WorkOrderFormProps = {
-  /** เปิดจากแผงรายละเอียด Request: อุปกรณ์ / Request ที่พบปัญหา */
   equipmentId?: string
   requestId?: string
   onDone: (id: string) => void
@@ -38,7 +37,6 @@ export default function WorkOrderForm({ equipmentId, requestId, onDone, onClose 
   const [busy, setBusy] = useState(false)
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }))
 
-  // อุปกรณ์ที่ส่งมาจาก Request (ล็อกไว้)
   const { data: fixed } = useQuery({
     queryKey: [...queryKeys.equipment, equipmentId],
     queryFn: () => getEquipment(equipmentId!),

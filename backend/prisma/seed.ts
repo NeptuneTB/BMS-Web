@@ -1,12 +1,3 @@
-/**
- * ใส่ข้อมูลตั้งต้นลงฐานข้อมูล — รันซ้ำได้ (idempotent)
- *   npm run prisma:seed -w backend
- *
- * 1. อุปกรณ์ 17 ตัว (รายการล็อกตายตัว): เพิ่มตัวที่ยังไม่มี — ตัวที่มีแล้วอัปเดตแค่ชื่อ/หมวด/ลำดับ ไม่ทับ model / sn / location ที่ผู้ใช้แก้ไว้
- * 2. บัญชี:
- *    - SEED_DEMO_USERS=true → บัญชีทดสอบ 11 บัญชี (เครื่องพัฒนาเท่านั้น)
- *    - ถ้ายังไม่มีบัญชีเลย และตั้ง SEED_ADMIN_USERNAME / SEED_ADMIN_PASSWORD → สร้าง Super Admin คนแรก (เครื่องจริง)
- */
 import bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.ts';
@@ -16,7 +7,6 @@ import { DEMO_ACCOUNTS } from '@bms/shared/demo';
 try {
   process.loadEnvFile('.env');
 } catch {
-  // ไม่มีไฟล์ .env — ใช้ค่าจาก environment
 }
 
 const prisma = new PrismaClient({

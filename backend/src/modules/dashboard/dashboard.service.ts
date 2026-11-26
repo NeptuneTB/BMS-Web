@@ -110,7 +110,6 @@ export class DashboardService {
     const openDev = count(openByDevice, (r: { deviceId: string }) => r.deviceId);
     const overDev = count(overdueByDevice, (r: { deviceId: string }) => r.deviceId);
 
-    // รายหมวด: จำนวนอุปกรณ์ / งานค้าง / เลยกำหนด
     const categories = new Map<string, { cat: string; devices: number; open: number; overdue: number }>();
     for (const d of devices) {
       const c = categories.get(d.cat) ?? { cat: d.cat, devices: 0, open: 0, overdue: 0 };
@@ -141,7 +140,6 @@ export class DashboardService {
         last30Days: {
           total: total30,
           byStatus: last30Count,
-          /** % ของงานที่ถึงกำหนดใน 30 วันล่าสุด แล้ว เสร็จสิ้น (ไม่นับที่ยกเลิก / ข้ามรอบ) */
           completionRate: (() => {
             const base =
               total30 -

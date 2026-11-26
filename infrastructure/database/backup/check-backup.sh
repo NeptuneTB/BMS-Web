@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# ตรวจว่า backup ล่าสุดสำเร็จภายใน MAX_AGE_HOURS (ค่าเริ่มต้น 26 ชม. = RPO 24 ชม. + เผื่อเวลารัน)
-# exit 0 = ปกติ, 1 = เก่าเกิน / ไม่มี backup — ใช้กับ monitoring หรือรันดูเองทุกเช้า
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ENV_FILE="${ENV_FILE:-$HERE/../../docker/.env}"

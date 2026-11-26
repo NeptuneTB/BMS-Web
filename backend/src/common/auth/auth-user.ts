@@ -7,7 +7,6 @@ export interface AuthUser {
   username: string;
   role: Role;
   tokenVersion: number;
-  /** สิทธิ์ของบทบาท ณ ตอนนี้ (ตาราง role_permissions) */
   permissions: Permission[];
 }
 

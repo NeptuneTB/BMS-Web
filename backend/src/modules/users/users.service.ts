@@ -88,7 +88,6 @@ export class UsersService {
       role: dto.role ?? u.role,
       active: dto.active ?? u.active,
     });
-    // ระงับ / เปลี่ยนบทบาท → ตัด session เดิมทันที
     const revoke =
       (dto.active === false && u.active) || (dto.role && dto.role !== u.role);
     const updated = await this.repo.update(id, {

@@ -32,7 +32,6 @@ export default function NotificationBell() {
   const qc = useQueryClient()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
-  /** โหลดแจ้งเตือน (ทุก 1 นาที) */
   const { data } = useQuery({
     queryKey: queryKeys.notifications,
     queryFn: listNotifications,

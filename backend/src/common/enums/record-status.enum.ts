@@ -2,10 +2,10 @@
 export const RecordStatus = {
   Pending: 'PENDING',
   InProgress: 'IN_PROGRESS',
-  PendingConfirmation: 'PENDING_CONFIRMATION', // ช่างส่งงานแล้ว รอ Admin ยืนยัน (หรือยืนยันอัตโนมัติตามเวลาที่ตั้งไว้)
+  PendingConfirmation: 'PENDING_CONFIRMATION',
   Completed: 'COMPLETED',
   Cancelled: 'CANCELLED',
-  Skipped: 'SKIPPED', // ข้ามรอบ (Admin อนุมัติคำขอข้ามรอบ)
+  Skipped: 'SKIPPED',
 } as const;
 export type RecordStatus = (typeof RecordStatus)[keyof typeof RecordStatus];
 

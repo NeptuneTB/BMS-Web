@@ -20,7 +20,6 @@ export interface ScheduleChange {
   requestId: string
   type: 'POSTPONE' | 'SKIP'
   fromDate: string
-  /** วันที่ใหม่ (เฉพาะ POSTPONE) */
   toDate: string | null
   reason: string
   status: 'PENDING' | 'APPROVED' | 'REJECTED'
@@ -35,9 +34,7 @@ export interface ScheduleChange {
 export interface SignatureBlock {
   company: string
   name: string
-  /** data URL ของรูปลายเซ็น ('' = ยังไม่เซ็น) */
   signature: string
-  /** YYYY-MM-DD */
   date: string
 }
 
@@ -45,7 +42,6 @@ export interface SignatureBlock {
 export interface MaintenanceRecord {
   id: string
   deviceId: string
-  /** YYYY-MM-DD */
   date: string
   status: RecordStatus
   service: string
@@ -58,22 +54,14 @@ export interface MaintenanceRecord {
   files: Attachment[]
   createdBy: string
   createdAt: number
-  /** ยืนยันอัตโนมัติเมื่อส่งงานแล้วผ่านไปกี่ชั่วโมง (null / ไม่มี = ต้องให้ Admin ยืนยันเอง) — กำหนดตอนสร้าง Request */
   autoConfirmHours?: number | null
-  /** เวลาที่ช่างส่งงาน (เปลี่ยนเป็น รอการยืนยัน) — ใช้นับเวลายืนยันอัตโนมัติ */
   submittedAt?: number | null
-  /** ผู้ยืนยัน (username) — 'auto' = ระบบยืนยันอัตโนมัติ */
   confirmedBy?: string | null
   confirmedAt?: number | null
-  /** รอบตรวจ (null = ไม่มีรอบ) — รอบถัดไปสร้างอัตโนมัติเมื่อรายการนี้ เสร็จสิ้น / ข้ามรอบ */
   recurrence?: Recurrence | null
-  /** รอบที่เท่าไรในชุด (0 = รอบแรก) */
   seriesSeq?: number | null
-  /** วันที่ตามรอบก่อนเลื่อน */
   plannedDate?: string | null
-  /** คำขอเลื่อน / ข้ามรอบที่รออนุมัติ */
   pendingChange?: ScheduleChange | null
-  /** Work Order ที่เปิดจากรายการนี้ (status เป็นรหัส) */
   workOrders?: { id: string; code: string; title: string; status: string }[]
 }
 

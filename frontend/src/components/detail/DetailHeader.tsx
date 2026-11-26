@@ -12,7 +12,6 @@ type DetailHeaderProps = {
   record: MaintenanceRecord | null
   device: Device | null
   onOpenCalendar: () => void
-  /** เปิดรายการอื่น (หลัง Duplicate) */
   onSelectRecord: (recordId: string | null) => void
   onChanged: () => void
 }

@@ -32,7 +32,6 @@ export type RequestWithDevice = MaintenanceRequest & { device: EquipmentRow };
 export const FULL_INCLUDE = {
   createdBy: { select: { username: true } },
   attachments: { orderBy: { createdAt: 'asc' } },
-  // คำขอเลื่อน / ข้ามรอบ ที่รออนุมัติ (มีได้ทีละ 1)
   scheduleChanges: {
     where: { status: 'PENDING' },
     include: { requestedBy: { select: { username: true } } },

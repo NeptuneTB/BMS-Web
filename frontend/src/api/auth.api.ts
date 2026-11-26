@@ -9,8 +9,8 @@ export async function login(username: string, password: string): Promise<User | 
   try {
     return await post<User>('/auth/login', { username, password })
   } catch (e) {
-    if (e instanceof HttpError && e.status === 401) return null // Username / Password ไม่ถูกต้อง
-    throw e // ถูกระงับ / ถูกล็อกชั่วคราว ฯลฯ — แสดงข้อความจาก backend
+    if (e instanceof HttpError && e.status === 401) return null
+    throw e
   }
 }
 

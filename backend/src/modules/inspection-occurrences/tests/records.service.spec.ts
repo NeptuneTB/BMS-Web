@@ -27,7 +27,6 @@ function setup(row: { status: string } | null = { status: 'PENDING' }) {
   };
   const audit = { record: vi.fn() };
   const autoConfirm = { sweep: vi.fn() };
-  // transaction จำลอง: เรียก callback ด้วย tx ตัวเดียวกัน
   const tx = {
     maintenanceRequest: {
       updateMany: vi.fn().mockResolvedValue({ count: 1 }),
@@ -98,7 +97,6 @@ describe('RecordsService — การเปลี่ยนสถานะ / ก
         confirmedBy: 'admin2',
       }),
     });
-    // ปิดรอบ → เขียน outbox ให้ Worker สร้างรอบถัดไป
     expect(b.outbox.add).toHaveBeenCalledWith(
       b.tx,
       'request.round-closed',
@@ -109,7 +107,7 @@ describe('RecordsService — การเปลี่ยนสถานะ / ก
     );
 
     const c = setup({ status: 'PENDING_CONFIRMATION' });
-    c.tx.maintenanceRequest.updateMany.mockResolvedValue({ count: 0 }); // ระบบยืนยันอัตโนมัติไปก่อนแล้ว
+    c.tx.maintenanceRequest.updateMany.mockResolvedValue({ count: 0 });
     await expect(c.svc.confirm('r1', admin)).rejects.toThrow(/เปลี่ยนไปแล้ว/);
   });
 

@@ -18,9 +18,7 @@ import ScheduleChangeDialog from './ScheduleChangeDialog'
 type MoreMenuProps = {
   record: MaintenanceRecord
   device: Device
-  /** หลังเปลี่ยนสถานะ (ให้แผงโหลดใหม่) */
   onChanged: () => void
-  /** หลังลบรายการ */
   onDeleted: () => void
 }
 
@@ -58,7 +56,6 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
   const isAdmin = perm.canApprove()
   const s = record.status
   const closed = s === 'เสร็จสิ้น' || s === 'ยกเลิก' || s === 'ข้ามรอบ'
-  // เลื่อน / ข้ามรอบ: เฉพาะงานที่ยังไม่เริ่มส่ง และไม่มีคำขอค้างอยู่
   const reviewer = perm.canReviewSchedule()
   const canChange = OPEN_STATUSES.includes(s) && !record.pendingChange && (reviewer || perm.canRequestSchedule())
   const pre = reviewer ? '' : 'ขอ'
@@ -87,18 +84,15 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
       <PopupMenu anchor={anchor} onClose={() => setAnchor(null)}>
         <MenuItem label="Print" onClick={handlePrint} />
         <MenuItem label="Export (.json)" onClick={handleExport} />
-        {/* ช่าง: ส่งงานให้ Admin ยืนยัน */}
         {perm.canSubmit() && !isAdmin && !closed && s !== 'รอการยืนยัน' && (
           <MenuItem label="ส่งงาน (รอการยืนยัน)" onClick={() => run(() => submitForConfirmation(record.id), 'ส่งงานแล้ว — รอ Admin ยืนยัน')} />
         )}
-        {/* Admin: ยืนยัน / ส่งกลับ งานที่ช่างส่งมา */}
         {isAdmin && s === 'รอการยืนยัน' && (
           <>
             <MenuItem label="ยืนยันงาน (เสร็จสิ้น)" onClick={() => run(() => confirmRecord(record.id), 'ยืนยันงานแล้ว — สถานะ เสร็จสิ้น')} />
             <MenuItem label="ส่งกลับให้ช่างแก้ไข" onClick={() => run(() => rejectRecord(record.id), 'ส่งกลับแล้ว — สถานะ กำลังดำเนินการ')} />
           </>
         )}
-        {/* Admin: ปิดงานเองได้ทันที */}
         {isAdmin && !closed && s !== 'รอการยืนยัน' && (
           <MenuItem label="Mark as Completed" onClick={() => run(() => markCompleted(record.id), 'เปลี่ยนสถานะเป็น เสร็จสิ้น')} />
         )}

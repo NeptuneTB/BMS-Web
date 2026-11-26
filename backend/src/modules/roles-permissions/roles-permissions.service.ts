@@ -50,7 +50,6 @@ export class RolesPermissionsService {
     const before = await this.perms.forRole(role);
     const want = new Set(requested as Permission[]);
     for (const p of ALL_PERMISSIONS.filter(isLocked)) {
-      // สิทธิ์ที่ล็อก: ใช้ค่าตั้งต้นเสมอ (กันล็อกตัวเองออกจากหน้านี้)
       if ((PERMISSIONS[p].defaults as readonly Role[]).includes(role))
         want.add(p);
       else want.delete(p);

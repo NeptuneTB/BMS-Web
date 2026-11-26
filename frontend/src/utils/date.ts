@@ -1,8 +1,3 @@
-/*
- * วันที่ฝั่งหน้าเว็บใช้เวลาของเครื่องผู้ใช้ (ช่องเลือกวันที่ / ปฏิทิน) — ต่างจาก backend ที่ใช้ UTC กับคอลัมน์ @db.Date
- * จึงไม่รวมกับ backend/src/common/utils/date.util.ts (มีแค่ fmtDate ที่เป็นข้อความล้วนอยู่ใน @bms/shared)
- */
-
 /** เติม 0 ให้ครบ 2 หลัก */
 export function pad2(n: number) {
   return String(n).padStart(2, '0')

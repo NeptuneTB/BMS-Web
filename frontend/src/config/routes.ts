@@ -2,7 +2,6 @@ import type { DeviceCategory } from '../types/device'
 
 /** path ของทุกหน้า */
 export const ROUTES = {
-  // ---- ตาม mockup ----
   login: '/login',
   home: '/',
   ups: '/ups',
@@ -16,7 +15,6 @@ export const ROUTES = {
   manageTech: '/manage/tech',
   manageUser: '/manage/user',
   manageAdmin: '/manage/admin',
-  // ---- งาน / ระบบ ----
   dashboard: '/dashboard',
   workOrders: '/work-orders',
   scheduleChanges: '/schedule-changes',

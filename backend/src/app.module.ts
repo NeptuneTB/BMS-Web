@@ -21,13 +21,11 @@ import { OutboxModule } from './modules/outbox/outbox.module.ts';
 
 @Module({
   imports: [
-    // ---- Infrastructure ----
     DatabaseModule,
     FileStorageModule,
-    // ---- โมดูลธุรกิจ (รวมโมดูลตาม mockup เข้าแล้ว — ADR-0002) ----
     AuthModule,
-    UsersModule, // เดิม accounts
-    EquipmentModule, // เดิม devices
+    UsersModule,
+    EquipmentModule,
     AttachmentsModule,
     NotificationsModule,
     InspectionOccurrencesModule,
@@ -41,7 +39,6 @@ import { OutboxModule } from './modules/outbox/outbox.module.ts';
     ReportsModule,
   ],
   providers: [
-    // ทุก endpoint ต้องล็อกอิน (ยกเว้น @Public) แล้วตรวจสิทธิ์ตาม @RequirePermissions
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],

@@ -8,7 +8,6 @@ export interface ToastItem {
   leaving: boolean
 }
 
-// ที่เก็บ toast กลาง (เรียก toast() ได้จากทุกที่ ไม่ต้องมี Provider)
 let items: ToastItem[] = []
 let seq = 0
 const listeners = new Set<() => void>()

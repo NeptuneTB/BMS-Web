@@ -6,7 +6,6 @@ import Modal from '../../ui/Modal'
 
 type ImageViewerProps = {
   images: Attachment[]
-  /** รูปที่เปิด (null = ปิด) */
   index: number | null
   onDownload: (a: Attachment) => void
   onClose: () => void

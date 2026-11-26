@@ -9,7 +9,6 @@ import Modal from '../ui/Modal'
 type ScheduleChangeDialogProps = {
   record: MaintenanceRecord
   type: 'POSTPONE' | 'SKIP'
-  /** ผู้มีสิทธิ์อนุมัติ: ยื่นแล้วมีผลทันที */
   direct: boolean
   onClose: () => void
   onDone: () => void

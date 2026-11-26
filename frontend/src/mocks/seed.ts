@@ -1,6 +1,3 @@
-/* =====================================================================
-   ข้อมูลจำลองสำหรับทดสอบระบบ (ยกมาจาก mockup data.js) — ลบทั้งโฟลเดอร์ mocks ได้เมื่อต่อ backend จริง
-   ===================================================================== */
 import type { User } from '../types/user'
 import type { Device, InspectionField, InspectionValue } from '../types/device'
 import type { MaintenanceRecord } from '../types/record'
@@ -18,19 +15,15 @@ export type MockRecord = Omit<MaintenanceRecord, 'images' | 'files'> & { images:
 export interface MockDb {
   version: number
   accounts: MockAccount[]
-  /** ค่าที่แก้ไขได้ของอุปกรณ์ (Model / S/N / Location) */
   devices: Record<string, Pick<Device, 'model' | 'sn' | 'location'>>
   records: MockRecord[]
   seq: { rec: number; acc: number }
 }
 
-/* ---------- อุปกรณ์ / แบบฟอร์มตรวจ / ตัวเลือก Service — ชุดเดียวกับ backend (@bms/shared) ---------- */
 export { DEVICES, FORMS, serviceOptions } from '@bms/shared'
 
-/* ---------- บัญชีตัวอย่าง (รหัสผ่าน: admin1234 / tech1234 / user1234) — ชุดเดียวกับ seed ของ backend ---------- */
 const SEED_ACCOUNTS = DEMO_ACCOUNTS
 
-/* ---------- ไฟล์ตัวอย่าง (mocks/assets) ---------- */
 export const SEED_FILES: Record<string, { name: string; mime: string }> = {
   img_ups: { name: 'UPS front panel.jpg', mime: 'image/jpeg' },
   img_battery: { name: 'Battery bank.jpg', mime: 'image/jpeg' },
@@ -94,23 +87,18 @@ function techOf(id: string) {
   return id.startsWith('chiller') ? 'tech2' : 'tech3'
 }
 
-/** แผนวันตรวจ: [deviceId, เลื่อนเดือน (-1 / 0 / +1), วันที่] */
 const SEED_PLAN: [string, number, number][] = [
-  // เดือนที่แล้ว
   ['ups-1', -1, 3], ['battery-1', -1, 3], ['battery-2', -1, 10], ['battery-3', -1, 17], ['ups-2', -1, 18], ['battery-4', -1, 24],
   ['chiller-5', -1, 5], ['chiller-1', -1, 8], ['elec-1', -1, 9], ['chiller-6', -1, 12], ['chiller-7', -1, 12], ['chiller-2', -1, 15],
   ['elec-2', -1, 16], ['chiller-3', -1, 22], ['chiller-4', -1, 22], ['elec-3', -1, 23], ['elec-4', -1, 23],
-  // เดือนปัจจุบัน
   ['ups-1', 0, 4], ['battery-1', 0, 4], ['ups-2', 0, 5], ['battery-2', 0, 5], ['battery-3', 0, 7],
   ['ups-1', 0, 9], ['battery-4', 0, 9], ['ups-2', 0, 11], ['battery-1', 0, 11], ['ups-2', 0, 20], ['battery-3', 0, 20],
   ['elec-3', 0, 6], ['elec-1', 0, 12], ['chiller-1', 0, 13], ['chiller-2', 0, 14], ['chiller-3', 0, 17], ['elec-4', 0, 18],
   ['chiller-4', 0, 22], ['elec-2', 0, 24], ['chiller-5', 0, 25], ['elec-3', 0, 26], ['chiller-6', 0, 27], ['chiller-7', 0, 28],
-  // เดือนหน้า
   ['ups-1', 1, 2], ['battery-1', 1, 2], ['battery-2', 1, 9], ['battery-3', 1, 16], ['ups-2', 1, 16], ['battery-4', 1, 23],
   ['chiller-1', 1, 6], ['elec-1', 1, 8], ['chiller-6', 1, 10], ['chiller-7', 1, 10], ['chiller-2', 1, 13], ['elec-2', 1, 15],
   ['chiller-3', 1, 20], ['chiller-4', 1, 20], ['elec-3', 1, 22], ['elec-4', 1, 22], ['chiller-5', 1, 27],
 ]
-// รายการที่ user1 / admin1 เป็นผู้แจ้ง (admin1 = Super Admin จึงเห็นในหน้า My Request; Viewer ไม่มีหน้า My Request)
 const USER1_REQUESTS = new Set(['ups-1|0|9', 'battery-1|0|11', 'ups-2|0|20'])
 const ADMIN1_REQUESTS = new Set(['chiller-1|0|13', 'elec-3|0|26', 'chiller-6|1|10'])
 
@@ -171,8 +159,7 @@ export function buildSeed(): MockDb {
   const records: MockRecord[] = SEED_PLAN.map(([devId, off, day], idx) => {
     const dev = DEVICES.find((d) => d.id === devId)!
     const date = dateOf(off, day)
-    const recent = date < today && date >= dateOf(0, now.getDate() - 7) // ผ่านมาไม่เกิน 7 วัน
-    // งานที่เพิ่งผ่านมาบางส่วน = ช่างส่งแล้ว รอ Admin ยืนยัน (ให้เห็นตัวอย่างสถานะ รอการยืนยัน)
+    const recent = date < today && date >= dateOf(0, now.getDate() - 7)
     const status: MaintenanceRecord['status'] =
       recent && idx % 2 === 0 ? 'รอการยืนยัน' : date < today ? 'เสร็จสิ้น' : date === today ? 'กำลังดำเนินการ' : 'รอดำเนินการ'
     const done = status === 'เสร็จสิ้น' || status === 'รอการยืนยัน'
@@ -195,7 +182,6 @@ export function buildSeed(): MockDb {
       files: [],
       createdBy: reqBy,
       createdAt: Date.now() - (SEED_PLAN.length - idx) * 3600e3,
-      // ตั้งยืนยันอัตโนมัติไว้บางรายการ (3 วัน) ที่เหลือ Admin ต้องยืนยันเอง
       autoConfirmHours: idx % 3 === 0 ? 72 : null,
       submittedAt: status === 'รอการยืนยัน' ? Date.now() - 3600e3 : null,
       confirmedBy: status === 'เสร็จสิ้น' ? 'admin1' : null,

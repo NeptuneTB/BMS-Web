@@ -11,5 +11,5 @@ export interface PublicUser {
   jobTitle: string;
   company: string;
   avatar: string;
-  active: boolean; // false = ถูกระงับ
+  active: boolean;
 }

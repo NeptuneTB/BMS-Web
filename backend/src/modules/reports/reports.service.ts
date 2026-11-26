@@ -22,7 +22,6 @@ import type { Report, ReportFormat, ReportSection } from './report.types.ts';
 import { renderPdf } from './renderers/pdf.renderer.ts';
 import { renderXlsx } from './renderers/xlsx.renderer.ts';
 
-/** ดึงข้อมูลช่วงยาวสุดกี่วัน (รายงานประวัติอุปกรณ์) */
 const MAX_RANGE_DAYS = 366 * 5;
 
 const WO_INCLUDE = {

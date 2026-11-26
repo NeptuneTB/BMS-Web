@@ -1,4 +1,3 @@
-/** อุปกรณ์ (backend: โมดูล equipment — เดิม devices) */
 import type { Device, DeviceCategory, FormType, InspectionField } from '../types/device'
 import { env } from '../config/env'
 import { mock } from './mock'

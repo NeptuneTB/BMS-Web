@@ -1,4 +1,3 @@
-/** แปลงรหัสสถานะของ backend <-> ข้อความภาษาไทยที่หน้าเว็บใช้ (ข้อความชุดเดียวกับรายงานของ backend — @bms/shared) */
 import {
   invert,
   RECORD_STATUS_TH,
@@ -21,7 +20,6 @@ export const statusToCode = (s: RecordStatus): RecordStatusCode => TO_CODE[s]
 /** แปลง field status ของ object ที่มาจาก backend */
 export const withThaiStatus = <T extends { status: unknown }>(o: T) => ({ ...o, status: statusToThai(o.status as RecordStatusCode) })
 
-/* ---------- Work Order ---------- */
 const WO_STATUS_CODE = invert(WO_STATUS_TH)
 const WO_PRIORITY_CODE = invert(WO_PRIORITY_TH)
 

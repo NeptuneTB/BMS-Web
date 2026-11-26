@@ -19,6 +19,5 @@ export interface User {
   company: string
   avatar: string
   active: boolean
-  /** สิทธิ์ของบทบาท (จาก backend ตอนล็อกอิน / auth/me) */
   permissions?: Permission[]
 }

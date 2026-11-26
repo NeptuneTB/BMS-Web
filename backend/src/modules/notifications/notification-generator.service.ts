@@ -9,7 +9,6 @@ import type { Prisma } from '../../generated/prisma/client.ts';
 import type { OutboxPayloads } from '../outbox/outbox.events.ts';
 import { NotificationRulesService } from './notification-rules.service.ts';
 
-/** ลบแจ้งเตือนที่อ่านแล้วเมื่อเก่ากว่ากี่วัน */
 const KEEP_READ_DAYS = 90;
 
 /** วันที่แบบเดียวกับหน้าเว็บ: DD-MM-YYYY */
@@ -33,8 +32,6 @@ export class NotificationGeneratorService {
     private readonly prisma: PrismaService,
     private readonly rules: NotificationRulesService,
   ) {}
-
-  /* ---------- จาก event ---------- */
 
   async onRequestSubmitted(
     eventId: string,
@@ -127,8 +124,6 @@ export class NotificationGeneratorService {
     );
   }
 
-  /* ---------- ตรวจตามเวลา (Worker ทุก 15 นาที) ---------- */
-
   /** ใกล้ถึงกำหนด / เลยกำหนด + ล้างแจ้งเตือนที่ไม่ตรงกับสถานะปัจจุบัน — คืนจำนวนที่สร้าง */
   async scanDue(now = new Date()) {
     await this.cleanup();
@@ -168,7 +163,6 @@ export class NotificationGeneratorService {
           overdue.recipientRoles,
         );
       } else if (days >= 0 && dueOn) {
-        // ช่วงที่ตรง = จำนวนวันที่น้อยที่สุดที่ยังไม่น้อยกว่าวันที่เหลือ (เตือนครั้งเดียวต่อช่วง)
         const bucket = thresholds.find((t) => t >= days);
         if (bucket === undefined) continue;
         created += await this.toRoles(
@@ -206,8 +200,6 @@ export class NotificationGeneratorService {
       },
     });
   }
-
-  /* ---------- ตัวช่วย ---------- */
 
   /** ส่งถึงทุกบัญชีที่ใช้งานอยู่ในบทบาทที่กฎกำหนด */
   private async toRoles(
@@ -247,7 +239,6 @@ export class NotificationGeneratorService {
 
   private async insert(type: NotificationType, userIds: string[], n: NewNotification) {
     if (!userIds.length) return 0;
-    // ใกล้ถึงกำหนด: เก็บแค่ข้อความล่าสุดต่อรายการ (ลบช่วงก่อนหน้าที่ยังไม่อ่าน)
     if ((type === 'DUE_SOON' || type === 'OVERDUE') && n.requestId)
       await this.prisma.notification.deleteMany({
         where: {

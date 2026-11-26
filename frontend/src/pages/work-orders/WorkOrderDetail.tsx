@@ -36,7 +36,6 @@ type WorkOrderDetailProps = {
   onClose: () => void
 }
 
-/** ปุ่มเปลี่ยนสถานะ: ข้อความ / ต้องกรอกอะไร */
 const ACTIONS: Record<WorkOrderAction, { label: string; input?: 'note' | 'repair'; ask?: string; variant?: string }> = {
   start: { label: 'เริ่มงาน', variant: 'primary' },
   hold: { label: 'พักงาน', input: 'note', ask: 'เหตุผลที่พักงาน' },
@@ -47,7 +46,6 @@ const ACTIONS: Record<WorkOrderAction, { label: string; input?: 'note' | 'repair
   cancel: { label: 'ยกเลิกงาน', input: 'note', ask: 'เหตุผลที่ยกเลิก', variant: 'danger' },
 }
 
-/** ข้อความในประวัติ */
 const EVENT_LABEL: Record<string, string> = {
   created: 'เปิดงาน',
   assigned: 'มอบหมายงาน',
@@ -123,7 +121,6 @@ export default function WorkOrderDetail({ workOrderId, onClose }: WorkOrderDetai
   const assignee = d.assignedTo?.id === me
   const isOpen = WO_OPEN_STATUSES.includes(d.status)
   const worker = perm.canWorkOnWorkOrder() && (assignee || manager || (!d.assignedTo && d.status === 'เปิดงาน'))
-  // ปุ่มที่กดได้ตามสถานะ + สิทธิ์ (backend ตรวจซ้ำ)
   const available: WorkOrderAction[] = []
   if (worker && ['เปิดงาน', 'มอบหมายแล้ว', 'พักงาน'].includes(d.status)) available.push('start')
   if ((assignee || manager) && d.status === 'กำลังดำเนินการ') available.push('hold', 'request-close')

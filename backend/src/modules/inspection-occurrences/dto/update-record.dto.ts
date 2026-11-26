@@ -46,7 +46,6 @@ export class UpdateRequestSectionDto {
   @Min(0)
   @Max(MAX_AUTO_CONFIRM_HOURS, { message: 'ยืนยันอัตโนมัติได้ไม่เกิน 90 วัน' })
   autoConfirmHours?: number | null;
-  /** รอบตรวจ (null = ยกเลิกรอบ) — เปลี่ยนรอบแล้วเริ่มนับชุดใหม่จากรายการนี้ */
   @IsOptional()
   @IsIn([...Object.values(RecurrenceUnit), null], {
     message: 'หน่วยรอบตรวจต้องเป็น DAY / WEEK / MONTH / YEAR',
@@ -64,7 +63,6 @@ export class UpdateRequestSectionDto {
 export class SignatureBlockDto {
   @Transform(trim) @IsString() @MaxLength(150) company: string;
   @Transform(trim) @IsString() @MaxLength(150) name: string;
-  /** data URL ของรูปลายเซ็น ('' = ยังไม่เซ็น) — จำกัด ~300 KB */
   @IsString()
   @MaxLength(400_000, { message: 'รูปลายเซ็นใหญ่เกินไป' })
   @Matches(/^(|data:image\/(png|jpeg|webp|svg\+xml)[;,].*)$/s, {

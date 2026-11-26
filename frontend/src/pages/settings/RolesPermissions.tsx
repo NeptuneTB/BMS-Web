@@ -14,7 +14,6 @@ export default function RolesPermissions() {
   const qc = useQueryClient()
   const { refresh } = useAuth()
   const { data, error } = useQuery({ queryKey: [...queryKeys.settings, 'roles'], queryFn: getRolePermissions })
-  // แก้ไขที่ยังไม่บันทึก: role -> ชุดสิทธิ์
   const [draft, setDraft] = useState<Partial<Record<Role, Set<Permission>>>>({})
   const [busy, setBusy] = useState(false)
 
@@ -41,7 +40,7 @@ export default function RolesPermissions() {
       toast('บันทึกสิทธิ์แล้ว — มีผลกับผู้ใช้ทุกคนในบทบาทนั้นภายใน 30 วินาที')
       setDraft({})
       await qc.invalidateQueries({ queryKey: queryKeys.settings })
-      await refresh() // สิทธิ์ของตัวเองอาจเปลี่ยน
+      await refresh()
     } catch (e) {
       toast(e instanceof Error ? e.message : 'บันทึกไม่สำเร็จ', 'err')
     } finally {

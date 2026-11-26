@@ -2,7 +2,6 @@ import Icon, { type IconName } from './Icon'
 
 type ButtonProps = {
   children?: React.ReactNode
-  /** class เพิ่ม: primary | blue | danger | small (ใส่หลายตัวได้ เช่น "primary small") */
   variant?: string
   icon?: IconName
   iconSize?: number

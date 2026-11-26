@@ -1,23 +1,29 @@
 #!/usr/bin/env bash
-# จัดการระบบจริง (production) ด้วย docker compose — ใช้ได้ทั้ง Ubuntu และ Windows Server (ใน WSL)
-#
-#   infrastructure/scripts/bms.sh <คำสั่ง>
-#
-#   init                สร้างไฟล์ค่าตั้ง (infrastructure/docker/.env.production + backend/.env.production) พร้อมรหัสผ่าน / secret แบบสุ่ม
-#   deploy              build image → เปิดฐานข้อมูล → migrate → ใส่อุปกรณ์ 17 ตัว → เปิดทั้งระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดตเวอร์ชัน)
-#   create-admin        สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชีเลย)
-#   start | stop        เปิด / ปิดระบบ (ข้อมูลไม่หาย)
-#   restart [service]   เริ่มใหม่ (ทั้งหมด หรือ api / worker / web / postgres / redis)
-#   status              สถานะ container + health check
-#   logs [service]      ดู log ต่อเนื่อง (Ctrl+C ออก)
-#   backup              backup ฐานข้อมูล (+ ไฟล์แนบ ถ้าตั้ง FILES_BACKUP_DIR)
-#   check-backup        backup ล่าสุดไม่เก่ากว่า 26 ชม.
-#   verify-backup <ไฟล์.dump>   ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะฐานข้อมูลจริง)
-#   restore <ไฟล์.dump>         restore ทับฐานข้อมูลจริง (หยุดระบบระหว่างทำ)
-#   psql                เปิด psql เข้าฐานข้อมูล
-#
-# ค่าตั้งอ่านจาก ENV_FILE (ค่าเริ่มต้น infrastructure/docker/.env.production)
 set -Eeuo pipefail
+
+# วิธีใช้คำสั่ง
+usage() {
+  cat <<'USAGE'
+จัดการระบบจริง (production) ด้วย docker compose — ใช้ได้ทั้ง Ubuntu และ Windows Server (ใน WSL)
+
+  infrastructure/scripts/bms.sh <คำสั่ง>
+
+  init                สร้างไฟล์ค่าตั้ง (infrastructure/docker/.env.production + backend/.env.production) พร้อมรหัสผ่าน / secret แบบสุ่ม
+  deploy              build image → เปิดฐานข้อมูล → migrate → ใส่อุปกรณ์ 17 ตัว → เปิดทั้งระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดตเวอร์ชัน)
+  create-admin        สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชีเลย)
+  start | stop        เปิด / ปิดระบบ (ข้อมูลไม่หาย)
+  restart [service]   เริ่มใหม่ (ทั้งหมด หรือ api / worker / web / postgres / redis)
+  status              สถานะ container + health check
+  logs [service]      ดู log ต่อเนื่อง (Ctrl+C ออก)
+  backup              backup ฐานข้อมูล (+ ไฟล์แนบ ถ้าตั้ง FILES_BACKUP_DIR)
+  check-backup        backup ล่าสุดไม่เก่ากว่า 26 ชม.
+  verify-backup <ไฟล์.dump>   ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะฐานข้อมูลจริง)
+  restore <ไฟล์.dump>         restore ทับฐานข้อมูลจริง (หยุดระบบระหว่างทำ)
+  psql                เปิด psql เข้าฐานข้อมูล
+
+ค่าตั้งอ่านจาก ENV_FILE (ค่าเริ่มต้น infrastructure/docker/.env.production)
+USAGE
+}
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -124,5 +130,5 @@ case "${1:-}" in
   verify-backup) need_env; "$BACKUP_SCRIPTS/restore.sh" --verify "${2:?ระบุไฟล์ .dump}" ;;
   restore) need_env; "$BACKUP_SCRIPTS/restore.sh" --yes "${2:?ระบุไฟล์ .dump}" ;;
   psql) need_env; compose exec postgres psql -U "$(env_value POSTGRES_USER)" -d "$(env_value POSTGRES_DB)" ;;
-  *) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) usage; exit 2 ;;
 esac

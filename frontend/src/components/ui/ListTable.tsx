@@ -4,7 +4,6 @@ export type ListRow = { key: string; cells: React.ReactNode[] }
 type ListTableProps = {
   cols: ListColumn[]
   rows: ListRow[]
-  /** แถวที่กำลังเปิดในแผงรายละเอียด (ไฮไลต์) */
   selectedKey?: string | null
   loading?: boolean
   onRowClick?: (key: string) => void

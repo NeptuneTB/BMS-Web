@@ -3,7 +3,6 @@ import NotificationBell from './NotificationBell'
 import ProfileMenu from './ProfileMenu'
 
 type TopbarProps = {
-  /** ปุ่มเมนู (จอเล็ก) */
   onMenu?: () => void
 }
 

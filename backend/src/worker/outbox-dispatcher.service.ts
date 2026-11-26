@@ -15,9 +15,7 @@ import type {
 } from '../modules/outbox/outbox.events.ts';
 import { OutboxService } from '../modules/outbox/outbox.service.ts';
 
-/** ดึง outbox ทุกกี่มิลลิวินาที */
 const POLL_MS = 2000;
-/** processor ลองใหม่กี่ครั้ง (เว้นนานขึ้นเรื่อย ๆ) ก่อนถือว่าล้มเหลว */
 const JOB_ATTEMPTS = 5;
 
 type OutboxJob = { eventId: string; payload: unknown };

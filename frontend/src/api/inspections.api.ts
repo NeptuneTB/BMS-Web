@@ -1,4 +1,3 @@
-/** รอบตรวจ + Request / งานตรวจ / My Request / ปฏิทิน (backend: โมดูล inspection-occurrences — เดิม records + calendar) */
 import type { Device } from '../types/device'
 import type { MaintenanceRecord, RecordSection, RecurrenceUnit, ScheduleChange } from '../types/record'
 import type { NotificationItem } from '../types/notification'
@@ -25,11 +24,9 @@ async function orNull<T>(p: Promise<T>): Promise<T | null> {
   }
 }
 
-/* ---------- Request / งานตรวจ (เดิม records.api) ---------- */
 /** ข้อมูลตอนสร้างรายการ */
 export type RecordInput = Pick<MaintenanceRecord, 'deviceId' | 'date'> &
   Partial<Pick<MaintenanceRecord, 'service' | 'location' | 'description' | 'autoConfirmHours'>> & {
-    /** รอบตรวจ (ไม่ส่ง = ไม่มีรอบ) */
     recurrenceUnit?: RecurrenceUnit | null
     recurrenceInterval?: number | null
   }
@@ -110,7 +107,7 @@ export async function rejectRecord(id: string, note?: string): Promise<void> {
 /** Export */
 export async function exportRecord(id: string, format: string): Promise<Blob | null> {
   if (env.useMock) return (await mock()).exportRecord(id, format)
-  void format // ตอนนี้ส่งออกเป็น JSON อย่างเดียว
+  void format
   return download(`/records/${id}/export`)
 }
 
@@ -120,7 +117,6 @@ export async function deleteRecord(id: string): Promise<void> {
   await del(`/records/${id}`)
 }
 
-/* ---------- My Request (เดิม my-requests.api) ---------- */
 /** Request ที่ตัวเองแจ้ง */
 export async function listMyRequests(): Promise<RecordSummary[]> {
   if (env.useMock) return (await mock()).listMyRequests()
@@ -133,7 +129,6 @@ export async function createMyRequest(data: RecordInput): Promise<string | null>
   return (await post<{ id: string }>('/my-requests', data)).id
 }
 
-/* ---------- ปฏิทิน (เดิม calendar.api) ---------- */
 /** ปฏิทินรายเดือน (month = 1-12) — คืนรายการทั้งเดือน */
 export async function getCalendarMonth(year: number, month: number, deviceId?: string): Promise<RecordSummary[]> {
   if (env.useMock) return (await mock()).getCalendarMonth(year, month, deviceId)
@@ -146,7 +141,6 @@ export async function getCalendarDay(date: string, deviceId?: string): Promise<R
   return (await get<RecordSummary[]>(`/calendar/${date}`, { deviceId })).map(withThaiStatus)
 }
 
-/* ---------- คำขอเลื่อน / ข้ามรอบ ---------- */
 /** ประวัติคำขอของรายการ */
 export async function listScheduleChanges(recordId: string): Promise<ScheduleChange[]> {
   if (env.useMock) return []

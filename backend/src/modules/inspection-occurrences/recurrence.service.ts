@@ -82,7 +82,6 @@ export class RecurrenceService {
       this.logger.log(`สร้างรอบถัดไป ${next.id} (รอบที่ ${seq})`);
       return next.id;
     } catch (e) {
-      // อีก Worker สร้างไปพร้อมกัน → ใช้ของที่มีอยู่
       if (
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2002'

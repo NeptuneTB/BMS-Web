@@ -1,4 +1,3 @@
-/** บัญชีผู้ใช้ (backend: โมดูล users — เดิม accounts) */
 import type { User, Role } from '../types/user'
 import { env } from '../config/env'
 import { mock } from './mock'

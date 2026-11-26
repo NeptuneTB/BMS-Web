@@ -1,10 +1,3 @@
-/* =====================================================================
-   API จำลอง — ทำงานในเบราว์เซอร์ทั้งหมด (เปิดด้วย VITE_USE_MOCK=true)
-   - ข้อมูลเก็บใน localStorage ('bms.mock.db.v2') แก้ไขแล้วยังอยู่หลังรีเฟรช
-   - ไฟล์ที่อัปโหลดเก็บใน IndexedDB ('bms-mock-blobs')
-   - ล้างข้อมูลกลับเป็นชุดเริ่มต้น: เรียก resetMockData() หรือลบ key ใน localStorage
-   ฟังก์ชันในไฟล์นี้มีชื่อ/รูปแบบตรงกับ src/api/*.api.ts
-   ===================================================================== */
 import { CATEGORIES, USERNAME_HINT, USERNAME_RE } from '@bms/shared'
 import { env } from '../config/env'
 import { isAdminRole } from '../constants/manage'
@@ -21,18 +14,16 @@ import type { RecordInput } from '../api/inspections.api'
 import { DEFAULT_CLIENT_CONFIG } from '../api/client-config.api'
 import { buildSeed, DEVICES, FORMS, serviceOptions, type MockAccount, type MockAttachment, type MockDb, type MockRecord } from './seed'
 
-/** รหัสผ่านขั้นต่ำ (ค่าเดียวกับ PASSWORD_MIN_LENGTH เริ่มต้นของ backend) */
 const MIN_PW = DEFAULT_CLIENT_CONFIG.passwordMinLength
 
-const DB_KEY = 'bms.mock.db.v3' // v3: บทบาทเป็น SUPER_ADMIN / ADMIN / TECHNICIAN / VIEWER
-const OLD_DB_KEY = 'bms.mock.db.v2' // v2: ค่าสถานะเป็นภาษาไทย, บทบาทแบบเดิม admin(level) / tech / user
+const DB_KEY = 'bms.mock.db.v3'
+const OLD_DB_KEY = 'bms.mock.db.v2'
 const SESSION_KEY = 'bms.mock.session'
 
 /** หน่วงเวลาเล็กน้อยให้เห็นสถานะ "กำลังโหลด" เหมือนเรียก server จริง */
 const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms))
 const clone = <T,>(v: T): T => structuredClone(v)
 
-/* ---------- localStorage (กันกรณีถูกบล็อก) ---------- */
 const memLs: Record<string, string> = {}
 const ls = {
   get: (k: string) => {
@@ -67,7 +58,6 @@ function load(): MockDb {
       const d = JSON.parse(raw) as MockDb
       if (Array.isArray(d.accounts) && Array.isArray(d.records)) return d
     }
-    // ย้ายข้อมูลจาก v2 (เก็บรายการที่ผู้ใช้แก้ไว้) โดยแปลงบทบาทเดิมเป็นบทบาทใหม่
     const old = ls.get(OLD_DB_KEY)
     if (old) {
       const d = JSON.parse(old) as MockDb
@@ -80,7 +70,7 @@ function load(): MockDb {
       }
     }
   } catch {
-    /* ข้อมูลเสีย -> สร้างใหม่ */
+    ls.del(DB_KEY)
   }
   const d = buildSeed()
   ls.set(DB_KEY, JSON.stringify(d))
@@ -104,7 +94,6 @@ export async function resetMockData() {
   db = load()
 }
 
-/* ---------- ไฟล์ที่อัปโหลด (IndexedDB) ---------- */
 const blobs = (() => {
   const mem = new Map<string, Blob>()
   let dbp: Promise<IDBDatabase> | null = null
@@ -146,7 +135,6 @@ const blobs = (() => {
   }
 })()
 
-/* ---------- ไฟล์ตัวอย่าง: ชื่อไฟล์ใน mocks/assets -> URL ---------- */
 const assetFiles = import.meta.glob('./assets/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const SEED_URL: Record<string, string> = {}
 for (const [path, url] of Object.entries(assetFiles)) SEED_URL[path.replace(/^.*\/|\.[^.]+$/g, '')] = url
@@ -178,7 +166,6 @@ async function attachmentBlob(a: MockAttachment): Promise<Blob | null> {
   return res.ok ? new Blob([await res.arrayBuffer()], { type: a.mime }) : null
 }
 
-/* ---------- ตัวช่วย ---------- */
 const publicAccount = ({ password: _pw, ...a }: MockAccount): User => ({ ...clone(a), permissions: DEFAULT_PERMISSIONS[a.role] })
 const findAccount = (id: string) => db.accounts.find((a) => a.id === id)
 const byUsername = (u: string) => db.accounts.find((a) => a.username.toLowerCase() === u.trim().toLowerCase())
@@ -187,7 +174,6 @@ function currentAccount(): MockAccount | null {
   const u = ls.get(SESSION_KEY)
   const a = u ? db.accounts.find((x) => x.username === u && x.active) : undefined
   if (a) return a
-  // ไม่บังคับล็อกอิน: ใช้ Super Admin (admin1) เป็นผู้ใช้ปัจจุบัน
   return env.authEnabled ? null : (db.accounts.find((x) => x.role === 'SUPER_ADMIN' && x.active) ?? null)
 }
 
@@ -253,9 +239,6 @@ function assertKeepsSuperAdmin(id: string, next: Partial<MockAccount> | null) {
   if (wasSuper && !willSuper && others === 0) throw new Error('ต้องมี Super Admin (ใช้งานอยู่) อย่างน้อย 1 บัญชี')
 }
 
-/* =====================================================================
-   auth.api
-   ===================================================================== */
 export async function login(username: string, password: string): Promise<User | null> {
   await delay()
   const a = byUsername(username)
@@ -275,9 +258,6 @@ export async function me(): Promise<User | null> {
   return a ? publicAccount(a) : null
 }
 
-/* =====================================================================
-   users.api (เดิม accounts)
-   ===================================================================== */
 export async function listUsers(roles?: Role[]): Promise<User[]> {
   await delay()
   return db.accounts.filter((a) => !roles || roles.includes(a.role)).map(publicAccount)
@@ -351,9 +331,6 @@ export async function deleteUser(id: string): Promise<void> {
   save()
 }
 
-/* =====================================================================
-   equipment.api (เดิม devices)
-   ===================================================================== */
 export async function listCategories(): Promise<{ key: DeviceCategory; label: string }[]> {
   return CATEGORIES.map((c) => ({ ...c }))
 }
@@ -383,9 +360,6 @@ export async function getInspectionForm(formType: FormType): Promise<InspectionF
   return clone([...(FORMS[formType] ?? [])])
 }
 
-/* =====================================================================
-   inspections.api — Request (เดิม records)
-   ===================================================================== */
 export async function listRecords(filter?: { deviceId?: string; cat?: string }): Promise<MaintenanceRecord[]> {
   await delay()
   return Promise.all(findRecords(filter).map(toRecord))
@@ -542,9 +516,6 @@ export async function deleteRecord(id: string): Promise<void> {
   save()
 }
 
-/* =====================================================================
-   inspections.api — My Request
-   ===================================================================== */
 export async function listMyRequests(): Promise<RecordSummary[]> {
   await delay()
   const u = currentAccount()
@@ -555,9 +526,6 @@ export async function createMyRequest(data: RecordInput): Promise<string | null>
   return createRecord(data)
 }
 
-/* =====================================================================
-   profile.api
-   ===================================================================== */
 export async function getProfile(): Promise<User | null> {
   return me()
 }
@@ -587,10 +555,6 @@ export async function changePassword(oldPassword: string, newPassword: string): 
   save()
 }
 
-/* =====================================================================
-   notifications.api
-   ===================================================================== */
-/** กระดิ่ง (ข้อมูลจำลอง): แปลงรายการแจ้งเตือนที่คำนวณได้เป็นรูปแบบเดียวกับ backend — สถานะอ่านแล้วเก็บแค่ในหน้าที่เปิดอยู่ */
 const readIds = new Set<string>()
 export async function listNotifications(): Promise<NotificationList> {
   await delay()
@@ -619,9 +583,6 @@ export async function markAllNotificationsRead(): Promise<void> {
   for (const n of (await listNotifications()).items) readIds.add(n.id)
 }
 
-/* =====================================================================
-   inspections.api — ปฏิทิน
-   ===================================================================== */
 export async function getCalendarMonth(year: number, month: number, deviceId?: string): Promise<RecordSummary[]> {
   await delay()
   const prefix = `${year}-${pad2(month)}-`
@@ -637,9 +598,6 @@ export async function getCalendarDay(date: string, deviceId?: string): Promise<R
     .map(toSummary)
 }
 
-/* =====================================================================
-   attachments.api
-   ===================================================================== */
 const listOf = (r: MockRecord, kind: AttachmentKind) => (kind === 'image' ? r.images : r.files)
 
 export async function listAttachments(recordId: string, kind?: AttachmentKind): Promise<Attachment[]> {
@@ -655,14 +613,11 @@ export async function uploadAttachment(recordId: string, kind: AttachmentKind, f
   let blob: Blob = file
   let name = file.name
   let mime = file.type
-  if (kind === 'image') {
-    try {
-      blob = await downscaleImage(file)
-      name = name.replace(/\.[^.]+$/, '') + '.jpg'
-      mime = 'image/jpeg'
-    } catch {
-      /* ย่อไม่ได้ -> ใช้ไฟล์เดิม */
-    }
+  const small = kind === 'image' ? await downscaleImage(file).catch(() => null) : null
+  if (small) {
+    blob = small
+    name = name.replace(/\.[^.]+$/, '') + '.jpg'
+    mime = 'image/jpeg'
   }
   const id = 'U' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
   await blobs.put(id, blob)
@@ -677,7 +632,6 @@ export async function downloadAttachment(recordId: string, attachmentId: string)
 }
 
 export async function downloadAllZip(_recordId: string, _kind: AttachmentKind): Promise<Blob | null> {
-  // หน้าเว็บรวม zip เองจาก downloadAttachment
   return null
 }
 

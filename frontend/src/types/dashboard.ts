@@ -6,7 +6,6 @@ export interface DashboardItem {
   date: string
   status: RecordStatus
   service: string
-  /** จำนวนวันจากวันนี้ (ติดลบ = เลยกำหนด) */
   days: number
   device: Device
 }

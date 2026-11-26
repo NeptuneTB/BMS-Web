@@ -8,7 +8,6 @@ import { useAuth } from './useAuth'
  */
 export function usePermission() {
   const { user: u } = useAuth()
-  // ช่วงยังไม่เปิดระบบล็อกอิน (ข้อมูลจำลอง + VITE_AUTH_ENABLED=false) ให้เห็นทุกเมนู/ทุกปุ่ม
   const all = !env.authEnabled
   const perms = new Set<Permission>(u?.permissions ?? (u ? DEFAULT_PERMISSIONS[u.role] : []))
   const has = (...p: Permission[]) => all || p.some((x) => perms.has(x))

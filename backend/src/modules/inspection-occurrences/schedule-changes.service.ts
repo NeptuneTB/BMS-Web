@@ -67,7 +67,6 @@ export class ScheduleChangesService {
       throw new BadRequestException('วันที่ใหม่ไม่ถูกต้อง');
     const reviewer = can(actor, 'schedule.review');
     const change = await this.prisma.$transaction(async (tx) => {
-      // ล็อกแถว Request กันยื่นคำขอซ้อนพร้อมกัน
       await tx.$queryRaw`SELECT id FROM maintenance_requests WHERE id = ${requestId}::uuid FOR UPDATE`;
       const r = await tx.maintenanceRequest.findUnique({
         where: { id: requestId },
@@ -198,7 +197,6 @@ export class ScheduleChangesService {
           requestId: c.requestId,
         });
     }
-    // แจ้งผู้ยื่น (ถ้าไม่ใช่คนเดียวกับผู้อนุมัติ)
     if (c.requestedById !== actor.id)
       await this.outbox.add(tx, 'schedule-change.reviewed', { changeId: id });
   }

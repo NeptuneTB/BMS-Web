@@ -22,7 +22,6 @@ const PRIORITIES = Object.values(WorkOrderPriority);
 /** เปิด Work Order */
 export class CreateWorkOrderDto {
   @IsString() @MaxLength(50) equipmentId: string;
-  /** Request ที่พบปัญหา (ถ้ามี) */
   @IsOptional() @IsUUID() requestId?: string;
   @Transform(trim)
   @IsString()
@@ -36,7 +35,6 @@ export class CreateWorkOrderDto {
   @IsOptional()
   @Matches(YMD_RE, { message: 'กำหนดเสร็จต้องเป็นรูปแบบ YYYY-MM-DD' })
   dueDate?: string;
-  /** มอบหมายทันที (ต้องมีสิทธิ์จัดการ Work Order) */
   @IsOptional() @IsUUID() assignedToId?: string;
 }
 
@@ -52,7 +50,6 @@ export class UpdateWorkOrderDto {
   @IsOptional()
   @IsIn(PRIORITIES, { message: 'ความเร่งด่วนไม่ถูกต้อง' })
   priority?: WorkOrderPriority;
-  /** null = ไม่มีกำหนด */
   @IsOptional()
   @ValidateIf((_o, v) => v !== null)
   @Matches(YMD_RE, { message: 'กำหนดเสร็จต้องเป็นรูปแบบ YYYY-MM-DD' })
@@ -79,11 +76,9 @@ export class CloseWorkOrderDto {
 
 /** ตัวกรองรายการ */
 export class WorkOrderFilterDto {
-  /** คั่นด้วย , เช่น OPEN,ASSIGNED */
   @IsOptional() @IsString() @MaxLength(200) status?: string;
   @IsOptional() @IsString() @MaxLength(50) equipmentId?: string;
   @IsOptional() @IsUUID() requestId?: string;
-  /** 'me' = งานที่ได้รับมอบหมายให้ตัวเอง */
   @IsOptional() @IsString() @MaxLength(50) assignedTo?: string;
   @IsOptional() @Transform(trim) @IsString() @MaxLength(100) q?: string;
 }

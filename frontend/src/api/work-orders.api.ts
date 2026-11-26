@@ -1,4 +1,3 @@
-/** Work Order (backend: โมดูล work-orders) — สถานะ / ความเร่งด่วนเป็นรหัส แปลงเป็นไทยที่นี่ */
 import type { Attachment, AttachmentKind } from '../types/attachment'
 import type { Assignee, WorkOrder, WorkOrderDetail, WorkOrderPriority, WorkOrderStatus } from '../types/work-order'
 import { env } from '../config/env'
@@ -16,7 +15,6 @@ export interface WorkOrderFilter {
   status?: WorkOrderStatus[]
   equipmentId?: string
   requestId?: string
-  /** 'me' = งานของฉัน */
   assignedTo?: string
   q?: string
 }

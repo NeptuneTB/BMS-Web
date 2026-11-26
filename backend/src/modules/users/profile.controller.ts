@@ -21,7 +21,6 @@ import { ChangePasswordDto } from './dto/change-password.dto.ts';
 import { UpdateProfileDto } from './dto/update-user.dto.ts';
 import { UsersService } from './users.service.ts';
 
-/** ไฟล์ที่ multer รับมา (เก็บในหน่วยความจำ) */
 type UploadedFileLike = { buffer: Buffer; mimetype: string; size: number };
 
 /** My Account: Edit profile + Change password (ทุกบทบาท) */

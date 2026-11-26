@@ -6,6 +6,5 @@ export interface Attachment {
   name: string
   mime: string
   size: number
-  /** URL สำหรับแสดง/เปิดไฟล์ */
   url?: string
 }

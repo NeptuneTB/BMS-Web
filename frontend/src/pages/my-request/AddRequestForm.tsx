@@ -18,7 +18,6 @@ import { todayStr } from '../../utils/date'
 import { devLabel } from '../../utils/labels'
 
 type AddRequestFormProps = {
-  /** บันทึกสำเร็จ (id ของรายการใหม่) */
   onDone: (newId: string | null) => void
   onClose: () => void
 }
@@ -30,11 +29,9 @@ const empty = () => ({
   service: '',
   location: '',
   description: '',
-  // ยืนยันอัตโนมัติ: เมื่อช่างส่งงาน (รอการยืนยัน) แล้วผ่านไปตามเวลานี้ ระบบจะยืนยันเป็น เสร็จสิ้น ให้เอง
   autoConfirm: false,
   autoAmount: '3',
   autoUnit: 'day' as (typeof AUTO_CONFIRM_UNITS)[number]['key'],
-  // รอบตรวจ: ทุก N วัน / สัปดาห์ / เดือน / ปี (นับจากวันที่กำหนด) — ไม่เลือก = ครั้งเดียว
   recurUnit: '' as RecurrenceUnit | '',
   recurInterval: '1',
 })
@@ -52,7 +49,6 @@ export default function AddRequestForm({ onDone, onClose }: AddRequestFormProps)
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
   const set = (patch: Partial<ReturnType<typeof empty>>) => setF((p) => ({ ...p, ...patch }))
 
-  // Device Name ขึ้นอยู่กับ Device (หมวด) ที่เลือก
   const { data: devices = [] } = useQuery({
     queryKey: [...queryKeys.equipment, 'list', f.cat],
     queryFn: () => listEquipment(f.cat as DeviceCategory),

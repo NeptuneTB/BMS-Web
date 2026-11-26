@@ -3,7 +3,6 @@ import PDFDocument from 'pdfkit';
 import { fmtDateTime } from '../report.labels.ts';
 import type { Report, ReportSection } from '../report.types.ts';
 
-/** ฟอนต์ไทย Sarabun (OFL — backend/assets/fonts) */
 const FONT_DIR = new URL('../../../../assets/fonts/', import.meta.url);
 const FONT = fileURLToPath(new URL('Sarabun-Regular.ttf', FONT_DIR));
 const FONT_BOLD = fileURLToPath(new URL('Sarabun-Bold.ttf', FONT_DIR));
@@ -33,7 +32,6 @@ export function renderPdf(report: Report): Promise<Buffer> {
 
   const width = doc.page.width - MARGIN * 2;
 
-  // ---- หัวรายงาน ----
   doc.font('th-bold').fontSize(16).fillColor(PRIMARY).text(report.title);
   doc.moveDown(0.3);
   doc.font('th').fontSize(10).fillColor('#000');
@@ -52,11 +50,9 @@ export function renderPdf(report: Report): Promise<Buffer> {
 
   for (const sec of report.sections) table(doc, sec, width);
 
-  // ---- เลขหน้า ----
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i++) {
     doc.switchToPage(range.start + i);
-    // เขียนในขอบล่าง: ปิดขอบชั่วคราว ไม่ให้ pdfkit ขึ้นหน้าใหม่
     const bottomMargin = doc.page.margins.bottom;
     doc.page.margins.bottom = 0;
     doc

@@ -15,9 +15,7 @@ export const JOBS = {
   autoConfirm: 'auto-confirm-pending-records',
   notificationScan: 'notification-scan-due',
 } as const;
-/** ยืนยันอัตโนมัติทุก 5 นาที */
 const AUTO_CONFIRM_EVERY_MS = 5 * 60 * 1000;
-/** ตรวจกำหนด (ใกล้ถึง / เลยกำหนด) ทุก 15 นาที */
 const NOTIFICATION_SCAN_EVERY_MS = 15 * 60 * 1000;
 
 /**
@@ -49,7 +47,6 @@ export class SchedulerService
       this.logger.error(`งาน ${job?.name} ล้มเหลว: ${err.message}`),
     );
     await this.registerJobs();
-    // ตรวจกำหนดหนึ่งรอบตอนเริ่ม (งานประจำที่ลงทะเบียนไว้แล้วจะรอถึงรอบถัดไป) — ซ้ำไม่ได้เพราะมี dedupe
     void this.notifications
       .scanDue()
       .catch((e) => this.logger.error(`ตรวจกำหนดไม่สำเร็จ: ${String(e)}`));
@@ -94,5 +91,4 @@ export class SchedulerService
     return { confirmed: await this.autoConfirm.confirmDue() };
   }
 
-  // หมายเหตุ: รอบตรวจถัดไปไม่ใช้งานประจำ — สร้างจาก outbox event ตอนรอบก่อนปิด (outbox-dispatcher.service.ts)
 }

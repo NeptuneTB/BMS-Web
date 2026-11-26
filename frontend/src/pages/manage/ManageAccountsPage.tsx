@@ -23,7 +23,6 @@ export default function ManageAccountsPage({ kind }: ManageAccountsPageProps) {
   const { user: me } = useAuth()
   const [panel, setPanel] = useState<PanelState>(null)
 
-  /** โหลดรายการบัญชี */
   const { data: accounts = [], isLoading } = useQuery({
     queryKey: [...queryKeys.users, 'list', kind],
     queryFn: () => listUsers(MANAGE[kind].roles),
