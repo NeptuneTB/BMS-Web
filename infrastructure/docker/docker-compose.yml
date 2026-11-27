@@ -62,6 +62,18 @@ services:
     depends_on: [api]
     restart: unless-stopped
 
+  # เปิดสู่ Internet ผ่าน Cloudflare Tunnel — ทางเลือก: เปิดด้วย TUNNEL=true (bms.sh ใส่ --profile tunnel ให้)
+  # เชื่อมออกไปหา Cloudflare เอง (ไม่ต้องเปิดพอร์ต / ไม่ต้องมี Public IP) — ตั้งปลายทางในหน้า Cloudflare เป็น http://web:8080
+  # ทางเข้าในแลน (http://IP ของ Server) ยังใช้ได้ตามเดิม
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2025.11.1
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on: [web]
+    restart: unless-stopped
+
   # ตรวจระบบ + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน (Uptime Kuma) — ทางเลือก: เปิดด้วย MONITORING=true (bms.sh ใส่ --profile monitor ให้)
   # หน้าตั้งค่าเปิดเฉพาะในเครื่อง (MONITOR_BIND)
   monitor:

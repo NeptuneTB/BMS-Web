@@ -7,11 +7,17 @@ import { parseDuration, signToken } from '../../common/utils/token.util.ts';
  * ออก / ลบ cookie ล็อกอิน
  * - HttpOnly: JavaScript ฝั่งหน้าเว็บอ่าน token ไม่ได้ (กันขโมยผ่าน XSS)
  * - SameSite=Strict: เว็บอื่นส่งคำขอพร้อม cookie นี้ไม่ได้ (กัน CSRF)
- * - Secure: ส่งเฉพาะ HTTPS (production)
+ * - Secure: ส่งเฉพาะ HTTPS — COOKIE_SECURE=auto ตั้งตามคำขอ (เข้าทาง HTTPS ผ่าน Cloudflare Tunnel = Secure, เข้าทาง HTTP ในแลน = ไม่ Secure)
  */
 @Injectable()
 export class SessionService {
-  issue(res: Response, userId: string, tokenVersion: number, _req?: Request) {
+  /** cookie นี้ต้องมี Secure หรือไม่ — auto ดูจากโปรโตคอลที่ผู้ใช้เข้ามา (Nginx ส่งมาใน X-Forwarded-Proto) */
+  isSecure(req?: Pick<Request, 'secure'>): boolean {
+    const mode = appConfig.cookieSecure;
+    return mode === 'auto' ? req?.secure === true : mode;
+  }
+
+  issue(res: Response, userId: string, tokenVersion: number, req?: Request) {
     const ttl = parseDuration(appConfig.jwtExpiresIn);
     const token = signToken(
       {
@@ -23,17 +29,17 @@ export class SessionService {
     );
     res.cookie(appConfig.sessionCookie, token, {
       httpOnly: true,
-      secure: appConfig.cookieSecure,
+      secure: this.isSecure(req),
       sameSite: 'strict',
       path: '/',
       maxAge: ttl * 1000,
     });
   }
 
-  clear(res: Response) {
+  clear(res: Response, req?: Request) {
     res.clearCookie(appConfig.sessionCookie, {
       httpOnly: true,
-      secure: appConfig.cookieSecure,
+      secure: this.isSecure(req),
       sameSite: 'strict',
       path: '/',
     });

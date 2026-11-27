@@ -5,7 +5,7 @@
 - [ภาพรวมการใช้งาน](#ภาพรวมการใช้งาน)
 - [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
 - [ติดตั้งระบบ dev](#ติดตั้งระบบ-dev)
-- [ติดตั้งระบบจริง](#ติดตั้งระบบจริง) — [Ubuntu](#ubuntu--ubuntu-server) / [Windows Server](#windows-server-ผ่าน-wsl2) / [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) / [เปิดสู่ Internet](#เปิดสู่-internet)
+- [ติดตั้งระบบจริง](#ติดตั้งระบบจริง) — [Ubuntu](#ubuntu--ubuntu-server) / [Windows Server](#windows-server-ผ่าน-wsl2) / [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) / [เปิดสู่ Internet](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel)
 - [ดูแลระบบจริง](#ดูแลระบบจริง) — คำสั่ง, อัปเดต, Backup / Restore, [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน), แก้ปัญหา
 - [ค่าตั้ง](#ค่าตั้ง)
 - [สำหรับนักพัฒนา](#สำหรับนักพัฒนา)
@@ -149,7 +149,7 @@ npm run dev:web                                                      # หน้
 
 **ความต้องการขั้นต่ำ**: CPU 2 core, RAM 4 GB (แนะนำ 8 GB), ดิสก์ 20 GB + พื้นที่ไฟล์แนบ (ประมาณรูปละ ~3 MB), เครื่อง build ครั้งแรกต้องต่อ Internet (ดาวน์โหลด image / แพ็กเกจ)
 
-> **HTTP เท่านั้น**: ระบบนี้ไม่เข้ารหัส (ไม่มี HTTPS) รหัสผ่านและข้อมูลวิ่งบนเครือข่ายแบบอ่านได้ — ใช้ในเครือข่ายภายในองค์กร / ผ่าน VPN เท่านั้น **ห้ามเปิดพอร์ตออก Internet**
+> **ในเครือข่ายภายในเป็น HTTP**: ตัว Server ไม่ทำ HTTPS เอง รหัสผ่านและข้อมูลที่วิ่งในแลนจึงไม่ถูกเข้ารหัส — ถ้าจะให้ใช้จาก Internet ให้ใช้ [Cloudflare Tunnel](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel) (HTTPS ที่ Cloudflare) หรือ [VPN (Tailscale)](#เข้าผ่าน-vpn-tailscale) **ห้ามเปิดพอร์ตของ Server ออก Internet ตรงๆ**
 
 ### Ubuntu / Ubuntu Server
 
@@ -273,7 +273,7 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 
 ### เข้าผ่าน VPN (Tailscale)
 
-ให้ผู้ใช้ทั้งในและนอกองค์กรเข้าระบบโดย **ไม่ต้องทำ HTTPS และไม่ต้องเปิดพอร์ตที่ Router** — Tailscale เข้ารหัสข้อมูลระหว่างเครื่องด้วย WireGuard อยู่แล้ว เว็บที่เป็น HTTP จึงไม่ถูกดักอ่านระหว่างทาง ระบบไม่ต้องแก้อะไร (Nginx รับทุกชื่อ, หน้าเว็บกับ API อยู่ origin เดียวกัน, `COOKIE_SECURE=false`)
+ให้ผู้ใช้ทั้งในและนอกองค์กรเข้าระบบโดย **ไม่ต้องทำ HTTPS และไม่ต้องเปิดพอร์ตที่ Router** — Tailscale เข้ารหัสข้อมูลระหว่างเครื่องด้วย WireGuard อยู่แล้ว เว็บที่เป็น HTTP จึงไม่ถูกดักอ่านระหว่างทาง ระบบไม่ต้องแก้อะไร (Nginx รับทุกชื่อ, หน้าเว็บกับ API อยู่ origin เดียวกัน, `COOKIE_SECURE=auto`)
 
 **ฝั่ง Server**
 
@@ -307,23 +307,57 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 
 **ข้อจำกัด**: ทุกเครื่องที่ใช้เว็บต้องลงและ login Tailscale, แผน Free จำกัดจำนวนผู้ใช้ / เครื่อง, Server ต้องออก Internet ได้ (Tailscale ใช้ประสานการเชื่อมต่อ ข้อมูลวิ่งตรงระหว่างเครื่อง)
 
-### เปิดสู่ Internet
+### เปิดสู่ Internet ผ่าน Cloudflare Tunnel
 
-ระบบตั้งไว้สำหรับเครือข่ายภายใน (HTTP) — ถ้าจะเปิดออก Internet ต้องทำเพิ่ม:
+ให้ผู้ใช้ภายนอกเปิด `https://bms.company.co.th` ได้ **โดยไม่ต้องเปิดพอร์ต / ไม่ต้องมี Public IP / ไม่ต้องทำ HTTPS บน Server เอง** — container `tunnel` (cloudflared) เปิดการเชื่อมต่อ**ขาออก**ไปหา Cloudflare แล้ว Cloudflare ส่งคำขอของผู้ใช้ย้อนเข้ามาทางอุโมงค์นั้น ส่วนทางเข้าในแลน (`http://<IP ของ Server>`) **ใช้ได้ตามเดิม**
 
-| สิ่งที่ต้องทำ | ใคร | ทำไม |
-|---|---|---|
-| **เปิด HTTPS** (ใบรับรอง Let's Encrypt ฟรี + ต่ออายุอัตโนมัติ), บังคับ HTTP → HTTPS, `COOKIE_SECURE=true`, เปิด HSTS | นักพัฒนา | HTTP ส่งรหัสผ่าน / session cookie แบบอ่านได้ ใครดักเครือข่ายระหว่างทางก็ขโมยบัญชีได้ — เบราว์เซอร์ยังขึ้น "ไม่ปลอดภัย" ที่หน้าล็อกอิน |
-| **ชื่อโดเมนจริง** เช่น `bms.company.co.th` + DNS สาธารณะชี้ไป Public IP | ฝ่ายไอที | Let's Encrypt ออกใบรับรองให้เฉพาะชื่อที่เข้าถึงได้จาก Internet (ใช้กับ IP หรือ `.local` ไม่ได้) |
-| **Public IP คงที่** + firewall / port forward เฉพาะพอร์ต 80 และ 443 มาที่ Server | ฝ่ายไอที | ห้ามเปิดพอร์ตอื่น (PostgreSQL / Redis เปิดเฉพาะในเครื่องอยู่แล้ว) |
-| Server แยก (ไม่ใช่เครื่องที่ใช้งานอื่น), อัปเดต OS / Docker สม่ำเสมอ | ฝ่ายไอที | ลดความเสี่ยงถ้ามีช่องโหว่ |
-| Super Admin / Admin ใช้รหัสผ่านยาว, ลบบัญชีที่ไม่ใช้, ไม่มีบัญชีทดสอบ (`SEED_DEMO_USERS=false`) | ผู้ดูแลระบบ | บัญชีถูกเดารหัสได้จากทั่วโลก |
-| ตั้งแจ้งเตือนใน Uptime Kuma ([Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน)) + ตัวตรวจจากเครื่องอื่น | ผู้ดูแลระบบ | รู้ตัวเร็วเมื่อมีปัญหา |
-| (แนะนำ) MFA สำหรับ Admin | นักพัฒนา | รหัสผ่านหลุดแล้วยังเข้าไม่ได้ |
+```
+ผู้ใช้ภายนอก ──HTTPS──► Cloudflare ◄──อุโมงค์ขาออก── tunnel ──HTTP:8080──► web (Nginx) ──► api
+ผู้ใช้ในแลน  ──HTTP:80─────────────────────────────────────────────────────► web (Nginx) ──► api
+```
 
-ที่มีอยู่แล้วในระบบ: ล็อกบัญชีเมื่อใส่รหัสผิด 5 ครั้ง, Nginx จำกัดความถี่การล็อกอิน (5 ครั้ง/นาที/IP), cookie HttpOnly + SameSite, security headers, ตรวจเนื้อไฟล์ที่อัปโหลด, ปิด Swagger, ฐานข้อมูล / Redis ไม่เปิดออกนอกเครื่อง
+เป็นทางเลือก (ปิดไว้ตามค่าเริ่มต้น) — เปิดด้วย `TUNNEL=true`
 
-**ทางเลือกที่ไม่ต้องเปิดพอร์ต**: ให้ผู้ใช้นอกองค์กรต่อ **VPN** ขององค์กร (หรือ [Tailscale](#เข้าผ่าน-vpn-tailscale) / WireGuard) แล้วใช้ระบบเหมือนอยู่ในเครือข่ายภายใน — ปลอดภัยกว่าและใช้ระบบปัจจุบัน (HTTP) ได้เลย
+**สิ่งที่ต้องมี**: ชื่อโดเมนจริงที่ย้าย nameserver ไปอยู่ใน Cloudflare (ฟรี) เช่น `company.co.th`, บัญชี Cloudflare (แผน Free ใช้ Tunnel ได้), Server ออก Internet ได้
+
+**ขั้นตอน**
+
+1. **สร้าง Tunnel** ที่ Cloudflare → Zero Trust → Networks → Tunnels → Create a tunnel → เลือก Cloudflared → ตั้งชื่อ เช่น `bms` → คัดลอก **token** (ชื่อเมนูอาจต่างไปเล็กน้อยตามเวอร์ชันของ Cloudflare)
+2. **ตั้งปลายทาง (Public hostname)** ของ Tunnel นั้น: Subdomain `bms`, Domain `company.co.th`, Service Type `HTTP`, URL **`web:8080`** (Cloudflare สร้าง DNS ให้เอง)
+3. **เปิดบน Server**
+   - ติดตั้งใหม่: `bms.sh init` ตอบ `y` ที่ข้อ Cloudflare Tunnel แล้วใส่ชื่อเว็บบน Internet กับ token
+   - ใช้งานอยู่แล้ว: `git pull` → `bms.sh deploy` (Nginx ต้องมีทางเข้า 8080) แล้วแก้ 2 ไฟล์
+     - `infrastructure/docker/.env.production`: `TUNNEL=true` และ `TUNNEL_TOKEN=<token>`
+     - `backend/.env.production`: `CORS_ORIGIN=http://<IP หรือชื่อในแลน>,https://bms.company.co.th` และ `COOKIE_SECURE=auto`
+     - แล้ว `bms.sh stop` และ `bms.sh start`
+4. **ตรวจ**: `bms.sh logs tunnel` ต้องเห็น `Registered tunnel connection` → เปิด `https://bms.company.co.th` จากนอกแลน และ `http://<IP ของ Server>` จากในแลน ต้องล็อกอินได้ทั้งสองทาง
+
+**ที่ระบบจัดการให้เมื่อเปิด Tunnel**
+
+| เรื่อง | ทำงานอย่างไร |
+|---|---|
+| ทางเข้า | Nginx มีสองทางเข้า: พอร์ต 80 (แลน) และพอร์ต 8080 (เฉพาะ container `tunnel` — ไม่เปิดออกนอก Docker) |
+| IP ของผู้ใช้ | ทางเข้า 8080 อ่านจาก header `CF-Connecting-IP` — ทำให้ rate limit ล็อกอิน (5 ครั้ง/นาที) และการล็อกบัญชีนับ**รายคน** ไม่ใช่นับรวมทั้งองค์กร · ทางเข้า 80 **ไม่เชื่อ** header นี้ จึงปลอม IP เลี่ยง limit ไม่ได้ |
+| cookie ล็อกอิน | `COOKIE_SECURE=auto`: เข้าทาง HTTPS (Cloudflare) = `Secure`, เข้าทาง HTTP ในแลน = ไม่ `Secure` (ไม่งั้นล็อกอินทางแลนไม่ติด) |
+| HSTS | ส่งเฉพาะทางเข้า Tunnel (1 ปี) — ไม่กระทบการเข้าทาง IP ในแลน |
+
+**ความปลอดภัยที่ควรเพิ่ม** (เพราะเปิดให้คนทั่วโลกเข้าถึงได้)
+
+- **Cloudflare Access** (Zero Trust → Access → Applications → Self-hosted): ใส่ด่านยืนยันตัวตนก่อนถึงหน้าเว็บ เช่น ส่งรหัสเข้าอีเมลองค์กร (ฟรีถึง 50 คน) — ช่วยมากเพราะระบบยังไม่มี MFA
+- **WAF / Rate limiting rules** ของ Cloudflare: กันบอทและการเดารหัสผ่านก่อนถึง Server
+- Super Admin / Admin ใช้รหัสผ่านยาว, ลบบัญชีที่ไม่ใช้, `SEED_DEMO_USERS=false`, อัปเดต OS / Docker สม่ำเสมอ
+- ตั้งแจ้งเตือนใน Uptime Kuma ([Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน)) — `bms.sh check` ตรวจ container `tunnel` ด้วยเมื่อเปิดอยู่
+
+ที่มีอยู่แล้วในระบบ: ล็อกบัญชีเมื่อใส่รหัสผิด 5 ครั้ง, Nginx จำกัดความถี่การล็อกอิน, cookie HttpOnly + SameSite=Strict, security headers, ตรวจเนื้อไฟล์ที่อัปโหลด, ปิด Swagger, ฐานข้อมูล / Redis ไม่เปิดออกนอกเครื่อง
+
+**ข้อควรรู้**
+
+- Cloudflare **ถอดรหัส HTTPS ที่ปลายทางของเขา** จึงเห็นข้อมูลที่วิ่งผ่าน (รวมรหัสผ่านตอนล็อกอิน) — ถ้าองค์กรรับไม่ได้ ใช้ [VPN (Tailscale)](#เข้าผ่าน-vpn-tailscale) แทน
+- คนนอกแลนเข้าไม่ได้เมื่อ Cloudflare ล่มหรืออินเทอร์เน็ตของ Server ขาด (ในแลนเข้าทาง IP ได้ตามปกติ)
+- ทางในแลนยังเป็น HTTP ไม่เข้ารหัสเหมือนเดิม
+- แผน Free: ส่งไฟล์ได้ครั้งละไม่เกิน 100 MB (ระบบจำกัดที่ 25 MB อยู่แล้ว) และคำขอที่นานเกิน 100 วินาทีจะถูกตัด
+- เลิกใช้: ตั้ง `TUNNEL=false` แล้ว `bms.sh start` (เอา container ออก) และลบ Tunnel ในหน้า Cloudflare — เบราว์เซอร์ที่เคยเข้าชื่อนั้นจะจำว่าต้องใช้ HTTPS (HSTS) ได้นานสูงสุด 1 ปี
+- เปิดพอร์ตออก Internet เองพร้อมทำ HTTPS ที่ Server (Let's Encrypt) ระบบไม่ได้เตรียมไว้ให้ — ใช้ Tunnel หรือ VPN แทน
 
 ---
 
@@ -337,7 +371,7 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 | `deploy` | build → migrate → ใส่อุปกรณ์ → เปิดระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดต) |
 | `create-admin` | สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชี) |
 | `start` / `stop` | เปิด / ปิดระบบ (ข้อมูลไม่หาย) |
-| `restart [api\|worker\|web\|postgres\|redis\|monitor]` | เริ่มใหม่ (`monitor` เมื่อเปิด Monitoring) |
+| `restart [api\|worker\|web\|postgres\|redis\|monitor\|tunnel]` | เริ่มใหม่ (`monitor` / `tunnel` เมื่อเปิดใช้) |
 | `status` | สถานะ container + health check |
 | `logs [service]` | ดู log ต่อเนื่อง |
 | `backup` / `check-backup` | backup / ตรวจว่า backup ล่าสุดไม่เก่ากว่า 26 ชม. |
@@ -410,6 +444,8 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 | อาการ | สาเหตุ / วิธีแก้ |
 |---|---|
 | ได้แจ้งเตือน "BMS ระบบ" | ข้อความแจ้งเตือนบอกสาเหตุ (container ไหนหยุด / งานค้าง / ดิสก์ไหนเต็ม) — แก้ตามแถวด้านล่าง; ถ้าเป็น "No heartbeat" = cron ไม่ได้รัน `bms.sh check` |
+| เปิดผ่านชื่อบน Internet ไม่ได้ (เปิดสู่ Internet ไว้) | `bms.sh logs tunnel` ต้องเห็น `Registered tunnel connection` — ไม่เห็น: token ผิด (`TUNNEL_TOKEN`) หรือ Server ออก Internet ไม่ได้; เห็นแล้วแต่ขึ้น 502 จาก Cloudflare: ปลายทาง (Public hostname) ต้องเป็น `http://web:8080` (ไม่ใช่ `localhost` หรือพอร์ต 80) |
+| ล็อกอินทางชื่อบน Internet ไม่ติด (เข้าทาง IP ในแลนได้) | `COOKIE_SECURE` ใน `backend/.env.production` ต้องเป็น `auto` และแก้แล้วต้อง `bms.sh stop` + `start` — ดูว่าเบราว์เซอร์ไม่บล็อก cookie ของโดเมนนั้น |
 | เปิดเว็บไม่ได้เลย | `bms.sh status` — container หยุด: `bms.sh start`; Windows: ดูว่า Task ใน Task Scheduler ทำงาน / firewall เปิดพอร์ต |
 | 502 Bad Gateway | api ไม่ทำงาน: `bms.sh logs api` — ค่าตั้งผิด (JWT_SECRET สั้นกว่า 32, UPLOAD_FILE_EXTENSIONS ผิด) API จะไม่ยอมเริ่ม; หลังอัปเดตแล้วพัง: `bms.sh deploy` อีกครั้ง |
 | health `database: down` | `bms.sh logs postgres` — ดิสก์เต็ม (`df -h`), รหัสผ่านใน 2 ไฟล์ค่าตั้งไม่ตรงกัน; แก้แล้ว `bms.sh restart` |
@@ -438,6 +474,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 | `WEB_PORT` | พอร์ตเว็บ (80) |
 | `NAS_PATH` | โฟลเดอร์ไฟล์แนบบน Server |
 | `BACKUP_DIR` / `FILES_BACKUP_DIR` / `BACKUP_RETENTION_DAYS` | ที่เก็บ backup / snapshot ไฟล์แนบ (ว่าง = ไม่ทำ) / เก็บกี่วัน (14) |
+| `TUNNEL` / `TUNNEL_TOKEN` | เปิดสู่ Internet ผ่าน Cloudflare Tunnel — `true` / `false` และ token (เป็นความลับ) — ดู [เปิดสู่ Internet](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel) |
 | `MONITORING` | เปิด Monitoring + แจ้งเตือน (Uptime Kuma) — `true` / `false` |
 | `MONITOR_BIND` / `MONITOR_PORT` | หน้า Uptime Kuma (`127.0.0.1` / 3001) |
 | `MONITOR_PUSH_SYSTEM` / `MONITOR_PUSH_BACKUP` | Push URL จาก Kuma (ว่าง = ไม่ส่ง) |
@@ -450,7 +487,8 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 |---|---|---|
 | `JWT_SECRET` | สุ่ม | กุญแจ session (≥ 32 ตัวอักษร) — เปลี่ยน = ทุกคนต้องล็อกอินใหม่ |
 | `JWT_EXPIRES_IN` | `1d` | อายุ session |
-| `COOKIE_SECURE` | `false` | ใช้ HTTP ต้องเป็น false (ถ้าเปิด HTTPS ภายหลังตั้ง true) |
+| `CORS_ORIGIN` | ที่อยู่เว็บ | ที่อยู่ที่ผู้ใช้เปิด คั่นด้วย `,` — เปิด Tunnel ใส่ทั้ง `http://<ในแลน>` และ `https://<ชื่อบน Internet>` |
+| `COOKIE_SECURE` | `auto` | `auto` = `Secure` เมื่อผู้ใช้เข้าทาง HTTPS (Tunnel) ไม่งั้นไม่ใส่ · `true` ตายตัว (เข้าทาง HTTP ในแลนจะล็อกอินไม่ติด) · `false` ไม่ใส่เสมอ |
 | `LOGIN_MAX_FAILURES` / `LOGIN_LOCK_MINUTES` | 5 / 15 | ล็อกบัญชีเมื่อใส่รหัสผิด |
 | `PASSWORD_MIN_LENGTH` | 6 | รหัสผ่านขั้นต่ำ (หน้าเว็บใช้ค่าเดียวกัน) |
 | `MAX_UPLOAD_MB` | 20 | ขนาดไฟล์แนบสูงสุด (Nginx รับได้ 25 MB) |

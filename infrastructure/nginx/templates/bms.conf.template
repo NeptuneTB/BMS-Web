@@ -1,42 +1,36 @@
-# เว็บ BMS ผ่าน HTTP (พอร์ต 80) — / = หน้าเว็บ (static), /api = NestJS API
+# เว็บ BMS — / = หน้าเว็บ (static), /api = NestJS API
 # ${SERVER_NAME} มาจาก DOMAIN ใน infrastructure/docker/.env.production (ว่าง = _ รับทุกชื่อ)
-# default_server: เข้าทาง IP ของ Server ได้เสมอ
-# ถ้าจะเปิด HTTPS ภายหลัง: เพิ่ม server 443 + ใบรับรอง, ตั้ง COOKIE_SECURE=true ใน backend/.env.production
+# ค่าตั้งส่วน location / security headers อยู่ในไฟล์ include ที่ใช้ร่วมกันทั้งสอง server
 
+# 1) เข้าจากเครือข่ายภายใน (HTTP พอร์ต 80) — เข้าทาง IP ของ Server ได้เสมอ (default_server)
 server {
   listen 80 default_server;
   server_name ${SERVER_NAME};
 
-  # security headers (ไม่มี HSTS เพราะใช้ HTTP)
-  add_header X-Content-Type-Options "nosniff" always;
-  add_header X-Frame-Options "SAMEORIGIN" always; # เปิด PDF ในกรอบของหน้าเว็บเราเองได้
-  add_header Referrer-Policy "same-origin" always;
-  add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'" always;
+  # ไม่เชื่อ header ใดๆ เรื่อง IP / โปรโตคอลจากผู้ใช้ — IP ที่เห็นคือ IP ของผู้ใช้จริงในแลน
+  set $fwd_proto $scheme;
 
-  # ไฟล์แนบใหญ่สุด = MAX_UPLOAD_MB (20) + เผื่อ
-  client_max_body_size 25m;
+  include /etc/nginx/conf.d/security-headers.inc;
+  include /etc/nginx/conf.d/bms-locations.inc;
+}
 
-  root /usr/share/nginx/html;
+# 2) ทางเข้าของ Cloudflare Tunnel (พอร์ต 8080 — ไม่เปิดออกนอก Docker, ใช้เฉพาะ container tunnel)
+# ผู้ใช้เข้าทาง HTTPS ที่ Cloudflare แล้วส่งต่อมาที่นี่
+server {
+  listen 8080;
+  server_name _;
 
-  # หน้าเว็บ (SPA): ทุก path ที่ไม่ใช่ไฟล์ -> index.html
-  location / {
-    try_files $uri /index.html;
-  }
-  location /assets/ {
-    expires 30d;
-    add_header Cache-Control "public, immutable";
-  }
+  # เชื่อ CF-Connecting-IP (IP จริงของผู้ใช้) เฉพาะที่มาจากเครือข่ายของ Docker
+  set_real_ip_from 127.0.0.1;
+  set_real_ip_from 10.0.0.0/8;
+  set_real_ip_from 172.16.0.0/12;
+  set_real_ip_from 192.168.0.0/16;
+  real_ip_header CF-Connecting-IP;
 
-  # ล็อกอิน: จำกัดความถี่เข้มกว่าปกติ
-  location = /api/v1/auth/login {
-    limit_req zone=login burst=5 nodelay;
-    proxy_pass http://api:3000;
-    include /etc/nginx/conf.d/proxy-headers.inc;
-  }
+  # ผู้ใช้ต่อมาทาง HTTPS ที่ Cloudflare — ให้ API ตั้ง cookie แบบ Secure
+  set $fwd_proto https;
+  add_header Strict-Transport-Security "max-age=31536000" always;
 
-  location /api/ {
-    limit_req zone=api burst=40 nodelay;
-    proxy_pass http://api:3000;
-    include /etc/nginx/conf.d/proxy-headers.inc;
-  }
+  include /etc/nginx/conf.d/security-headers.inc;
+  include /etc/nginx/conf.d/bms-locations.inc;
 }

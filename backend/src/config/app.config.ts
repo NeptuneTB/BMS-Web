@@ -14,6 +14,16 @@ function parseList(v: string) {
   ];
 }
 
+/** COOKIE_SECURE: true / false ตายตัว หรือ auto = ตั้ง Secure เมื่อผู้ใช้เข้ามาทาง HTTPS (ใช้เมื่อมีทั้งทางเข้า HTTP ในแลนและ HTTPS ผ่าน Cloudflare Tunnel) */
+export type CookieSecureMode = boolean | 'auto';
+
+function parseCookieSecure(v: string | undefined): CookieSecureMode {
+  const s = (v ?? 'auto').trim().toLowerCase();
+  if (s === 'true') return true;
+  if (s === 'false') return false;
+  return 'auto';
+}
+
 export const appConfig = {
   nodeEnv,
   isProduction: nodeEnv === 'production',
@@ -24,7 +34,7 @@ export const appConfig = {
   jwtSecret: process.env.JWT_SECRET ?? 'change-me',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '1d',
   sessionCookie: process.env.SESSION_COOKIE ?? 'bms_session',
-  cookieSecure: process.env.COOKIE_SECURE === 'true',
+  cookieSecure: parseCookieSecure(process.env.COOKIE_SECURE) as CookieSecureMode,
   loginMaxFailures: Number(process.env.LOGIN_MAX_FAILURES ?? 5),
   loginLockMinutes: Number(process.env.LOGIN_LOCK_MINUTES ?? 15),
   passwordMinLength: Number(process.env.PASSWORD_MIN_LENGTH ?? 6),
@@ -44,6 +54,9 @@ export const appConfig = {
 export function assertSafeConfig() {
   if (!Number.isInteger(appConfig.passwordMinLength) || appConfig.passwordMinLength < 1)
     throw new Error('PASSWORD_MIN_LENGTH ต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป');
+  const cookieSecure = (process.env.COOKIE_SECURE ?? 'auto').trim().toLowerCase();
+  if (!['true', 'false', 'auto'].includes(cookieSecure))
+    throw new Error('COOKIE_SECURE ต้องเป็น true, false หรือ auto');
   const unknown = appConfig.uploadFileExtensions.filter(
     (e) => !(e in KNOWN_FILE_TYPES),
   );

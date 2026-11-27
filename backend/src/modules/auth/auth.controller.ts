@@ -58,7 +58,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    this.session.clear(res);
+    this.session.clear(res, req);
     await this.service.logout(user?.username ?? null, req.ip ?? null);
   }
 
