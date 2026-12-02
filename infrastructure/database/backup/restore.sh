@@ -16,11 +16,11 @@ log() { echo "[restore] $(date -u +%FT%TZ) $*"; }
 # วิธีใช้คำสั่ง
 usage() {
   cat <<'USAGE'
-Restore ฐานข้อมูลจากไฟล์ของ backup.sh
+Restore the database from a backup.sh file
 
-  restore.sh --verify <ไฟล์.dump>                  ทดสอบ: restore ลงฐานข้อมูลชั่วคราว นับแถว แล้วลบทิ้ง (ไม่แตะฐานข้อมูลจริง)
-  restore.sh --yes <ไฟล์.dump>                     restore ทับฐานข้อมูลจริง: หยุด api / worker → restore → migrate → เปิดกลับ
-  restore.sh --yes --target-db <ชื่อ> <ไฟล์.dump>  restore ลงฐานข้อมูลชื่ออื่น (ไม่หยุดระบบ)
+  restore.sh --verify <file.dump>                  test: restore into a temporary database, count rows, then drop it (the real database is untouched)
+  restore.sh --yes <file.dump>                     restore over the real database: stop api / worker → restore → migrate → start again
+  restore.sh --yes --target-db <name> <file.dump>  restore into a database with another name (the system keeps running)
 USAGE
   exit 2
 }
@@ -37,11 +37,11 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 [[ -n "$MODE" && -f "$FILE" ]] || usage
-[[ "$TARGET" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "ชื่อฐานข้อมูลไม่ถูกต้อง: $TARGET" >&2; exit 2; }
+[[ "$TARGET" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "Invalid database name: $TARGET" >&2; exit 2; }
 
 if [[ -f "$FILE.sha256" ]]; then
   (cd "$(dirname "$FILE")" && sha256sum --check --quiet "$(basename "$FILE").sha256")
-  log "checksum ถูกต้อง"
+  log "Checksum OK"
 fi
 
 # สร้างฐานข้อมูลเปล่าแล้ว restore (--exit-on-error: พังกลางทาง = หยุด ไม่ได้ข้อมูลครึ่ง ๆ)
@@ -66,27 +66,27 @@ summary() {
 
 if [[ "$MODE" == verify ]]; then
   CHECK_DB="bms_restore_check"
-  log "ทดสอบ restore $FILE → $CHECK_DB (ฐานข้อมูลชั่วคราว)"
+  log "Test restore $FILE → $CHECK_DB (temporary database)"
   trap 'psql_admin -c "DROP DATABASE IF EXISTS \"$CHECK_DB\";" >/dev/null 2>&1 || true' EXIT
   restore_into "$CHECK_DB"
   summary "$CHECK_DB" | sed 's/^/[restore]   /'
-  [[ "$(summary "$CHECK_DB" | awk '$1=="equipment"{print $2}')" -gt 0 ]] || { echo "[restore] FAILED ไม่มีข้อมูลอุปกรณ์" >&2; exit 1; }
-  log "ทดสอบผ่าน — ลบ $CHECK_DB แล้ว"
+  [[ "$(summary "$CHECK_DB" | awk '$1=="equipment"{print $2}')" -gt 0 ]] || { echo "[restore] FAILED no equipment data found" >&2; exit 1; }
+  log "Test passed — $CHECK_DB dropped"
   exit 0
 fi
 
 if [[ "$TARGET" == "$DB_NAME" ]]; then
-  log "restore ทับฐานข้อมูลจริง $DB_NAME จาก $FILE"
-  log "หยุด api / worker (ผู้ใช้จะเข้าระบบไม่ได้ระหว่างนี้)"
+  log "Restoring over the real database $DB_NAME from $FILE"
+  log "Stopping api / worker (users cannot use the system meanwhile)"
   app stop api worker || true
   restore_into "$DB_NAME"
-  log "อัปเดต schema ให้ตรงกับโค้ดปัจจุบัน (prisma migrate deploy)"
+  log "Updating schema to match the current code (prisma migrate deploy)"
   app run --rm api npm run prisma:deploy
   app start api worker
-  log "เปิด api / worker แล้ว"
+  log "api / worker started"
 else
-  log "restore ลงฐานข้อมูลใหม่ $TARGET (ระบบยังทำงานต่อ)"
+  log "Restoring into new database $TARGET (the system keeps running)"
   restore_into "$TARGET"
 fi
 summary "$TARGET" | sed 's/^/[restore]   /'
-log "เสร็จ"
+log "Done"

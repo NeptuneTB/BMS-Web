@@ -1,32 +1,32 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# วิธีใช้คำสั่ง
+# Usage
 usage() {
   cat <<'USAGE'
-จัดการระบบจริง (production) ด้วย docker compose — ใช้ได้ทั้ง Ubuntu และ Windows Server (ใน WSL)
+Manage the production system with docker compose — works on Ubuntu and Windows Server (inside WSL)
 
-  infrastructure/scripts/bms.sh <คำสั่ง>
+  infrastructure/scripts/bms.sh <command>
 
-  init                สร้างไฟล์ค่าตั้ง (infrastructure/docker/.env.production + backend/.env.production) พร้อมรหัสผ่าน / secret แบบสุ่ม
-  deploy              build image → เปิดฐานข้อมูล → migrate → ใส่อุปกรณ์ 17 ตัว → เปิดทั้งระบบ (ใช้ทั้งติดตั้งครั้งแรกและอัปเดตเวอร์ชัน)
-  create-admin        สร้าง Super Admin คนแรก (ใช้ได้ตอนยังไม่มีบัญชีเลย)
-  start | stop        เปิด / ปิดระบบ (ข้อมูลไม่หาย)
-  restart [service]   เริ่มใหม่ (ทั้งหมด หรือ api / worker / web / postgres / redis / monitor)
+  init                create the config files (infrastructure/docker/.env.production + backend/.env.production) with random passwords / secrets
+  deploy              build images → start database → migrate → seed 17 equipment items → start everything (use for first install and for updates)
+  create-admin        create the first Super Admin (only when no accounts exist yet)
+  start | stop        start / stop the system (data is kept)
+  restart [service]   restart (all, or api / worker / web / postgres / redis / monitor)
 
-ทางเลือก (เปิด / ปิดด้วยค่าใน ENV_FILE แล้ว start):
-  MONITORING=true / false   Monitoring + แจ้งเตือน (Uptime Kuma)
-  TUNNEL=true / false       เปิดสู่ Internet ผ่าน Cloudflare Tunnel (ต้องใส่ TUNNEL_TOKEN)
-  status              สถานะ container + health check
-  logs [service]      ดู log ต่อเนื่อง (Ctrl+C ออก)
-  backup              backup ฐานข้อมูล (+ ไฟล์แนบ ถ้าตั้ง FILES_BACKUP_DIR)
-  check-backup        backup ล่าสุดไม่เก่ากว่า 26 ชม.
-  check               ตรวจระบบ (health / container / งานค้าง / ดิสก์) — ถ้าเปิด Monitoring ส่งสถานะไป Uptime Kuma (cron ทุก 5 นาที)
-  verify-backup <ไฟล์.dump>   ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะฐานข้อมูลจริง)
-  restore <ไฟล์.dump>         restore ทับฐานข้อมูลจริง (หยุดระบบระหว่างทำ)
-  psql                เปิด psql เข้าฐานข้อมูล
+Options (set in ENV_FILE, then run start):
+  MONITORING=true / false   Monitoring + alerts (Uptime Kuma)
+  TUNNEL=true / false       expose to the Internet via Cloudflare Tunnel (requires TUNNEL_TOKEN)
+  status              container status + health check
+  logs [service]      follow logs (Ctrl+C to exit)
+  backup              back up the database (+ attachments if FILES_BACKUP_DIR is set)
+  check-backup        verify the latest backup is no older than 26 hours
+  check               check the system (health / containers / stuck jobs / disk) — pushes status to Uptime Kuma if Monitoring is on (cron every 5 min)
+  verify-backup <file.dump>   test restore into a temporary database (the real database is untouched)
+  restore <file.dump>         restore over the real database (the system is stopped meanwhile)
+  psql                open psql on the database
 
-ค่าตั้งอ่านจาก ENV_FILE (ค่าเริ่มต้น infrastructure/docker/.env.production)
+Settings are read from ENV_FILE (default infrastructure/docker/.env.production)
 USAGE
 }
 
@@ -58,13 +58,13 @@ sync_optional() {
 log() { echo "[bms] $*"; }
 die() { echo "[bms] $*" >&2; exit 1; }
 need_env() {
-  [[ -f "$ENV_FILE" && -f "$BACKEND_ENV" ]] || die "ยังไม่มีไฟล์ค่าตั้ง — รัน: $0 init"
+  [[ -f "$ENV_FILE" && -f "$BACKEND_ENV" ]] || die "Config files not found — run: $0 init"
 }
 env_value() { grep -E "^$1=" "$ENV_FILE" | tail -1 | cut -d= -f2-; }
 # TUNNEL=true ต้องมี TUNNEL_TOKEN (ไม่งั้น container tunnel เปิดแล้วล้มซ้ำ ๆ)
 need_tunnel_token() {
   tunnel_on || return 0
-  [[ -n "$(env_value TUNNEL_TOKEN)" ]] || die "TUNNEL=true แต่ยังไม่ได้ใส่ TUNNEL_TOKEN ใน $ENV_FILE (รับ token จากหน้า Cloudflare Zero Trust > Networks > Tunnels) หรือตั้ง TUNNEL=false"
+  [[ -n "$(env_value TUNNEL_TOKEN)" ]] || die "TUNNEL=true but TUNNEL_TOKEN is not set in $ENV_FILE (get the token from Cloudflare Zero Trust > Networks > Tunnels) — or set TUNNEL=false"
 }
 web_port() { local p; p="$(env_value WEB_PORT)"; echo "${p:-80}"; }
 
@@ -76,33 +76,33 @@ wait_db() {
     compose exec -T postgres pg_isready -U "${user:-bms}" -d "${db:-building_maintenance}" >/dev/null 2>&1 && return 0
     sleep 2
   done
-  die "PostgreSQL ไม่พร้อมภายใน 60 วินาที — ดู: $0 logs postgres"
+  die "PostgreSQL not ready within 60 seconds — see: $0 logs postgres"
 }
 
 cmd_init() {
-  [[ -f "$ENV_FILE" || -f "$BACKEND_ENV" ]] && die "มีไฟล์ค่าตั้งอยู่แล้ว ($ENV_FILE / $BACKEND_ENV) — ลบเองก่อนถ้าต้องการสร้างใหม่ (secret เปลี่ยน = ผู้ใช้ต้องล็อกอินใหม่, รหัสผ่านฐานข้อมูลเดิมจะใช้ไม่ได้)"
-  command -v openssl >/dev/null || die "ต้องติดตั้ง openssl ก่อน (sudo apt install openssl)"
+  [[ -f "$ENV_FILE" || -f "$BACKEND_ENV" ]] && die "Config files already exist ($ENV_FILE / $BACKEND_ENV) — delete them yourself to regenerate (a new secret forces all users to log in again, and the old database password will no longer work)"
+  command -v openssl >/dev/null || die "openssl is required (sudo apt install openssl)"
   local domain nas port backup files monitoring tunnel public token pgpw jwt origin
-  read -rp "ชื่อเว็บ (domain) เช่น bms.company.local (เว้นว่าง = เข้าด้วย IP ของ Server) []: " domain
-  read -rp "โฟลเดอร์เก็บไฟล์แนบ (path ที่ mount NAS ไว้) [/mnt/nas/bms-files]: " nas
+  read -rp "Web domain, e.g. bms.company.local (blank = access by server IP) []: " domain
+  read -rp "Attachments folder (path where the NAS is mounted, or a local folder) [/mnt/nas/bms-files]: " nas
   nas="${nas:-/mnt/nas/bms-files}"
-  read -rp "พอร์ตเว็บ (HTTP) [80]: " port
+  read -rp "Web port (HTTP) [80]: " port
   port="${port:-80}"
-  read -rp "โฟลเดอร์เก็บ backup ฐานข้อมูล [/srv/backup/bms]: " backup
+  read -rp "Database backup folder [/srv/backup/bms]: " backup
   backup="${backup:-/srv/backup/bms}"
-  read -rp "โฟลเดอร์เก็บ snapshot ไฟล์แนบ (เว้นว่าง = ไม่ทำ, ใช้ snapshot ของ NAS แทน) []: " files
-  read -rp "เปิด Monitoring + แจ้งเตือนเมื่อระบบล่ม / backup ไม่ผ่าน (Uptime Kuma) [Y/n]: " monitoring
+  read -rp "Attachments snapshot folder (blank = skip, rely on NAS snapshots) []: " files
+  read -rp "Enable Monitoring + alerts when the system is down / a backup fails (Uptime Kuma) [Y/n]: " monitoring
   [[ "${monitoring,,}" == n* ]] && monitoring=false || monitoring=true
-  read -rp "เปิดสู่ Internet ผ่าน Cloudflare Tunnel (ต้องมีโดเมนใน Cloudflare — ดู README) [y/N]: " tunnel
+  read -rp "Expose to the Internet via Cloudflare Tunnel (requires a domain on Cloudflare — see README) [y/N]: " tunnel
   [[ "${tunnel,,}" == y* ]] && tunnel=true || tunnel=false
   public=""; token=""
   if [[ "$tunnel" == true ]]; then
-    read -rp "  ชื่อเว็บบน Internet เช่น bms.company.co.th: " public
+    read -rp "  Public hostname, e.g. bms.company.co.th: " public
     public="${public#http://}"; public="${public#https://}"; public="${public%/}"
     if [[ -z "$public" ]]; then
-      log "ไม่ได้ระบุชื่อเว็บ — ข้ามการเปิดสู่ Internet"; tunnel=false
+      log "No hostname given — skipping Internet exposure"; tunnel=false
     else
-      read -rsp "  Tunnel token (ซ่อนขณะพิมพ์ — เว้นว่างได้ แล้วใส่ใน $ENV_FILE ทีหลัง): " token; echo
+      read -rsp "  Tunnel token (hidden while typing — may be left blank and added to $ENV_FILE later): " token; echo
     fi
   fi
   origin="http://${domain:-localhost}"
@@ -112,12 +112,12 @@ cmd_init() {
   jwt="$(openssl rand -hex 32)"
   ( umask 077
     cat >"$ENV_FILE" <<EOF
-# ค่าตั้ง docker compose ของระบบจริง — สร้างโดย bms.sh init (ไม่ commit)
+# docker compose settings for production — generated by bms.sh init (do not commit)
 COMPOSE_PROJECT_NAME=bms-prod
 POSTGRES_DB=building_maintenance
 POSTGRES_USER=bms
 POSTGRES_PASSWORD=$pgpw
-# พอร์ต PostgreSQL / Redis เปิดเฉพาะ 127.0.0.1 ของ Server (ไม่ออกเครือข่าย)
+# PostgreSQL / Redis ports are bound to the server's 127.0.0.1 only (not exposed to the network)
 POSTGRES_PORT=5434
 REDIS_PORT=6380
 DOMAIN=$domain
@@ -143,22 +143,22 @@ EOF
       -e "s|^FILE_STORAGE_ROOT=.*|FILE_STORAGE_ROOT=/data/files|" \
       backend/.env.example >"$BACKEND_ENV"
   )
-  mkdir -p "$nas" "$backup" 2>/dev/null || log "สร้างโฟลเดอร์ไม่ได้ — สร้างเองด้วย sudo: $nas $backup"
-  log "สร้าง $ENV_FILE และ $BACKEND_ENV แล้ว (อ่านได้เฉพาะเจ้าของ)"
-  [[ "$tunnel" == true && -z "$token" ]] && log "ยังไม่ได้ใส่ TUNNEL_TOKEN — ใส่ใน $ENV_FILE ก่อน deploy (หรือตั้ง TUNNEL=false)"
-  log "ถัดไป: $0 deploy แล้ว $0 create-admin"
+  mkdir -p "$nas" "$backup" 2>/dev/null || log "Could not create the folders — create them with sudo: $nas $backup (then: sudo chown 1000:1000 $nas)"
+  log "Created $ENV_FILE and $BACKEND_ENV (readable by the owner only)"
+  [[ "$tunnel" == true && -z "$token" ]] && log "TUNNEL_TOKEN is not set — add it to $ENV_FILE before deploying (or set TUNNEL=false)"
+  log "Next: $0 deploy, then $0 create-admin"
 }
 
 cmd_deploy() {
   need_env
   need_tunnel_token
-  log "build image (ครั้งแรกใช้เวลาหลายนาที)"
+  log "Building images (the first build takes several minutes)"
   compose build
   compose up -d --no-build postgres redis
   wait_db
-  log "migrate ฐานข้อมูล"
+  log "Running database migrations"
   compose run --rm -e NPM_CONFIG_UPDATE_NOTIFIER=false api npm run prisma:deploy
-  log "ใส่อุปกรณ์ตั้งต้น (รันซ้ำได้ ไม่ทับค่าที่แก้ไว้)"
+  log "Seeding initial equipment (safe to re-run, edited values are kept)"
   compose run --rm -e NPM_CONFIG_UPDATE_NOTIFIER=false api npm run prisma:seed
   compose up -d --no-build
   sync_optional
@@ -170,12 +170,12 @@ cmd_status() {
   need_env
   compose ps
   local port domain url; port="$(web_port)"; domain="$(env_value DOMAIN)"
-  url="http://${domain:-<IP ของ Server>}"
+  url="http://${domain:-<server IP>}"
   [[ "$port" != 80 ]] && url="$url:$port"
   echo
-  if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "ระบบทำงาน — เปิด $url"; else echo; log "health ไม่ผ่าน — ดู: $0 logs api"; fi
-  tunnel_on && log "เปิดสู่ Internet ผ่าน Cloudflare Tunnel (ปลายทางในหน้า Cloudflare ต้องเป็น http://web:8080) — ดูสถานะ: $0 logs tunnel"
-  monitoring_on && log "หน้าตรวจระบบ (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<IP ของ Server>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')"
+  if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "System is running — open $url"; else echo; log "Health check failed — see: $0 logs api"; fi
+  tunnel_on && log "Exposed to the Internet via Cloudflare Tunnel (the Cloudflare service URL must be http://web:8080) — status: $0 logs tunnel"
+  monitoring_on && log "Monitoring page (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<server IP>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')"
 }
 
 case "${1:-}" in
@@ -190,8 +190,8 @@ case "${1:-}" in
   backup) need_env; "$BACKUP_SCRIPTS/backup.sh" ;;
   check-backup) need_env; "$BACKUP_SCRIPTS/check-backup.sh" ;;
   check) need_env; infrastructure/monitoring/check.sh ;;
-  verify-backup) need_env; "$BACKUP_SCRIPTS/restore.sh" --verify "${2:?ระบุไฟล์ .dump}" ;;
-  restore) need_env; "$BACKUP_SCRIPTS/restore.sh" --yes "${2:?ระบุไฟล์ .dump}" ;;
+  verify-backup) need_env; "$BACKUP_SCRIPTS/restore.sh" --verify "${2:?specify a .dump file}" ;;
+  restore) need_env; "$BACKUP_SCRIPTS/restore.sh" --yes "${2:?specify a .dump file}" ;;
   psql) need_env; compose exec postgres psql -U "$(env_value POSTGRES_USER)" -d "$(env_value POSTGRES_DB)" ;;
   *) usage; exit 2 ;;
 esac

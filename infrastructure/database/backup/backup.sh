@@ -23,32 +23,32 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$BACKUP_DIR/db"
 OUT="$BACKUP_DIR/db/bms-$STAMP.dump"
 TMP="$OUT.part"
-trap 'rm -f "$TMP"; echo "[backup] FAILED $(date -u +%FT%TZ) (บรรทัด $LINENO) — ดู README หัวข้อ แก้ปัญหา" >&2; push_status "${MONITOR_PUSH_BACKUP:-}" down "backup ล้มเหลว (บรรทัด $LINENO) — ดู backup.log"' ERR
+trap 'rm -f "$TMP"; echo "[backup] FAILED $(date -u +%FT%TZ) (line $LINENO) — see the README troubleshooting section" >&2; push_status "${MONITOR_PUSH_BACKUP:-}" down "backup failed (line $LINENO) — see backup.log"' ERR
 
-log "dump ฐานข้อมูล $DB_NAME → $OUT"
+log "Dumping database $DB_NAME → $OUT"
 compose exec -T postgres pg_dump -U "$DB_USER" -d "$DB_NAME" --format=custom --compress=6 >"$TMP"
 compose exec -T postgres pg_restore --list <"$TMP" >/dev/null
 mv "$TMP" "$OUT"
 (cd "$BACKUP_DIR/db" && sha256sum "$(basename "$OUT")" >"$(basename "$OUT").sha256")
-log "ฐานข้อมูลเสร็จ ($(du -h "$OUT" | cut -f1))"
+log "Database done ($(du -h "$OUT" | cut -f1))"
 
 if [[ -n "$FILES_BACKUP_DIR" ]]; then
-  SRC="${NAS_PATH:?ต้องตั้ง NAS_PATH (path ที่ mount NAS ไว้)}"
-  [[ -d "$SRC" ]] || { echo "[backup] FAILED ไม่พบ NAS_PATH: $SRC" >&2; push_status "${MONITOR_PUSH_BACKUP:-}" down "ไม่พบโฟลเดอร์ไฟล์แนบ $SRC"; exit 1; }
+  SRC="${NAS_PATH:?NAS_PATH must be set (the attachments folder)}"
+  [[ -d "$SRC" ]] || { echo "[backup] FAILED NAS_PATH not found: $SRC" >&2; push_status "${MONITOR_PUSH_BACKUP:-}" down "attachments folder not found: $SRC"; exit 1; }
   mkdir -p "$FILES_BACKUP_DIR"
   LINK=()
   [[ -d "$FILES_BACKUP_DIR/latest" ]] && LINK=(--link-dest="$FILES_BACKUP_DIR/latest")
-  log "snapshot ไฟล์แนบ $SRC → $FILES_BACKUP_DIR/$STAMP"
+  log "Snapshotting attachments $SRC → $FILES_BACKUP_DIR/$STAMP"
   rsync -a --delete "${LINK[@]}" "$SRC/" "$FILES_BACKUP_DIR/$STAMP.part/"
   mv "$FILES_BACKUP_DIR/$STAMP.part" "$FILES_BACKUP_DIR/$STAMP"
   ln -sfn "$STAMP" "$FILES_BACKUP_DIR/latest"
   find "$FILES_BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name '20*Z' -mtime "+$RETENTION" -exec rm -rf {} +
 else
-  log "ข้าม snapshot ไฟล์แนบ (ไม่ได้ตั้ง FILES_BACKUP_DIR)"
+  log "Skipping attachments snapshot (FILES_BACKUP_DIR is not set)"
 fi
 
 find "$BACKUP_DIR/db" -name 'bms-*.dump*' -mtime "+$RETENTION" -delete
 
 echo "$STAMP $OUT" >"$BACKUP_DIR/last-success"
-log "สำเร็จ — เก็บไว้ $(find "$BACKUP_DIR/db" -name 'bms-*.dump' | wc -l) ชุด (ลบที่เก่ากว่า $RETENTION วัน)"
-push_status "${MONITOR_PUSH_BACKUP:-}" up "backup สำเร็จ $STAMP ($(du -h "$OUT" | cut -f1))"
+log "Success — keeping $(find "$BACKUP_DIR/db" -name 'bms-*.dump' | wc -l) backup(s) (older than $RETENTION days are deleted)"
+push_status "${MONITOR_PUSH_BACKUP:-}" up "backup succeeded $STAMP ($(du -h "$OUT" | cut -f1))"

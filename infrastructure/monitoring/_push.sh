@@ -4,5 +4,5 @@ push_status() {
   [[ -n "$url" ]] || return 0
   url="${url%%\?*}"
   curl -fsS -m 10 -G "$url" --data-urlencode "status=$status" --data-urlencode "msg=${msg:0:250}" --data-urlencode "ping=" >/dev/null 2>&1 \
-    || echo "[monitor] ส่งสถานะไป Uptime Kuma ไม่สำเร็จ ($url)" >&2
+    || echo "[monitor] failed to push status to Uptime Kuma ($url)" >&2
 }

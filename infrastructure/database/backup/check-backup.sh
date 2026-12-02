@@ -9,17 +9,17 @@ MAX_AGE_HOURS="${MAX_AGE_HOURS:-26}"
 STATUS="$BACKUP_DIR/last-success"
 
 if [[ ! -f "$STATUS" ]]; then
-  echo "BACKUP FAIL: ยังไม่เคย backup สำเร็จ ($STATUS)"
+  echo "BACKUP FAIL: no successful backup yet ($STATUS)"
   exit 1
 fi
 read -r STAMP FILE <"$STATUS"
 AGE_H=$(( ($(date -u +%s) - $(stat -c %Y "$STATUS")) / 3600 ))
 if (( AGE_H >= MAX_AGE_HOURS )); then
-  echo "BACKUP FAIL: backup ล่าสุดเมื่อ $STAMP (${AGE_H} ชม.ที่แล้ว) เกิน ${MAX_AGE_HOURS} ชม. — ดู README หัวข้อ แก้ปัญหา"
+  echo "BACKUP FAIL: last backup was $STAMP (${AGE_H} h ago), over the ${MAX_AGE_HOURS} h limit — see the README troubleshooting section"
   exit 1
 fi
 if [[ ! -s "$FILE" ]]; then
-  echo "BACKUP FAIL: ไม่พบไฟล์ $FILE"
+  echo "BACKUP FAIL: file not found: $FILE"
   exit 1
 fi
-echo "BACKUP OK: $STAMP (${AGE_H} ชม.ที่แล้ว) $FILE"
+echo "BACKUP OK: $STAMP (${AGE_H} h ago) $FILE"
