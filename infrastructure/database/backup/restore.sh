@@ -76,16 +76,16 @@ summary() {
 
 # ตรวจว่าไฟล์แนบทุกแถวในฐานข้อมูล (storage_key) มีอยู่ใน snapshot — ไม่ครบ = exit 1
 check_files() {
-  local db="$1" dir="$2" total=0 missing=0 key
+  local db="$1" dir="$2" alt="${3:-}" total=0 missing=0 key
   while IFS= read -r key; do
     [[ -n "$key" ]] || continue
     total=$((total + 1))
-    if [[ ! -f "$dir/$key" ]]; then
+    if [[ ! -f "$dir/$key" && ( -z "$alt" || ! -f "$alt/$key" ) ]]; then
       missing=$((missing + 1))
       echo "[restore]   MISSING $key" >&2
     fi
   done < <(compose exec -T postgres psql -U "$DB_USER" -d "$db" -qAt -c "SELECT storage_key FROM attachments ORDER BY created_at;")
-  log "Attachments: $((total - missing)) of $total found in $dir"
+  log "Attachments: $((total - missing)) of $total found in $dir${alt:+ (or $alt)}"
   (( missing == 0 )) || { echo "[restore] FAILED $missing attachment file(s) missing from the snapshot" >&2; return 1; }
 }
 
@@ -110,6 +110,17 @@ if [[ "$MODE" == verify ]]; then
 fi
 
 if [[ "$TARGET" == "$DB_NAME" ]]; then
+  # ตรวจก่อนแตะของจริง: dump ต้อง restore ได้ และไฟล์แนบทุกแถวต้องมีใน snapshot (หรืออยู่ใน NAS_PATH แล้ว)
+  # — พลาดตรงนี้ = หยุดก่อนลบฐานข้อมูลจริง
+  PRE_DB="bms_restore_precheck"
+  trap 'psql_admin -c "DROP DATABASE IF EXISTS \"$PRE_DB\";" >/dev/null 2>&1 || true' EXIT
+  log "Pre-check: test-restoring the dump into $PRE_DB before touching $DB_NAME"
+  restore_into "$PRE_DB"
+  if [[ -n "$FILES" ]]; then
+    check_files "$PRE_DB" "$FILES" "${NAS_PATH:-}" || { echo "[restore] Aborted — the real database was NOT touched" >&2; exit 1; }
+  fi
+  psql_admin -c "DROP DATABASE IF EXISTS \"$PRE_DB\";" >/dev/null
+  log "Pre-check passed"
   log "Restoring over the real database $DB_NAME from $FILE"
   log "Stopping api / worker (users cannot use the system meanwhile)"
   app stop api worker || true

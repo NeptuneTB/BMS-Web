@@ -174,8 +174,9 @@ cmd_status() {
   [[ "$port" != 80 ]] && url="$url:$port"
   echo
   if curl -fsS "http://localhost:$port/api/v1/health"; then echo; log "System is running — open $url"; else echo; log "Health check failed — see: $0 logs api"; fi
-  tunnel_on && log "Exposed to the Internet via Cloudflare Tunnel (the Cloudflare service URL must be http://web:8080) — status: $0 logs tunnel"
-  monitoring_on && log "Monitoring page (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<server IP>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')"
+  # (ต่อท้ายด้วย || true: เมื่อปิดฟีเจอร์ เงื่อนไขเป็นเท็จ แต่ status/deploy ต้องไม่จบด้วย exit 1)
+  tunnel_on && log "Exposed to the Internet via Cloudflare Tunnel (the Cloudflare service URL must be http://web:8080) — status: $0 logs tunnel" || true
+  monitoring_on && log "Monitoring page (Uptime Kuma): http://$(env_value MONITOR_BIND | sed 's/^$/127.0.0.1/;s/^0\.0\.0\.0$/<server IP>/'):$(env_value MONITOR_PORT | sed 's/^$/3001/')" || true
 }
 
 case "${1:-}" in
