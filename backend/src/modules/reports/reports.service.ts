@@ -13,6 +13,7 @@ import {
   fmtDate,
   fmtDateTime,
   MONTH_TH,
+  toBE,
   PRIORITY_TH,
   RECORD_STATUS_TH,
   RECURRENCE_TH,
@@ -87,7 +88,7 @@ export class ReportsService {
         orderBy: { createdAt: 'asc' },
       }),
     ]);
-    const label = `${MONTH_TH[month - 1]} ${year}`;
+    const label = `${MONTH_TH[month - 1]} ${toBE(year)}`;
     const count = (s: string) => requests.filter((r) => r.status === s).length;
     return {
       title: `รายงานสรุปงานประจำเดือน ${label}`,

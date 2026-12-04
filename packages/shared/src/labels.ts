@@ -69,9 +69,35 @@ export function invert<K extends string, V extends string>(m: Record<K, V>) {
   return Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k])) as Record<V, K>;
 }
 
-/** วันที่ 'YYYY-MM-DD' -> 'DD-MM-YYYY' (รูปแบบที่แสดงบนเว็บ / ในรายงาน) */
+/** ปี ค.ศ. -> พ.ศ. (ใช้เฉพาะตอนแสดงผล — ข้อมูล/API/ชื่อไฟล์ยังเป็น ค.ศ.) */
+export const toBE = (year: number) => year + 543;
+
+/** ปี พ.ศ. -> ค.ศ. (ใช้กับช่องกรอกปี พ.ศ. ก่อนส่ง API) */
+export const fromBE = (year: number) => year - 543;
+
+/** วันที่ 'YYYY-MM-DD' -> 'DD-MM-YYYY' โดยปีเป็น พ.ศ. (รูปแบบที่แสดงบนเว็บ / ในรายงาน / แจ้งเตือน) */
 export function fmtDate(s?: string | null) {
-  return s ? s.split('-').reverse().join('-') : '';
+  if (!s) return '';
+  const [y, m, d] = s.split('-');
+  return `${d}-${m}-${toBE(Number(y))}`;
+}
+
+/** วันเวลาไทย (Asia/Bangkok) 'DD-MM-YYYY(พ.ศ.) HH:mm' */
+export function fmtDateTime(d?: Date | string | number | null) {
+  if (d === undefined || d === null || d === '') return '';
+  const date = d instanceof Date ? d : new Date(d);
+  if (Number.isNaN(date.getTime())) return '';
+  const p = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? '';
+  return `${v('day')}-${v('month')}-${toBE(Number(v('year')))} ${v('hour')}:${v('minute')}`;
 }
 
 /** ชื่อเดือนภาษาไทย (index 0 = มกราคม) */

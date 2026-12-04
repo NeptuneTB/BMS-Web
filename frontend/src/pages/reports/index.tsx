@@ -1,4 +1,4 @@
-import { MONTH_TH } from '@bms/shared'
+import { MONTH_TH, fromBE, toBE } from '@bms/shared'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { listEquipment } from '../../api/equipment.api'
@@ -14,7 +14,7 @@ import { todayStr } from '../../utils/date'
 /** ออกรายงาน PDF / Excel: สรุปงานประจำเดือน + ประวัติบำรุงรักษาของอุปกรณ์ */
 export default function Reports() {
   const today = todayStr()
-  const [year, setYear] = useState(Number(today.slice(0, 4)))
+  const [year, setYear] = useState(toBE(Number(today.slice(0, 4))))
   const [month, setMonth] = useState(Number(today.slice(5, 7)))
   const [deviceId, setDeviceId] = useState('')
   const [from, setFrom] = useState(`${Number(today.slice(0, 4)) - 1}${today.slice(4)}`)
@@ -35,7 +35,7 @@ export default function Reports() {
   }
 
   const monthly = (f: ReportFormat) =>
-    run(`m-${f}`, () => exportMonthlyReport(year, month, f), `BMS-monthly-${year}-${String(month).padStart(2, '0')}.${f}`)
+    run(`m-${f}`, () => exportMonthlyReport(fromBE(year), month, f), `BMS-monthly-${fromBE(year)}-${String(month).padStart(2, '0')}.${f}`)
   const equipment = (f: ReportFormat) => {
     if (!deviceId) return toast('กรุณาเลือกอุปกรณ์', 'err')
     if (from > to) return toast('วันเริ่มต้องไม่เกินวันสิ้นสุด', 'err')
@@ -61,8 +61,8 @@ export default function Reports() {
               </select>
             </label>
             <label>
-              ปี (ค.ศ.)
-              <input className="in" type="number" min={2000} max={2200} value={year} onChange={(e) => setYear(Number(e.target.value))} style={{ width: 110 }} />
+              ปี (พ.ศ.)
+              <input className="in" type="number" min={2543} max={2743} value={year} onChange={(e) => setYear(Number(e.target.value))} style={{ width: 110 }} />
             </label>
             <Button variant="primary" icon="download" disabled={!!busy} onClick={() => monthly('pdf')}>
               {busy === 'm-pdf' ? 'กำลังสร้าง...' : 'PDF'}

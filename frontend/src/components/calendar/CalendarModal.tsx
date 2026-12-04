@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useQuery } from '@tanstack/react-query'
 import { getCalendarMonth } from '../../api/inspections.api'
 import { queryKeys } from '../../api/query-keys'
+import { toBE } from '@bms/shared'
 import { THAI_DOW, THAI_MONTHS } from '../../constants/date'
 import { useEscape } from '../../hooks/useEscape'
 import type { RecordSummary } from '../../types/record'
@@ -73,7 +74,7 @@ export default function CalendarModal({ open, onClose, title, label, deviceId, s
             <Icon name="left" size={22} />
           </button>
           <div className="cal-title">
-            {THAI_MONTHS[view.getMonth()]} {view.getFullYear()}
+            {THAI_MONTHS[view.getMonth()]} {toBE(view.getFullYear())}
           </div>
           <button className="icon-btn" type="button" aria-label="เดือนถัดไป" onClick={nextMonth}>
             <Icon name="right" size={22} />

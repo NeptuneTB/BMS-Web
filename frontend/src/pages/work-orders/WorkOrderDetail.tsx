@@ -29,6 +29,7 @@ import { usePermission } from '../../hooks/usePermission'
 import { toast } from '../../hooks/useToast'
 import type { WorkOrderDetail as Detail, WorkOrderPriority } from '../../types/work-order'
 import { fmtDate } from '../../utils/date'
+import { fmtDateTime } from '@bms/shared'
 import { catLabel, devLabel } from '../../utils/labels'
 
 type WorkOrderDetailProps = {
@@ -279,7 +280,7 @@ export default function WorkOrderDetail({ workOrderId, onClose }: WorkOrderDetai
                 {e.toStatus && e.fromStatus && e.fromStatus !== e.toStatus && <span className="muted"> → {e.toStatus}</span>}
               </div>
               <div className="t-meta">
-                {e.actor ?? 'ระบบ'} · {new Date(e.createdAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}
+                {e.actor ?? 'ระบบ'} · {fmtDateTime(e.createdAt)}
               </div>
               {e.note && <div className="t-note">{e.note}</div>}
             </li>

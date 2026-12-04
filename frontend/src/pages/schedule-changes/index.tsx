@@ -9,6 +9,7 @@ import { devicePath } from '../../config/routes'
 import { toast } from '../../hooks/useToast'
 import type { ScheduleChange } from '../../types/record'
 import { fmtDate } from '../../utils/date'
+import { fmtDateTime } from '@bms/shared'
 import { catLabel, devLabel } from '../../utils/labels'
 
 const STATUS_TH: Record<ScheduleChange['status'], string> = { PENDING: 'รออนุมัติ', APPROVED: 'อนุมัติแล้ว', REJECTED: 'ไม่อนุมัติ' }
@@ -75,7 +76,7 @@ export default function ScheduleChanges() {
             {rows.length ? (
               rows.map((c) => (
                 <tr key={c.id}>
-                  <td>{new Date(c.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</td>
+                  <td>{fmtDateTime(c.createdAt)}</td>
                   <td>
                     <Link to={devicePath(c.device.cat, c.device.id, c.requestId)}>
                       {catLabel(c.device.cat)} · {devLabel(c.device)}

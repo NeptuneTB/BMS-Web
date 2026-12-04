@@ -12,8 +12,33 @@ const PAD = 4;
 const SIZE = 9;
 const PRIMARY = '#a71489';
 
+/**
+ * แยกสระ "ำ" (U+0E33) เป็น นิคหิต + สระอา (U+0E4D U+0E32) ก่อนวาดลง PDF
+ * ภาพที่เห็นเหมือนเดิม แต่ข้อความที่คัดลอก/ค้นหาจาก PDF ถูกต้อง (ถ้าส่ง "ำ" ตรง ๆ pdfkit จะทำให้ตัวอักษรหายและมีช่องว่างแทรก)
+ */
+const th = (s: string) => s.replace(/\u0E33/g, '\u0E4D\u0E32');
+
+/** แปลงข้อความทุกช่องของรายงานด้วย th() */
+function normalize(report: Report): Report {
+  return {
+    ...report,
+    title: th(report.title),
+    generatedBy: th(report.generatedBy),
+    meta: report.meta.map(([k, v]) => [th(k), th(v)]),
+    summary: report.summary.map(([k, v]) => [th(k), th(v)]),
+    sections: report.sections.map((sec) => ({
+      ...sec,
+      title: th(sec.title),
+      empty: sec.empty === undefined ? undefined : th(sec.empty),
+      columns: sec.columns.map((c) => ({ ...c, header: th(c.header) })),
+      rows: sec.rows.map((r) => r.map((c) => th(c ?? ''))),
+    })),
+  };
+}
+
 /** รายงาน -> PDF (A4 แนวนอน): หัวรายงาน + สรุป + ตารางแต่ละหัวข้อ (หัวตารางซ้ำทุกหน้า) */
-export function renderPdf(report: Report): Promise<Buffer> {
+export function renderPdf(input: Report): Promise<Buffer> {
+  const report = normalize(input);
   const doc = new PDFDocument({
     size: 'A4',
     layout: 'landscape',
