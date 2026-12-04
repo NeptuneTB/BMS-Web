@@ -21,22 +21,32 @@ Restore the database from a backup.sh file
   restore.sh --verify <file.dump>                  test: restore into a temporary database, count rows, then drop it (the real database is untouched)
   restore.sh --yes <file.dump>                     restore over the real database: stop api / worker → restore → migrate → start again
   restore.sh --yes --target-db <name> <file.dump>  restore into a database with another name (the system keeps running)
+
+Attachments (optional): add  --files <snapshot dir>  (e.g. <FILES_BACKUP_DIR>/latest or <FILES_BACKUP_DIR>/<STAMP>)
+  --verify  also checks that every attachment in the database exists in the snapshot (nothing is copied)
+  --yes     also copies the snapshot back into NAS_PATH after the database is restored (existing files are kept, never deleted)
+  Use a snapshot taken at the same time as the .dump — the database only knows file names, so a mismatch means missing files
 USAGE
   exit 2
 }
 
-MODE="" TARGET="$DB_NAME" FILE=""
+MODE="" TARGET="$DB_NAME" FILE="" FILES=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --verify) MODE=verify ;;
     --yes) MODE=restore ;;
     --target-db) TARGET="${2:?}"; shift ;;
+    --files) FILES="${2:?}"; shift ;;
     -h | --help) usage ;;
     *) FILE="$1" ;;
   esac
   shift
 done
 [[ -n "$MODE" && -f "$FILE" ]] || usage
+if [[ -n "$FILES" ]]; then
+  [[ -d "$FILES" ]] || { echo "Attachment snapshot folder not found: $FILES" >&2; exit 2; }
+  FILES="$(realpath "$FILES")"
+fi
 [[ "$TARGET" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "Invalid database name: $TARGET" >&2; exit 2; }
 
 if [[ -f "$FILE.sha256" ]]; then
@@ -64,6 +74,29 @@ summary() {
     UNION ALL SELECT 'attachments', count(*) FROM attachments;"
 }
 
+# ตรวจว่าไฟล์แนบทุกแถวในฐานข้อมูล (storage_key) มีอยู่ใน snapshot — ไม่ครบ = exit 1
+check_files() {
+  local db="$1" dir="$2" total=0 missing=0 key
+  while IFS= read -r key; do
+    [[ -n "$key" ]] || continue
+    total=$((total + 1))
+    if [[ ! -f "$dir/$key" ]]; then
+      missing=$((missing + 1))
+      echo "[restore]   MISSING $key" >&2
+    fi
+  done < <(compose exec -T postgres psql -U "$DB_USER" -d "$db" -qAt -c "SELECT storage_key FROM attachments ORDER BY created_at;")
+  log "Attachments: $((total - missing)) of $total found in $dir"
+  (( missing == 0 )) || { echo "[restore] FAILED $missing attachment file(s) missing from the snapshot" >&2; return 1; }
+}
+
+# คัดลอก snapshot กลับ NAS_PATH (ไม่ลบไฟล์ที่มีอยู่ — ไฟล์เกินไม่เสียหาย แต่ไฟล์หายเสียหาย)
+restore_files() {
+  local dest="${NAS_PATH:?NAS_PATH must be set (the attachments folder)}"
+  mkdir -p "$dest"
+  log "Copying attachments $FILES → $dest"
+  rsync -a "$FILES/" "$dest/"
+}
+
 if [[ "$MODE" == verify ]]; then
   CHECK_DB="bms_restore_check"
   log "Test restore $FILE → $CHECK_DB (temporary database)"
@@ -71,6 +104,7 @@ if [[ "$MODE" == verify ]]; then
   restore_into "$CHECK_DB"
   summary "$CHECK_DB" | sed 's/^/[restore]   /'
   [[ "$(summary "$CHECK_DB" | awk '$1=="equipment"{print $2}')" -gt 0 ]] || { echo "[restore] FAILED no equipment data found" >&2; exit 1; }
+  [[ -z "$FILES" ]] || check_files "$CHECK_DB" "$FILES"
   log "Test passed — $CHECK_DB dropped"
   exit 0
 fi
@@ -82,6 +116,7 @@ if [[ "$TARGET" == "$DB_NAME" ]]; then
   restore_into "$DB_NAME"
   log "Updating schema to match the current code (prisma migrate deploy)"
   app run --rm api npm run prisma:deploy
+  [[ -z "$FILES" ]] || restore_files
   app start api worker
   log "api / worker started"
 else
@@ -89,4 +124,8 @@ else
   restore_into "$TARGET"
 fi
 summary "$TARGET" | sed 's/^/[restore]   /'
+if [[ -n "$FILES" ]]; then
+  if [[ "$TARGET" == "$DB_NAME" ]]; then check_files "$TARGET" "${NAS_PATH:?}"
+  else log "Attachments not copied (--target-db does not touch NAS_PATH); checking against the snapshot"; check_files "$TARGET" "$FILES"; fi
+fi
 log "Done"

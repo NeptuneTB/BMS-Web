@@ -22,8 +22,8 @@ Options (set in ENV_FILE, then run start):
   backup              back up the database (+ attachments if FILES_BACKUP_DIR is set)
   check-backup        verify the latest backup is no older than 26 hours
   check               check the system (health / containers / stuck jobs / disk) — pushes status to Uptime Kuma if Monitoring is on (cron every 5 min)
-  verify-backup <file.dump>   test restore into a temporary database (the real database is untouched)
-  restore <file.dump>         restore over the real database (the system is stopped meanwhile)
+  verify-backup <file.dump> [--files <snapshot dir>]   test restore into a temporary database (the real database is untouched); with --files also checks every attachment exists in the snapshot
+  restore <file.dump> [--files <snapshot dir>]         restore over the real database (the system is stopped meanwhile); with --files also copies the attachment snapshot back to NAS_PATH
   psql                open psql on the database
 
 Settings are read from ENV_FILE (default infrastructure/docker/.env.production)
@@ -190,8 +190,8 @@ case "${1:-}" in
   backup) need_env; "$BACKUP_SCRIPTS/backup.sh" ;;
   check-backup) need_env; "$BACKUP_SCRIPTS/check-backup.sh" ;;
   check) need_env; infrastructure/monitoring/check.sh ;;
-  verify-backup) need_env; "$BACKUP_SCRIPTS/restore.sh" --verify "${2:?specify a .dump file}" ;;
-  restore) need_env; "$BACKUP_SCRIPTS/restore.sh" --yes "${2:?specify a .dump file}" ;;
+  verify-backup) need_env; : "${2:?specify a .dump file}"; "$BACKUP_SCRIPTS/restore.sh" --verify "${@:2}" ;;
+  restore) need_env; : "${2:?specify a .dump file}"; "$BACKUP_SCRIPTS/restore.sh" --yes "${@:2}" ;;
   psql) need_env; compose exec postgres psql -U "$(env_value POSTGRES_USER)" -d "$(env_value POSTGRES_DB)" ;;
   *) usage; exit 2 ;;
 esac

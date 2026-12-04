@@ -376,8 +376,8 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 | `logs [service]` | ดู log ต่อเนื่อง |
 | `backup` / `check-backup` | backup / ตรวจว่า backup ล่าสุดไม่เก่ากว่า 26 ชม. |
 | `check` | ตรวจระบบ (health / container / งานค้าง / ดิสก์) — ถ้าเปิด Monitoring ส่งสถานะไป Uptime Kuma |
-| `verify-backup <ไฟล์>` | ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะของจริง) |
-| `restore <ไฟล์>` | restore ทับฐานข้อมูลจริง |
+| `verify-backup <ไฟล์> [--files <โฟลเดอร์ snapshot>]` | ทดสอบ restore ลงฐานข้อมูลชั่วคราว (ไม่แตะของจริง) — ใส่ `--files` เพื่อตรวจว่าไฟล์แนบทุกไฟล์ในฐานข้อมูลมีอยู่ใน snapshot |
+| `restore <ไฟล์> [--files <โฟลเดอร์ snapshot>]` | restore ทับฐานข้อมูลจริง — ใส่ `--files` เพื่อคัดลอกไฟล์แนบจาก snapshot กลับ `NAS_PATH` ด้วย |
 | `psql` | เข้าฐานข้อมูล |
 
 ข้อมูลอยู่ใน Docker volume `bms-prod_pgdata` + โฟลเดอร์ไฟล์แนบ — **ห้ามรัน `docker compose down -v`** (ลบฐานข้อมูล)
@@ -397,7 +397,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 - เก็บ backup คนละดิสก์ / คนละเครื่องกับฐานข้อมูล และคัดลอกออกนอก Server สัปดาห์ละครั้ง — ไฟล์ backup มี hash รหัสผ่าน ให้เก็บแบบจำกัดสิทธิ์
 - ทดสอบทุกเดือน: `bms.sh verify-backup /srv/backup/bms/db/<ไฟล์ล่าสุด>.dump`
 - **กู้คืน**: `bms.sh restore <ไฟล์>` — หยุด api / worker → สร้างฐานข้อมูลใหม่จาก backup → migrate → เปิดกลับ (ข้อมูลหลัง backup นั้นหาย สูงสุด 24 ชม.)
-- ไฟล์แนบ (ถ้า NAS เสีย): `rsync -a $FILES_BACKUP_DIR/<วันเดียวกับ backup>/ <NAS_PATH>/`
+- ไฟล์แนบ: ใช้ `--files` ให้ restore กู้ไฟล์ให้ เช่น `bms.sh restore <ไฟล์>.dump --files $FILES_BACKUP_DIR/<เวลาเดียวกับ dump>` — ขั้นตอน: restore ฐานข้อมูล → คัดลอก snapshot กลับ `NAS_PATH` (ไม่ลบไฟล์ที่มีอยู่) → ตรวจว่าทุกแถวใน `attachments` มีไฟล์จริง (ขาด = รายงานและ exit 1) ควรใช้ snapshot เวลาเดียวกับ dump และทดสอบก่อนด้วย `verify-backup ... --files ...`
 - Server ใหม่: ติดตั้งตามขั้นตอนถึง `bms.sh deploy` (ข้าม `create-admin`) แล้ว `bms.sh restore <ไฟล์>`
 - ไม่ต้อง backup Redis (เป็นแค่คิว — งานค้างอยู่ในตาราง `outbox_events`)
 
