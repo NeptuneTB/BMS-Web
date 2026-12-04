@@ -172,3 +172,31 @@ describe('RecordsService.validateInspection', () => {
     ).toThrow(/ใหญ่เกินไป/);
   });
 });
+
+describe('RecordsService.findAll — แบ่งหน้า', () => {
+  const build = () => {
+    const { svc, repo } = setup();
+    Object.assign(repo, {
+      findFull: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(123),
+    });
+    return { svc, repo: repo as unknown as { findFull: ReturnType<typeof vi.fn>; count: ReturnType<typeof vi.fn> } };
+  };
+
+  it('ไม่ระบุ page/limit → หน้า 1 ครั้งละ 50 รายการ และคืนยอดรวม', async () => {
+    const { svc, repo } = build();
+    const r = await svc.findAll({});
+    expect(repo.findFull).toHaveBeenCalledWith({}, { skip: 0, take: 50 });
+    expect(r).toMatchObject({ items: [], total: 123, page: 1, limit: 50 });
+  });
+
+  it('page 3 limit 20 → ข้าม 40 แถว', async () => {
+    const { svc, repo } = build();
+    await svc.findAll({ deviceId: 'ups-1', page: 3, limit: 20 });
+    expect(repo.findFull).toHaveBeenCalledWith(
+      { deviceId: 'ups-1' },
+      { skip: 40, take: 20 },
+    );
+    expect(repo.count).toHaveBeenCalledWith({ deviceId: 'ups-1' });
+  });
+});

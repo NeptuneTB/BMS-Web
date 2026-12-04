@@ -13,12 +13,21 @@ const ORDER = [
 export class RecordsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findFull(where: Prisma.MaintenanceRequestWhereInput) {
+  findFull(
+    where: Prisma.MaintenanceRequestWhereInput,
+    page?: { skip: number; take: number },
+  ) {
     return this.prisma.maintenanceRequest.findMany({
       where,
       include: FULL_INCLUDE,
-      orderBy: [...ORDER],
+      // id ต่อท้ายเพื่อให้ลำดับคงที่เมื่อวันที่/เวลาสร้างซ้ำกัน (ไม่งั้นแบ่งหน้าแล้วแถวซ้ำ/หาย)
+      orderBy: [...ORDER, { id: 'asc' }],
+      ...page,
     });
+  }
+
+  count(where: Prisma.MaintenanceRequestWhereInput) {
+    return this.prisma.maintenanceRequest.count({ where });
   }
 
   findOneFull(id: string) {

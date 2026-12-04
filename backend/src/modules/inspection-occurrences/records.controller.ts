@@ -10,8 +10,10 @@ import {
   Patch,
   Post,
   Query,
+  Res,
   StreamableFile,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import type { AuthUser } from '../../common/auth/auth-user.ts';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.ts';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator.ts';
@@ -33,10 +35,17 @@ export class RecordsController {
     private readonly service: RecordsService,
   ) {}
 
-  /** รายการ (?deviceId=&cat=) */
+  /** รายการ (?deviceId=&cat=&page=&limit=) — body เป็น array ของหน้านั้น, ยอดรวมอยู่ใน header X-Total-Count */
   @Get()
-  findAll(@Query() filter: RecordFilterDto) {
-    return this.service.findAll(filter);
+  async findAll(
+    @Query() filter: RecordFilterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { items, total, page, limit } = await this.service.findAll(filter);
+    res.setHeader('X-Total-Count', String(total));
+    res.setHeader('X-Page', String(page));
+    res.setHeader('X-Limit', String(limit));
+    return items;
   }
 
   /** งานที่กำลังจะมาถึง (Home) */

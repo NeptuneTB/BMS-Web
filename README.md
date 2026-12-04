@@ -398,6 +398,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 - ทดสอบทุกเดือน: `bms.sh verify-backup /srv/backup/bms/db/<ไฟล์ล่าสุด>.dump`
 - **กู้คืน**: `bms.sh restore <ไฟล์>` — หยุด api / worker → สร้างฐานข้อมูลใหม่จาก backup → migrate → เปิดกลับ (ข้อมูลหลัง backup นั้นหาย สูงสุด 24 ชม.)
 - ไฟล์แนบ: ใช้ `--files` ให้ restore กู้ไฟล์ให้ เช่น `bms.sh restore <ไฟล์>.dump --files $FILES_BACKUP_DIR/<เวลาเดียวกับ dump>` — ขั้นตอน: restore ฐานข้อมูล → คัดลอก snapshot กลับ `NAS_PATH` (ไม่ลบไฟล์ที่มีอยู่) → ตรวจว่าทุกแถวใน `attachments` มีไฟล์จริง (ขาด = รายงานและ exit 1) ควรใช้ snapshot เวลาเดียวกับ dump และทดสอบก่อนด้วย `verify-backup ... --files ...`
+- ก่อนทับฐานข้อมูลจริง `restore` จะลอง restore dump ลงฐานข้อมูลชั่วคราว (`bms_restore_precheck`) และตรวจไฟล์แนบกับ snapshot (หรือ `NAS_PATH` ที่มีอยู่แล้ว) ก่อน — ถ้า dump เสียหรือไฟล์ขาดจะหยุดโดยไม่แตะฐานข้อมูลจริง (ใช้เวลาเพิ่มเล็กน้อย)
 - Server ใหม่: ติดตั้งตามขั้นตอนถึง `bms.sh deploy` (ข้าม `create-admin`) แล้ว `bms.sh restore <ไฟล์>`
 - ไม่ต้อง backup Redis (เป็นแค่คิว — งานค้างอยู่ในตาราง `outbox_events`)
 
@@ -528,3 +529,8 @@ npm install <pkg> -w backend          # เพิ่มแพ็กเกจ (�
 - Backend เป็น ESM: import แบบ relative ลงท้าย `.ts`
 - ข้อความบนหน้าจอเป็นภาษาไทย; คอมเมนต์ในโค้ดมีแค่คำอธิบายเหนือ export และ function / method
 - ห้าม commit ไฟล์ `.env`
+
+
+### รายการ Request แบบแบ่งหน้า
+
+`GET /api/v1/records?deviceId=&cat=&page=1&limit=50` — `limit` ค่าเริ่มต้น 50 สูงสุด 200; body เป็น array ของหน้านั้น ยอดรวม/หน้า/ขนาดหน้าอยู่ใน header `X-Total-Count`, `X-Page`, `X-Limit`

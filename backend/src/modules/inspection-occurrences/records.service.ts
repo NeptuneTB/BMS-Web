@@ -44,6 +44,8 @@ import type {
 import { emptySig, toRecord, toSummary } from './record.mapper.ts';
 import { RecordsRepository } from './records.repository.ts';
 
+/** จำนวนรายการต่อหน้าเมื่อไม่ระบุ limit */
+const DEFAULT_PAGE_SIZE = 50;
 const INSPECTION_MAX_BYTES = 100 * 1024;
 const INSPECTION_VALUE_KEYS = new Set([
   'status',
@@ -68,11 +70,13 @@ export class RecordsService {
     @Inject(FILE_STORAGE) private readonly storage: FileStorageService,
   ) {}
 
-  /** รายการ All Requests (?deviceId=&cat=) เรียงตามวันที่ */
+  /** รายการ All Requests (?deviceId=&cat=&page=&limit=) เรียงตามวันที่ — คืน { items, total, page, limit } */
   async findAll(filter: {
     deviceId?: string;
     cat?: string;
     createdById?: string;
+    page?: number;
+    limit?: number;
   }) {
     await this.autoConfirm.sweep();
     const where: Prisma.MaintenanceRequestWhereInput = {
@@ -80,7 +84,13 @@ export class RecordsService {
       ...(filter.cat ? { device: { cat: filter.cat as never } } : {}),
       ...(filter.createdById ? { createdById: filter.createdById } : {}),
     };
-    return (await this.repo.findFull(where)).map(toRecord);
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? DEFAULT_PAGE_SIZE;
+    const [rows, total] = await Promise.all([
+      this.repo.findFull(where, { skip: (page - 1) * limit, take: limit }),
+      this.repo.count(where),
+    ]);
+    return { items: rows.map(toRecord), total, page, limit };
   }
 
   async findOne(id: string): Promise<MaintenanceRecord> {
