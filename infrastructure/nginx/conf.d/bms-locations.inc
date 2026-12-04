@@ -4,6 +4,9 @@ root /usr/share/nginx/html;
 # หน้าเว็บ (SPA): ทุก path ที่ไม่ใช่ไฟล์ -> index.html
 location / {
   try_files $uri /index.html;
+  # index.html ห้ามถูกแคชค้าง (ไม่งั้นหลัง deploy เบราว์เซอร์ยังโหลด bundle เก่า) — ไฟล์ใน /assets มีแฮชในชื่อจึงแคชได้นาน
+  # ใช้ expires -1 (ส่ง Cache-Control: no-cache) แทน add_header เพราะ add_header ใน location จะล้าง security headers / HSTS ที่ตั้งไว้ระดับ server
+  expires -1;
 }
 location /assets/ {
   expires 30d;
