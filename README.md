@@ -487,7 +487,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 | ตัวแปร | ค่าเริ่มต้น | ความหมาย |
 |---|---|---|
 | `JWT_SECRET` | สุ่ม | กุญแจ session (≥ 32 ตัวอักษร) — เปลี่ยน = ทุกคนต้องล็อกอินใหม่ |
-| `JWT_EXPIRES_IN` | `1d` | อายุ session |
+| `JWT_EXPIRES_IN` | `1d` | อายุ session (sliding: ใช้งานอยู่จะต่ออายุให้เมื่อเหลือไม่ถึงครึ่ง; ไม่ใช้งานเกินอายุนี้ = ต้องล็อกอินใหม่) |
 | `CORS_ORIGIN` | ที่อยู่เว็บ | ที่อยู่ที่ผู้ใช้เปิด คั่นด้วย `,` — เปิด Tunnel ใส่ทั้ง `http://<ในแลน>` และ `https://<ชื่อบน Internet>` |
 | `COOKIE_SECURE` | `auto` | `auto` = `Secure` เมื่อผู้ใช้เข้าทาง HTTPS (Tunnel) ไม่งั้นไม่ใส่ · `true` ตายตัว (เข้าทาง HTTP ในแลนจะล็อกอินไม่ติด) · `false` ไม่ใส่เสมอ |
 | `LOGIN_MAX_FAILURES` / `LOGIN_LOCK_MINUTES` | 5 / 15 | ล็อกบัญชีเมื่อใส่รหัสผิด |

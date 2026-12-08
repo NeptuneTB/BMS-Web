@@ -36,6 +36,20 @@ export class SessionService {
     });
   }
 
+  /** Sliding session: token เหลืออายุน้อยกว่าครึ่งหนึ่งของอายุเต็ม -> ออก cookie ใหม่ (ผู้ใช้ที่ใช้งานอยู่จึงไม่ถูกตัดทุก JWT_EXPIRES_IN) */
+  renewIfNeeded(
+    res: Response,
+    user: { id: string; tokenVersion: number },
+    exp: number,
+    req?: Request,
+    nowSec = Math.floor(Date.now() / 1000),
+  ): boolean {
+    const ttl = parseDuration(appConfig.jwtExpiresIn);
+    if (exp - nowSec >= ttl / 2) return false;
+    this.issue(res, user.id, user.tokenVersion, req);
+    return true;
+  }
+
   clear(res: Response, req?: Request) {
     res.clearCookie(appConfig.sessionCookie, {
       httpOnly: true,

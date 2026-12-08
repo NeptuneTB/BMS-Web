@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Request, Response } from 'express';
 import { appConfig } from '../../config/app.config.ts';
+import { parseDuration } from '../../common/utils/token.util.ts';
 import { SessionService } from './session.service.ts';
 
 describe('SessionService — cookie Secure', () => {
@@ -47,5 +48,24 @@ describe('SessionService — cookie Secure', () => {
     expect(options.secure).toBe(true);
     service.clear(res, { secure: false } as Request);
     expect(options.secure).toBe(false);
+  });
+
+  describe('sliding session', () => {
+    const now = 1_000_000;
+    const ttl = parseDuration(appConfig.jwtExpiresIn);
+    const run = (exp: number) => {
+      let issued = false;
+      const res = { cookie: () => (issued = true) } as unknown as Response;
+      const renewed = service.renewIfNeeded(res, { id: 'u1', tokenVersion: 0 }, exp, undefined, now);
+      return { renewed, issued };
+    };
+
+    it('เหลืออายุเกินครึ่ง -> ไม่ออก cookie ใหม่', () => {
+      expect(run(now + ttl)).toEqual({ renewed: false, issued: false });
+    });
+
+    it('เหลืออายุไม่ถึงครึ่ง -> ออก cookie ใหม่', () => {
+      expect(run(now + ttl / 2 - 1)).toEqual({ renewed: true, issued: true });
+    });
   });
 });
