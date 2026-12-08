@@ -55,6 +55,7 @@ export default function DetailPanel({ deviceId, recordId, onSelectRecord, onClos
   const reload = () => {
     qc.invalidateQueries({ queryKey: queryKeys.records })
     qc.invalidateQueries({ queryKey: queryKeys.equipment })
+    qc.invalidateQueries({ queryKey: queryKeys.myRequests })
     qc.invalidateQueries({ queryKey: queryKeys.calendar })
     qc.invalidateQueries({ queryKey: queryKeys.notifications })
   }

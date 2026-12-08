@@ -63,9 +63,15 @@ export default function MoreMenu({ record, device, onChanged, onDeleted }: MoreM
   /** Delete (Admin) */
   async function handleDelete() {
     setConfirmDelete(false)
-    await deleteRecord(record.id)
+    try {
+      await deleteRecord(record.id)
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'ลบรายการไม่สำเร็จ', 'err')
+      return
+    }
     toast('ลบรายการแล้ว')
     onDeleted()
+    onChanged() // โหลดข้อมูลรายการใหม่ (invalidate query)
   }
 
   return (
