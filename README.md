@@ -2,13 +2,165 @@
 
 ระบบบำรุงรักษาอาคาร สำหรับงานตรวจ / บำรุงรักษา / ซ่อม อุปกรณ์ UPS, Battery, Chiller และระบบไฟฟ้า — ติดตั้งในองค์กร (On-premise) ใช้ผ่านเว็บเบราว์เซอร์
 
-- [ภาพรวมการใช้งาน](#ภาพรวมการใช้งาน)
-- [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
-- [ติดตั้งระบบ dev](#ติดตั้งระบบ-dev)
-- [ติดตั้งระบบจริง](#ติดตั้งระบบจริง) — [Ubuntu](#ubuntu--ubuntu-server) / [Windows Server](#windows-server-ผ่าน-wsl2) / [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) / [เปิดสู่ Internet](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel)
-- [ดูแลระบบจริง](#ดูแลระบบจริง) — คำสั่ง, อัปเดต, Backup / Restore, [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน), แก้ปัญหา
-- [ค่าตั้ง](#ค่าตั้ง)
-- [สำหรับนักพัฒนา](#สำหรับนักพัฒนา)
+**เทคโนโลยี:** React 19 · NestJS · PostgreSQL 16 · Redis · Docker Compose
+
+## สารบัญ
+
+1. [ภาพรวมระบบ](#ภาพรวมระบบ) — สถาปัตยกรรม, การเข้าสู่ระบบ, วงจร Request / Work Order, การแจ้งเตือน
+2. [ภาพรวมการใช้งาน](#ภาพรวมการใช้งาน) — เมนู, สถานะ, บทบาทและสิทธิ์, แจ้งเตือน
+3. [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
+4. [เริ่มต้นใช้งาน (Quick Start)](#เริ่มต้นใช้งาน-quick-start) — รันบนเครื่องนักพัฒนา
+5. [ติดตั้งระบบจริง (Deployment)](#ติดตั้งระบบจริง-deployment)
+   - [Ubuntu](#ubuntu--ubuntu-server) · [Windows Server](#windows-server-ผ่าน-wsl2) · [ชื่อเว็บ (Domain)](#ชื่อเว็บ-domain) · [Internet (Cloudflare Tunnel)](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel)
+6. [ดูแลระบบจริง (Operations)](#ดูแลระบบจริง-operations)
+   - [คำสั่ง](#คำสั่ง-infrastructurescriptsbmssh) · [อัปเดตเวอร์ชัน](#อัปเดตเวอร์ชัน) · [Backup / Restore](#backup--restore) · [Monitoring + แจ้งเตือน](#monitoring--แจ้งเตือน) · [แก้ปัญหา](#แก้ปัญหา)
+7. [ค่าตั้ง (Configuration)](#ค่าตั้ง-configuration)
+8. [สำหรับนักพัฒนา](#สำหรับนักพัฒนา)
+
+---
+
+## ภาพรวมระบบ
+
+BMS เป็นเว็บแอปสำหรับบริหารงานตรวจ / บำรุงรักษา / ซ่อม อุปกรณ์ UPS, Battery, Chiller และระบบไฟฟ้า ทำงานแบบ 3 ชั้น: **หน้าเว็บ (React)** → **API (NestJS)** → **ฐานข้อมูล (PostgreSQL)** โดยมี **worker** แยก process ทำงานเบื้องหลัง (ยืนยันอัตโนมัติ, สร้างรอบถัดไป, แจ้งเตือน) และทั้งหมดรันด้วย Docker Compose
+
+### 1. สถาปัตยกรรมระบบ
+
+```mermaid
+flowchart LR
+    user(["ผู้ใช้<br/>(เบราว์เซอร์)"])
+
+    subgraph access["ช่องทางเข้าถึง"]
+        lan["เครือข่ายภายใน<br/>HTTP :80"]
+        remote["จากภายนอก<br/>Cloudflare Tunnel / Tailscale<br/>(ทางเลือก)"]
+    end
+
+    subgraph server["Server — Docker Compose"]
+        web["web<br/>Nginx + React SPA"]
+        api["api<br/>NestJS /api/v1<br/>AuthGuard + PermissionsGuard"]
+        worker["worker<br/>NestJS + BullMQ"]
+        pg[("postgres 16<br/>ข้อมูลทั้งหมด")]
+        redis[("redis 7<br/>คิวงานของ worker")]
+        kuma["Uptime Kuma<br/>(ทางเลือก)"]
+    end
+
+    nas[/"ไฟล์แนบ / รูป<br/>NAS หรือโฟลเดอร์ในเครื่อง"/]
+    backup["backup.sh<br/>(cron ทุกคืน)"]
+    check["check.sh<br/>(cron ทุก 5 นาที)"]
+
+    user --> lan --> web
+    user -.-> remote -.-> web
+    web -->|"/api"| api
+    api -->|"Prisma"| pg
+    api -->|"อ่าน / เขียนไฟล์"| nas
+    worker -->|"Prisma"| pg
+    worker <-->|"ส่งงาน / รับงาน"| redis
+    backup --> pg
+    backup --> nas
+    check -.->|"ส่งสถานะ"| kuma
+    kuma -.->|"แจ้งเตือนผู้ดูแล"| admin(["ผู้ดูแลระบบ<br/>(อีเมล / Teams / Telegram)"])
+```
+
+| ส่วนประกอบ | หน้าที่ | เก็บข้อมูลที่ |
+|---|---|---|
+| **web** | เสิร์ฟหน้าเว็บ และส่งต่อ `/api` ไปยัง api (HTTP พอร์ต 80) | — |
+| **api** | REST API `/api/v1` — ล็อกอินด้วย cookie HttpOnly, ตรวจสิทธิ์ทุก endpoint | — |
+| **worker** | ยืนยันอัตโนมัติ (ทุก 5 นาที), แจ้งเตือนใกล้ถึง / เลยกำหนด (ทุก 15 นาที), ส่งงานจากตาราง `outbox_events` (แจ้งเตือน + สร้างรอบตรวจถัดไป) | — |
+| **postgres** | ข้อมูลทั้งหมด (บัญชีผู้ใช้, อุปกรณ์, Request, Work Order, แจ้งเตือน, audit log) | volume `pgdata` |
+| **redis** | คิวงานของ worker เท่านั้น | volume `redisdata` |
+| **ไฟล์แนบ** | ไม่เก็บในฐานข้อมูล — อยู่บนโฟลเดอร์ / NAS (`NAS_PATH`) | โฟลเดอร์ / NAS |
+| **monitor** (Uptime Kuma, ทางเลือก — `MONITORING=true`) | ตรวจว่าระบบทำงาน / backup ผ่าน แล้วแจ้งเตือนผู้ดูแลทางช่องทางที่เลือก (อีเมล / Teams / Telegram ฯลฯ) | volume `kumadata` |
+
+### 2. การเข้าสู่ระบบและตรวจสิทธิ์
+
+```mermaid
+flowchart TD
+    A(["ผู้ใช้กรอก username / password"]) --> B{"บัญชีถูกล็อกอยู่?<br/>(lockedUntil)"}
+    B -->|ใช่| X1["ปฏิเสธ — รอจนพ้นเวลาล็อก"]
+    B -->|ไม่| C{"รหัสผ่านถูกต้อง?<br/>(bcrypt)"}
+    C -->|ไม่| D["นับ failedLogins +1<br/>ครบ LOGIN_MAX_FAILURES → ล็อกชั่วคราว"]
+    C -->|ใช่| E{"บัญชีใช้งานอยู่?<br/>(active)"}
+    E -->|ไม่| X2["ปฏิเสธ — บัญชีถูกระงับ"]
+    E -->|ใช่| F["ล้าง failedLogins<br/>ออก token เก็บใน cookie HttpOnly"]
+    F --> G["ทุกคำขอถัดไป: AuthGuard"]
+    G --> H{"token ถูกต้อง + active +<br/>tokenVersion ตรงกับฐานข้อมูล?"}
+    H -->|ไม่| X3["401 — ต้องล็อกอินใหม่"]
+    H -->|ใช่| I["โหลดสิทธิ์ของบทบาท (role_permissions)<br/>ต่ออายุ cookie ถ้า token เหลือไม่ถึงครึ่ง"]
+    I --> J{"PermissionsGuard<br/>มีสิทธิ์ของ endpoint นี้?"}
+    J -->|ไม่| X4["403 — ไม่มีสิทธิ์"]
+    J -->|ใช่| K(["ทำงานตามคำขอ + บันทึก audit log"])
+```
+
+เปลี่ยนรหัสผ่าน / ระงับบัญชี / ลบบัญชี จะเพิ่ม `tokenVersion` ทำให้ token เก่าใช้ไม่ได้ทันที
+
+### 3. วงจรงานตรวจ / บำรุงรักษา (Request)
+
+```mermaid
+flowchart TD
+    S(["สร้าง Request<br/>(กำหนดรอบ + ยืนยันอัตโนมัติ)"]) --> P["รอดำเนินการ"]
+    P -->|"ช่างเริ่มงาน"| I["กำลังดำเนินการ"]
+    I -->|"ช่างส่งงาน"| W["รอการยืนยัน"]
+    W -->|"Admin ยืนยัน"| C["เสร็จสิ้น"]
+    W -->|"ครบเวลายืนยันอัตโนมัติ<br/>(worker ตรวจทุก 5 นาที)"| C
+    W -->|"Admin ส่งกลับให้แก้"| I
+    P -->|"Admin ปิดเอง (Mark as Completed)"| C
+    I -->|"Admin ปิดเอง (Mark as Completed)"| C
+    P -->|"ยกเลิกงาน"| X["ยกเลิก"]
+    I -->|"ยกเลิกงาน"| X
+
+    P -.->|"ช่างขอเลื่อน / ขอข้ามรอบ"| R{"Admin พิจารณา"}
+    R -->|"อนุมัติเลื่อน"| P
+    R -->|"อนุมัติข้ามรอบ"| K["ข้ามรอบ"]
+    R -->|"ปฏิเสธ"| P
+
+    C -->|"มีรอบตรวจ"| N["worker สร้างรอบถัดไป<br/>(นับจากวันที่กำหนด)"]
+    K -->|"มีรอบตรวจ"| N
+    N --> P
+```
+
+### 4. วงจรงานซ่อม (Work Order)
+
+```mermaid
+flowchart TD
+    S(["เปิดงาน<br/>(เมนู Work Order หรือจาก Request)"]) --> O["เปิดงาน"]
+    O -->|"Admin มอบหมาย"| A["มอบหมายแล้ว"]
+    O -->|"ช่างกด เริ่มงาน (รับงานเอง)"| G["กำลังดำเนินการ"]
+    A -->|"ช่างเริ่มงาน"| G
+    G <-->|"พักงาน / ทำต่อ"| H["พักงาน"]
+    G -->|"ช่างขอปิดงาน + กรอกผลการซ่อม"| Q["รออนุมัติปิดงาน"]
+    Q -->|"Admin อนุมัติ"| D["ปิดงาน"]
+    Q -->|"Admin ส่งกลับแก้ไข"| G
+    O -->|"Admin ยกเลิก"| X["ยกเลิก"]
+    A -->|"Admin ยกเลิก"| X
+    G -->|"Admin ยกเลิก"| X
+    H -->|"Admin ยกเลิก"| X
+    Q -->|"Admin ยกเลิก"| X
+```
+
+ทุกขั้นตอนบันทึกเป็นประวัติ (`work_order_events`) และแนบรูป / เอกสารได้ — Work Order ปิดแล้วไม่ได้ปิด Request ที่เปิดงานนั้นให้
+
+### 5. การแจ้งเตือนและงานเบื้องหลัง
+
+```mermaid
+flowchart LR
+    subgraph trigger["ตัวกระตุ้น"]
+        ev["การกระทำในระบบ<br/>ส่งงาน / ขอเลื่อน-ข้ามรอบ /<br/>มอบหมาย-ขอปิด-อนุมัติ Work Order /<br/>ปิดรอบตรวจ"]
+        sch["worker scheduler<br/>• ยืนยันอัตโนมัติ ทุก 5 นาที<br/>• ตรวจใกล้ถึง / เลยกำหนด ทุก 15 นาที"]
+    end
+
+    ev -->|"transaction เดียวกับข้อมูลหลัก"| ob[("outbox_events<br/>PENDING")]
+    ob -->|"outbox dispatcher<br/>claim แล้วส่งเข้าคิว"| q[("redis<br/>BullMQ")]
+    q --> w["worker process<br/>(retry อัตโนมัติ)"]
+    w -->|"request.round-closed"| nx["สร้างรอบตรวจถัดไป"]
+    w -->|"เหตุการณ์อื่น"| gen["สร้างแจ้งเตือน<br/>ตาม notification_rules"]
+    sch --> gen
+    sch -->|"ครบเวลายืนยันอัตโนมัติ"| ac["ตั้งงานเป็น เสร็จสิ้น<br/>+ เขียน outbox_events"]
+    ac --> ob
+    gen --> nt[("notifications")]
+    nt --> bell(["กระดิ่งบนเว็บ<br/>(อ่านแล้ว / ยังไม่อ่าน)"])
+```
+
+- เขียน `outbox_events` ใน transaction เดียวกับข้อมูลหลัก — งานจึงไม่หายแม้ worker ล่ม และส่งซ้ำได้ปลอดภัย
+- กฎแจ้งเตือน (เปิด-ปิด, เตือนล่วงหน้ากี่วัน, ส่งถึงบทบาทไหน) ตั้งได้ที่ ตั้งค่า > กฎแจ้งเตือน
 
 ---
 
@@ -102,23 +254,11 @@ infrastructure/
 scripts/                  build-shared.mjs (build @bms/shared หลัง npm install)
 ```
 
-ส่วนประกอบตอนรันจริง:
-
-```
-เบราว์เซอร์ ──HTTP:80──► web (Nginx: หน้าเว็บ + /api) ──► api (NestJS) ──► postgres (ข้อมูล)
-                                                         │            └─► NAS (ไฟล์แนบ)
-                                                         └─► redis ◄── worker (งานเบื้องหลัง)
-```
-
-- **api**: REST API `/api/v1` — ล็อกอินด้วย cookie HttpOnly, ตรวจสิทธิ์ทุก endpoint
-- **worker**: ยืนยันอัตโนมัติ (ทุก 5 นาที), แจ้งเตือนใกล้ถึง / เลยกำหนด (ทุก 15 นาที), ส่งงานจากตาราง `outbox_events` (แจ้งเตือน + สร้างรอบตรวจถัดไป)
-- **postgres**: ข้อมูลทั้งหมด / **redis**: คิวงานของ worker เท่านั้น
-- **ไฟล์แนบ**: ไม่เก็บในฐานข้อมูล — อยู่บนโฟลเดอร์ / NAS (`NAS_PATH`)
-- **monitor** (Uptime Kuma, ทางเลือก — `MONITORING=true`): ตรวจว่าระบบทำงาน / backup ผ่าน แล้วแจ้งเตือนผู้ดูแลทางช่องทางที่เลือก (อีเมล / Teams / Telegram ฯลฯ)
+ส่วนประกอบตอนรันจริงและการทำงานร่วมกัน ดูที่ [ภาพรวมระบบ](#ภาพรวมระบบ)
 
 ---
 
-## ติดตั้งระบบ dev
+## เริ่มต้นใช้งาน (Quick Start)
 
 ต้องมี: Node.js 26 (รุ่นเดียวกับ Docker image), Docker + Docker Compose, Git
 
@@ -143,13 +283,13 @@ npm run dev:web                                                      # หน้
 
 ---
 
-## ติดตั้งระบบจริง
+## ติดตั้งระบบจริง (Deployment)
 
 ระบบจริงรันด้วย Docker ทั้งหมด (api, worker, web, postgres, redis) จัดการด้วย `infrastructure/scripts/bms.sh` — ขั้นตอนเหมือนกันทั้ง Ubuntu และ Windows Server (ใน WSL)
 
 **ความต้องการขั้นต่ำ**: CPU 2 core, RAM 4 GB (แนะนำ 8 GB), ดิสก์ 20 GB + พื้นที่ไฟล์แนบ (ประมาณรูปละ ~3 MB), เครื่อง build ครั้งแรกต้องต่อ Internet (ดาวน์โหลด image / แพ็กเกจ)
 
-> **ในเครือข่ายภายในเป็น HTTP**: ตัว Server ไม่ทำ HTTPS เอง รหัสผ่านและข้อมูลที่วิ่งในแลนจึงไม่ถูกเข้ารหัส — ถ้าจะให้ใช้จาก Internet ให้ใช้ [Cloudflare Tunnel](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel) (HTTPS ที่ Cloudflare) หรือ [VPN (Tailscale)](#เข้าผ่าน-vpn-tailscale) **ห้ามเปิดพอร์ตของ Server ออก Internet ตรงๆ**
+> **ในเครือข่ายภายในเป็น HTTP**: ตัว Server ไม่ทำ HTTPS เอง รหัสผ่านและข้อมูลที่วิ่งในแลนจึงไม่ถูกเข้ารหัส — ถ้าจะให้ใช้จาก Internet ให้ใช้ [Cloudflare Tunnel](#เปิดสู่-internet-ผ่าน-cloudflare-tunnel) (HTTPS ที่ Cloudflare) หรือเข้าผ่าน VPN โดยใช้ Tailscale **ห้ามเปิดพอร์ตของ Server ออก Internet ตรงๆ**
 
 ### Ubuntu / Ubuntu Server
 
@@ -267,45 +407,9 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 | ตั้ง **Static IP** ในเครื่อง Server (นอกช่วงที่ DHCP แจก) | Ubuntu: netplan (`/etc/netplan/*.yaml`) · Windows: Network adapter → IPv4 → Use the following IP address | ต้องเลือก IP ที่ไม่ชนเครื่องอื่น |
 | **Dynamic DNS ของ Windows / Active Directory** — Server ที่ join domain ลงชื่อตัวเองใน DNS อัตโนมัติ แล้วเพิ่ม CNAME `bms → <ชื่อเครื่อง Server>` | DNS Manager → New Alias (CNAME) | IP เปลี่ยน → record ของเครื่องอัปเดตเอง ชื่อ `bms` ตามไปด้วย |
 | แก้ A record เอง (`bms.company.local → IP ใหม่`) | DNS Manager / Router | ต้องทำทุกครั้งที่ IP เปลี่ยน, เครื่องผู้ใช้อาจจำค่าเก่า → `ipconfig /flushdns` |
-| ใช้ **Tailscale** — IP `100.x` และชื่อ MagicDNS ของเครื่องไม่เปลี่ยนตาม IP ในแลน | ดู [เข้าผ่าน VPN (Tailscale)](#เข้าผ่าน-vpn-tailscale) | ผู้ใช้ทุกเครื่องต้องลง Tailscale |
+| ใช้ **Tailscale** — IP `100.x` และชื่อ MagicDNS ของเครื่องไม่เปลี่ยนตาม IP ในแลน | เข้าผ่าน VPN ด้วย Tailscale | ผู้ใช้ทุกเครื่องต้องลง Tailscale |
 
 ถ้าใช้ไฟล์ hosts ทดลองไว้ ต้องแก้ IP ในไฟล์ hosts ของทุกเครื่องด้วย
-
-### เข้าผ่าน VPN (Tailscale)
-
-ให้ผู้ใช้ทั้งในและนอกองค์กรเข้าระบบโดย **ไม่ต้องทำ HTTPS และไม่ต้องเปิดพอร์ตที่ Router** — Tailscale เข้ารหัสข้อมูลระหว่างเครื่องด้วย WireGuard อยู่แล้ว เว็บที่เป็น HTTP จึงไม่ถูกดักอ่านระหว่างทาง ระบบไม่ต้องแก้อะไร (Nginx รับทุกชื่อ, หน้าเว็บกับ API อยู่ origin เดียวกัน, `COOKIE_SECURE=auto`)
-
-**ฝั่ง Server**
-
-1. ลง Tailscale แล้ว login บัญชีขององค์กร
-   - Ubuntu: `curl -fsSL https://tailscale.com/install.sh | sh` แล้ว `sudo tailscale up`
-   - Windows Server: ลงตัวติดตั้งของ Windows **บนเครื่องหลัก** (ไม่ใช่ใน WSL) — `start-bms.ps1` ทำ portproxy ที่ `0.0.0.0` และ firewall rule "BMS Web" ทุก profile อยู่แล้ว จึงเข้าผ่าน IP Tailscale ได้ทันที
-2. หน้า [Tailscale admin](https://login.tailscale.com/admin/machines) → เครื่อง Server → `…`
-   - **Disable key expiry** — ไม่อย่างนั้นประมาณทุก 180 วัน Server หลุดจาก VPN จนกว่าจะ login ใหม่
-   - **Edit machine name** เป็นชื่อสั้นๆ เช่น `bms` (ใช้เป็นชื่อเว็บผ่าน MagicDNS)
-3. ดู IP / ชื่อ: `tailscale ip -4` และ `tailscale status`
-
-**ฝั่งผู้ใช้**
-
-4. ลงแอป Tailscale (Windows / macOS / iOS / Android) แล้ว login เข้า tailnet เดียวกัน — คนนอกองค์กรใช้ **Share** เฉพาะเครื่อง Server แทนการเชิญเข้าทั้ง tailnet
-5. เปิด `http://bms` (MagicDNS) หรือ `http://bms.<tailnet>.ts.net` หรือ `http://100.x.y.z` — **พิมพ์ `http://` ให้ครบ** (บางเบราว์เซอร์ลอง `https://` เองแล้วเปิดไม่ขึ้น)
-
-ถ้าอยากให้ชื่อที่ผู้ใช้เปิดตรงกับ `DOMAIN` ให้ตั้ง `DOMAIN=bms` / `CORS_ORIGIN=http://bms` (ไม่ตั้งก็ใช้ได้ — เข้าทาง IP หรือชื่ออื่นได้อยู่แล้ว)
-
-**ความปลอดภัย (แนะนำ)**
-
-- จำกัดสิทธิ์ด้วย ACL (admin → Access controls): ให้ผู้ใช้เข้า Server ได้เฉพาะพอร์ตเว็บ ส่วน SSH / RDP เฉพาะผู้ดูแล เช่น ใส่ tag `tag:bms` ให้ Server แล้ว
-
-  ```json
-  "grants": [
-    { "src": ["group:bms-users"], "dst": ["tag:bms"], "ip": ["tcp:80"] },
-    { "src": ["group:bms-admins"], "dst": ["tag:bms"], "ip": ["*"] }
-  ]
-  ```
-
-- ถ้าจะให้เข้า **ผ่าน VPN เท่านั้น** (ไม่รับจากแลนตรงๆ): Windows แก้ rule "BMS Web" เป็น `Set-NetFirewallRule -DisplayName "BMS Web" -RemoteAddress 100.64.0.0/10` · Ubuntu ใช้ ufw ไม่ได้ผล เพราะ Docker เปิดพอร์ตผ่าน iptables ของตัวเองข้าม ufw — ให้กันที่ firewall / Router ของเครือข่ายแทน
-
-**ข้อจำกัด**: ทุกเครื่องที่ใช้เว็บต้องลงและ login Tailscale, แผน Free จำกัดจำนวนผู้ใช้ / เครื่อง, Server ต้องออก Internet ได้ (Tailscale ใช้ประสานการเชื่อมต่อ ข้อมูลวิ่งตรงระหว่างเครื่อง)
 
 ### เปิดสู่ Internet ผ่าน Cloudflare Tunnel
 
@@ -352,7 +456,7 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 
 **ข้อควรรู้**
 
-- Cloudflare **ถอดรหัส HTTPS ที่ปลายทางของเขา** จึงเห็นข้อมูลที่วิ่งผ่าน (รวมรหัสผ่านตอนล็อกอิน) — ถ้าองค์กรรับไม่ได้ ใช้ [VPN (Tailscale)](#เข้าผ่าน-vpn-tailscale) แทน
+- Cloudflare **ถอดรหัส HTTPS ที่ปลายทางของเขา** จึงเห็นข้อมูลที่วิ่งผ่าน (รวมรหัสผ่านตอนล็อกอิน) — ถ้าองค์กรรับไม่ได้ ใช้ VPN (Tailscale) แทน
 - คนนอกแลนเข้าไม่ได้เมื่อ Cloudflare ล่มหรืออินเทอร์เน็ตของ Server ขาด (ในแลนเข้าทาง IP ได้ตามปกติ)
 - ทางในแลนยังเป็น HTTP ไม่เข้ารหัสเหมือนเดิม
 - แผน Free: ส่งไฟล์ได้ครั้งละไม่เกิน 100 MB (ระบบจำกัดที่ 25 MB อยู่แล้ว) และคำขอที่นานเกิน 100 วินาทีจะถูกตัด
@@ -361,7 +465,7 @@ Docker Desktop ไม่รองรับ Windows Server จึงรัน Ubu
 
 ---
 
-## ดูแลระบบจริง
+## ดูแลระบบจริง (Operations)
 
 ### คำสั่ง (`infrastructure/scripts/bms.sh`)
 
@@ -461,7 +565,7 @@ infrastructure/scripts/bms.sh deploy     # build ใหม่ + migrate + เป
 
 ---
 
-## ค่าตั้ง
+## ค่าตั้ง (Configuration)
 
 `bms.sh init` สร้างให้ — แก้แล้วรัน `bms.sh restart` (หรือ `deploy` ถ้าแก้พอร์ต)
 
