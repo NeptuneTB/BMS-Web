@@ -44,9 +44,8 @@ export class AuthService {
         entityId: u.id,
         ip,
       });
-      throw new ForbiddenException(
-        `บัญชีถูกล็อกชั่วคราวเพราะใส่รหัสผ่านผิดหลายครั้ง กรุณาลองใหม่ภายหลัง`,
-      );
+      // ตอบเหมือนรหัสผ่านผิด — ไม่บอกว่าบัญชีนี้มีอยู่จริง
+      throw new UnauthorizedException(INVALID);
     }
     if (!u || !ok) {
       this.recordIpFailure(ip);

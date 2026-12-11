@@ -10,7 +10,9 @@ location / {
 }
 location /assets/ {
   expires 30d;
-  add_header Cache-Control "public, immutable";
+  # add_header ใน location ล้าง header ระดับ server จึงต้อง include security headers ซ้ำที่นี่
+  add_header Cache-Control "public, immutable" always;
+  include /etc/nginx/conf.d/security-headers.inc;
 }
 
 # ล็อกอิน: จำกัดความถี่เข้มกว่าปกติ

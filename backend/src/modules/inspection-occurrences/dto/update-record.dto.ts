@@ -65,7 +65,7 @@ export class SignatureBlockDto {
   @Transform(trim) @IsString() @MaxLength(150) name: string;
   @IsString()
   @MaxLength(400_000, { message: 'รูปลายเซ็นใหญ่เกินไป' })
-  @Matches(/^(|data:image\/(png|jpeg|webp|svg\+xml)[;,].*)$/s, {
+  @Matches(/^(|data:image\/(png|jpeg|webp)[;,].*)$/s, {
     message: 'รูปลายเซ็นไม่ถูกต้อง',
   })
   signature: string;

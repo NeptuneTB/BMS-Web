@@ -9,6 +9,7 @@ server {
 
   # ไม่เชื่อ header ใดๆ เรื่อง IP / โปรโตคอลจากผู้ใช้ — IP ที่เห็นคือ IP ของผู้ใช้จริงในแลน
   set $fwd_proto $scheme;
+  set $hsts "";
 
   include /etc/nginx/conf.d/security-headers.inc;
   include /etc/nginx/conf.d/bms-locations.inc;
@@ -29,7 +30,7 @@ server {
 
   # ผู้ใช้ต่อมาทาง HTTPS ที่ Cloudflare — ให้ API ตั้ง cookie แบบ Secure
   set $fwd_proto https;
-  add_header Strict-Transport-Security "max-age=31536000" always;
+  set $hsts "max-age=31536000";
 
   include /etc/nginx/conf.d/security-headers.inc;
   include /etc/nginx/conf.d/bms-locations.inc;
