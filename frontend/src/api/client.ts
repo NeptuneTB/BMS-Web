@@ -33,6 +33,17 @@ function parseBody(text: string, status: number, ok: boolean): unknown {
   }
 }
 
+/** ถูกเรียกเมื่อ API ตอบ 401 ขณะใช้งาน (session หมดอายุ / ถูกเพิกถอน) — AuthProvider เป็นผู้ตั้ง */
+let unauthorizedHandler: (() => void) | null = null
+export function setUnauthorizedHandler(fn: (() => void) | null) {
+  unauthorizedHandler = fn
+}
+
+/** 401 จาก endpoint ทั่วไป = session ใช้ไม่ได้แล้ว (ยกเว้น /auth/* เช่น login ผิดรหัสที่ 401 เป็นเรื่องปกติ) */
+function notifyIfUnauthorized(status: number, path: string) {
+  if (status === 401 && !path.startsWith('/auth/')) unauthorizedHandler?.()
+}
+
 /** ต่อ path กับ VITE_API_URL — query ที่เป็น undefined / '' ไม่ใส่ */
 export function apiUrl(path: string, query?: Record<string, string | number | undefined>) {
   const qs = new URLSearchParams()
@@ -62,7 +73,10 @@ export async function request<T>(
   }
   const text = await res.text()
   const data = parseBody(text, res.status, res.ok)
-  if (!res.ok) throw new HttpError(res.status, data as ApiError | null)
+  if (!res.ok) {
+    notifyIfUnauthorized(res.status, path)
+    throw new HttpError(res.status, data as ApiError | null)
+  }
   return data as T
 }
 
@@ -83,6 +97,7 @@ export async function download(path: string, query?: Record<string, string | num
   const res = await fetch(apiUrl(path, query), { credentials: 'same-origin' })
   if (res.status === 404) return null
   if (!res.ok) {
+    notifyIfUnauthorized(res.status, path)
     const text = await res.text()
     throw new HttpError(res.status, parseBody(text, res.status, false) as ApiError)
   }

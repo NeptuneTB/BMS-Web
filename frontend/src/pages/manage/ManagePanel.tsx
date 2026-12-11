@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import { activateUser, deleteUser, getUser, resetPassword, suspendUser, updateUser } from '../../api/users.api'
 import { queryKeys } from '../../api/query-keys'
 import EmptyState from '../../components/common/EmptyState'
@@ -12,6 +13,7 @@ import Icon from '../../components/ui/Icon'
 import MenuItem from '../../components/ui/MenuItem'
 import Modal from '../../components/ui/Modal'
 import PopupMenu from '../../components/ui/PopupMenu'
+import { ROUTES } from '../../config/routes'
 import { isAdminRole, MANAGE, ROLE_NAME } from '../../constants/manage'
 import { useAuth } from '../../hooks/useAuth'
 import { useClientConfig } from '../../hooks/useClientConfig'
@@ -31,7 +33,8 @@ type AccountDraft = Pick<User, 'username' | 'role'>
 /** แผงจัดการบัญชี: แก้ไข / ระงับ / รีเซ็ตรหัสผ่าน / ลบ */
 export default function ManagePanel({ kind, accountId, onClose }: ManagePanelProps) {
   const qc = useQueryClient()
-  const { user: me } = useAuth()
+  const { user: me, logout } = useAuth()
+  const navigate = useNavigate()
   const [profile, setProfile] = useState<ProfileDraft | null>(null)
   const [acc, setAcc] = useState<AccountDraft | null>(null)
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null)
@@ -84,6 +87,14 @@ export default function ManagePanel({ kind, accountId, onClose }: ManagePanelPro
       await resetPassword(accountId, newPw)
       setPwOpen(false)
       setNewPw('')
+      if (isSelf) {
+        // รีเซ็ตรหัสของบัญชีตัวเอง → session เดิมใช้ไม่ได้ (tokenVersion เพิ่ม) ให้ล้างข้อมูลแล้วกลับไปล็อกอินใหม่
+        await logout().catch(() => undefined)
+        qc.clear()
+        toast('เปลี่ยนรหัสผ่านแล้ว กรุณาเข้าสู่ระบบใหม่')
+        navigate(ROUTES.login, { replace: true })
+        return
+      }
       toast('รีเซ็ตรหัสผ่านแล้ว')
     })
   }

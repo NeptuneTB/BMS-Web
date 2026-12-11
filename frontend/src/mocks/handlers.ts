@@ -49,7 +49,7 @@ const ls = {
   },
 }
 
-let db: MockDb = load()
+const db: MockDb = load()
 
 function load(): MockDb {
   try {
