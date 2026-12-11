@@ -527,7 +527,7 @@ export class RecordsService {
 }
 
 /** ข้อมูลชุดรอบตรวจของรายการแรกในชุด (ไม่มีรอบ = ล้างค่า) */
-export function seriesFields(
+function seriesFields(
   date: Date,
   unit: RecurrenceUnit | null | undefined,
   interval: number | null | undefined,

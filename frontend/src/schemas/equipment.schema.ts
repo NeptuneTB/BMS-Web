@@ -11,6 +11,3 @@ export const equipmentDetailSchema = z.object({
   location: z.string().trim().min(1, { error: 'กรุณาระบุตำแหน่ง' }).max(L.location, { error: `ตำแหน่งไม่เกิน ${L.location} ตัวอักษร` }),
 })
 
-/** ค่าหลังตรวจผ่าน (ตัดช่องว่างหัวท้ายแล้ว) */
-export type EquipmentDetailValues = z.output<typeof equipmentDetailSchema>
-

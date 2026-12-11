@@ -86,14 +86,6 @@ function migrateRole(a: { role: string; level?: number }): Role {
   return a.role as Role
 }
 
-/** ล้างข้อมูลจำลองกลับเป็นชุดเริ่มต้น */
-export async function resetMockData() {
-  await blobs.clear()
-  ls.del(DB_KEY)
-  ls.del(SESSION_KEY)
-  db = load()
-}
-
 const blobs = (() => {
   const mem = new Map<string, Blob>()
   let dbp: Promise<IDBDatabase> | null = null

@@ -1,5 +1,5 @@
 /** โครงรายงานกลาง — ตัวสร้างข้อมูล (reports.service) สร้างครั้งเดียว แล้ว render เป็น PDF หรือ Excel */
-export interface ReportColumn {
+interface ReportColumn {
   header: string;
   width: number;
 }

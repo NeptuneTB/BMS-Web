@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-export type ToastType = 'ok' | 'err'
-export interface ToastItem {
+type ToastType = 'ok' | 'err'
+interface ToastItem {
   id: number
   message: string
   type: ToastType

@@ -9,7 +9,7 @@ const CRC_TABLE = (() => {
 })()
 
 /** คำนวณ CRC32 */
-export function crc32(data: Uint8Array) {
+function crc32(data: Uint8Array) {
   let c = 0xffffffff
   for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 255] ^ (c >>> 8)
   return (c ^ 0xffffffff) >>> 0

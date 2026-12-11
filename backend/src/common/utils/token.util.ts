@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 /** ข้อมูลใน token ล็อกอิน: รหัสผู้ใช้, รุ่นของ token (ตรงกับ users.token_version), เวลาหมดอายุ (วินาที) */
-export interface TokenPayload {
+interface TokenPayload {
   sub: string;
   ver: number;
   exp: number;

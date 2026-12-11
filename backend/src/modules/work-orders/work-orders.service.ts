@@ -469,6 +469,4 @@ export class WorkOrdersService {
     return prefix + String(n).padStart(4, '0');
   }
 }
-
-export type WorkOrderDto = ReturnType<typeof toWorkOrder>;
 export type { WorkOrderRow };

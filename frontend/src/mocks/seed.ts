@@ -24,7 +24,7 @@ export { DEVICES, FORMS, serviceOptions } from '@bms/shared'
 
 const SEED_ACCOUNTS = DEMO_ACCOUNTS
 
-export const SEED_FILES: Record<string, { name: string; mime: string }> = {
+const SEED_FILES: Record<string, { name: string; mime: string }> = {
   img_ups: { name: 'UPS front panel.jpg', mime: 'image/jpeg' },
   img_battery: { name: 'Battery bank.jpg', mime: 'image/jpeg' },
   img_chiller: { name: 'Chiller overview.jpg', mime: 'image/jpeg' },

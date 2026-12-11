@@ -11,7 +11,7 @@ import { AutoConfirmService } from '../modules/inspection-occurrences/auto-confi
 import { NotificationGeneratorService } from '../modules/notifications/notification-generator.service.ts';
 
 /** ชื่องานประจำใน queue QUEUES.inspectionScheduler */
-export const JOBS = {
+const JOBS = {
   autoConfirm: 'auto-confirm-pending-records',
   notificationScan: 'notification-scan-due',
 } as const;

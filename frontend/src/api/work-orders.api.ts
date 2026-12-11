@@ -9,7 +9,7 @@ import { statusToThai, woPriorityToCode, woPriorityToThai, woStatusToCode, woSta
 const fromApi = <T extends WorkOrder>(w: T): T => ({ ...w, status: woStatusToThai(w.status), priority: woPriorityToThai(w.priority) })
 
 /** URL เปิดไฟล์แนบของ Work Order */
-export const workOrderAttachmentUrl = (id: string, attachmentId: string) => apiUrl(`/work-orders/${id}/attachments/${attachmentId}`)
+const workOrderAttachmentUrl = (id: string, attachmentId: string) => apiUrl(`/work-orders/${id}/attachments/${attachmentId}`)
 
 export interface WorkOrderFilter {
   status?: WorkOrderStatus[]
@@ -48,7 +48,7 @@ export async function getWorkOrder(id: string): Promise<WorkOrderDetail> {
   }
 }
 
-export interface WorkOrderInput {
+interface WorkOrderInput {
   equipmentId: string
   requestId?: string
   title: string

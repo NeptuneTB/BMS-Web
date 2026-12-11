@@ -17,16 +17,16 @@ import type {
 } from './entities/record.entity.ts';
 
 /** แถว Request พร้อมข้อมูลที่ต้อง join */
-export type ScheduleChangeRow = ScheduleChangeRequest & {
+type ScheduleChangeRow = ScheduleChangeRequest & {
   requestedBy: Pick<User, 'username'>;
 };
-export type RequestFull = MaintenanceRequest & {
+type RequestFull = MaintenanceRequest & {
   createdBy: Pick<User, 'username'>;
   attachments: Attachment[];
   scheduleChanges: ScheduleChangeRow[];
   workOrders: Pick<WorkOrder, 'id' | 'code' | 'title' | 'status'>[];
 };
-export type RequestWithDevice = MaintenanceRequest & { device: EquipmentRow };
+type RequestWithDevice = MaintenanceRequest & { device: EquipmentRow };
 
 /** include ของ Prisma สำหรับ RequestFull */
 export const FULL_INCLUDE = {

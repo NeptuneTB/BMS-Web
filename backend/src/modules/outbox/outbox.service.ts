@@ -4,7 +4,7 @@ import type { Prisma } from '../../generated/prisma/client.ts';
 import type { OutboxEventType, OutboxPayloads } from './outbox.events.ts';
 
 /** แถวที่ Worker ดึงไปส่ง */
-export interface ClaimedEvent {
+interface ClaimedEvent {
   id: bigint;
   type: string;
   payload: Prisma.JsonValue;
@@ -12,7 +12,7 @@ export interface ClaimedEvent {
 }
 
 /** ส่งเข้า queue ไม่สำเร็จกี่ครั้งแล้วเลิก (FAILED) */
-export const MAX_DISPATCH_ATTEMPTS = 10;
+const MAX_DISPATCH_ATTEMPTS = 10;
 
 /**
  * Outbox Pattern (architecture 8.4): เขียน event ใน transaction เดียวกับข้อมูลธุรกิจ

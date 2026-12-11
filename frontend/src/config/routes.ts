@@ -22,8 +22,6 @@ export const ROUTES = {
   settings: '/settings',
 } as const
 
-export type RouteKey = keyof typeof ROUTES
-
 /** path หน้าหมวดอุปกรณ์ + เปิดแผงรายละเอียดของอุปกรณ์/รายการ (?device=&record=) */
 export function devicePath(cat: DeviceCategory, deviceId?: string, recordId?: string) {
   const q = new URLSearchParams()

@@ -1,5 +1,5 @@
-export type ListColumn = { label: string; cls?: string }
-export type ListRow = { key: string; cells: React.ReactNode[] }
+type ListColumn = { label: string; cls?: string }
+type ListRow = { key: string; cells: React.ReactNode[] }
 
 type ListTableProps = {
   cols: ListColumn[]

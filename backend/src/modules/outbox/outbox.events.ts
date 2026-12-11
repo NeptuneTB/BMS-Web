@@ -13,12 +13,3 @@ export interface OutboxPayloads {
 }
 
 export type OutboxEventType = keyof OutboxPayloads;
-export const OUTBOX_EVENT_TYPES = [
-  'request.submitted',
-  'request.round-closed',
-  'schedule-change.requested',
-  'schedule-change.reviewed',
-  'work-order.assigned',
-  'work-order.close-requested',
-  'work-order.reviewed',
-] as const satisfies OutboxEventType[];

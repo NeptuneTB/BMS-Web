@@ -15,7 +15,7 @@ function parseList(v: string) {
 }
 
 /** COOKIE_SECURE: true / false ตายตัว หรือ auto = ตั้ง Secure เมื่อผู้ใช้เข้ามาทาง HTTPS (ใช้เมื่อมีทั้งทางเข้า HTTP ในแลนและ HTTPS ผ่าน Cloudflare Tunnel) */
-export type CookieSecureMode = boolean | 'auto';
+type CookieSecureMode = boolean | 'auto';
 
 function parseCookieSecure(v: string | undefined): CookieSecureMode {
   const s = (v ?? 'auto').trim().toLowerCase();

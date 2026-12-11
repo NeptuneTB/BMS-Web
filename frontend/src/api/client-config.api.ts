@@ -2,7 +2,7 @@ import { env } from '../config/env'
 import { get } from './client'
 
 /** ค่าตั้งจาก .env ของ backend ที่หน้าเว็บใช้ตรวจข้อมูลก่อนส่ง (backend ตรวจซ้ำเสมอ) */
-export interface ClientConfig {
+interface ClientConfig {
   passwordMinLength: number
   maxUploadMb: number
   imageExtensions: string[]

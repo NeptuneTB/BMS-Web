@@ -141,12 +141,6 @@ export async function getCalendarDay(date: string, deviceId?: string): Promise<R
   return (await get<RecordSummary[]>(`/calendar/${date}`, { deviceId })).map(withThaiStatus)
 }
 
-/** ประวัติคำขอของรายการ */
-export async function listScheduleChanges(recordId: string): Promise<ScheduleChange[]> {
-  if (env.useMock) return []
-  return get<ScheduleChange[]>(`/records/${recordId}/schedule-changes`)
-}
-
 /** คำขอทั้งหมด (?status=) พร้อมอุปกรณ์ — หน้ารออนุมัติ */
 export async function listAllScheduleChanges(status?: ScheduleChange['status']): Promise<ScheduleChangeWithDevice[]> {
   if (env.useMock) return realBackendOnly()

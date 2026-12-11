@@ -8,7 +8,7 @@ import type { Role } from './user'
 export type WorkOrderStatus = WorkOrderStatusTh
 export type WorkOrderPriority = WorkOrderPriorityTh
 
-export interface PersonRef {
+interface PersonRef {
   id: string
   username: string
   name: string

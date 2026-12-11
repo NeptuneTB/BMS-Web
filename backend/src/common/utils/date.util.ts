@@ -25,13 +25,6 @@ export function todayStr(now = new Date()) {
   }).format(now);
 }
 
-/** จำนวนวันจากวันนี้ (เวลาไทย) ถึงวันที่กำหนด — ติดลบ = ผ่านมาแล้ว */
-export function diffDaysFromToday(s: string, now = new Date()) {
-  return Math.round(
-    (parseYmd(s).getTime() - parseYmd(todayStr(now)).getTime()) / 86400000,
-  );
-}
-
 /** ตรวจรูปแบบ 'YYYY-MM-DD' และเป็นวันที่จริง */
 export function isYmd(s: unknown): s is string {
   return (
