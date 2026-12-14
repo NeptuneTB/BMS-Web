@@ -73,10 +73,10 @@ export default function Reports() {
                 style={{ width: 110 }}
               />
             </label>
-            <Button variant="primary" icon="export" disabled={!!busy} onClick={() => monthly('pdf')}>
+            <Button variant="primary" icon="download" disabled={!!busy} onClick={() => monthly('pdf')}>
               {busy === 'm-pdf' ? 'กำลังสร้าง...' : 'PDF'}
             </Button>
-            <Button icon="export" disabled={!!busy} onClick={() => monthly('xlsx')}>
+            <Button icon="download" disabled={!!busy} onClick={() => monthly('xlsx')}>
               {busy === 'm-xlsx' ? 'กำลังสร้าง...' : 'Excel'}
             </Button>
           </div>
@@ -98,10 +98,10 @@ export default function Reports() {
               ถึง
               <input className="in" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </label>
-            <Button variant="primary" icon="export" disabled={!!busy} onClick={() => equipment('pdf')}>
+            <Button variant="primary" icon="download" disabled={!!busy} onClick={() => equipment('pdf')}>
               {busy === 'e-pdf' ? 'กำลังสร้าง...' : 'PDF'}
             </Button>
-            <Button icon="export" disabled={!!busy} onClick={() => equipment('xlsx')}>
+            <Button icon="download" disabled={!!busy} onClick={() => equipment('xlsx')}>
               {busy === 'e-xlsx' ? 'กำลังสร้าง...' : 'Excel'}
             </Button>
           </div>
