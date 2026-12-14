@@ -20,6 +20,7 @@ export const ROUTES = {
   scheduleChanges: '/schedule-changes',
   reports: '/reports',
   settings: '/settings',
+  manual: '/manual',
 } as const
 
 /** path หน้าหมวดอุปกรณ์ + เปิดแผงรายละเอียดของอุปกรณ์/รายการ (?device=&record=) */

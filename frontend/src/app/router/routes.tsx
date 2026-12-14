@@ -7,6 +7,7 @@ import Dashboard from '../../pages/dashboard'
 import ElectricalSystem from '../../pages/electrical-system'
 import Home from '../../pages/home'
 import LoginPage from '../../pages/login'
+import Manual from '../../pages/manual'
 import ManageAdmin from '../../pages/manage-admin'
 import ManageTech from '../../pages/manage-tech'
 import ManageUser from '../../pages/manage-user'
@@ -44,6 +45,7 @@ export function AppRoutes() {
         <Route path={ROUTES.manageAdmin} element={<ProtectedRoute permission="canManageAdmins"><ManageAdmin /></ProtectedRoute>} />
 
         <Route path={ROUTES.dashboard} element={<ProtectedRoute permission="canViewDashboard"><Dashboard /></ProtectedRoute>} />
+        <Route path={ROUTES.manual} element={<Manual />} />
         <Route path={ROUTES.workOrders} element={<WorkOrders />} />
         <Route path={ROUTES.scheduleChanges} element={<ProtectedRoute permission="canReviewSchedule"><ScheduleChanges /></ProtectedRoute>} />
         <Route path={ROUTES.reports} element={<ProtectedRoute permission="canExportReports"><Reports /></ProtectedRoute>} />
