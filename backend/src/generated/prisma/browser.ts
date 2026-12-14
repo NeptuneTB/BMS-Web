@@ -19,61 +19,66 @@ export * as $Enums from './enums.ts'
 export * from './enums.ts';
 /**
  * Model User
- * บัญชีผู้ใช้ — เก็บในระบบเอง (ADR-0003) รหัสผ่านเป็น bcrypt hash เท่านั้น
+ * User account — stored in this system (ADR-0003); the password is kept only as a bcrypt hash
  */
 export type User = Prisma.UserModel
 /**
  * Model AuditLog
- * บันทึกการใช้งาน (ใครทำอะไรเมื่อไร)
+ * Audit log (who did what and when)
  */
 export type AuditLog = Prisma.AuditLogModel
 /**
  * Model Equipment
- * อุปกรณ์ — รายการล็อกตายตัว (รหัส / ชื่อ / หมวด ใส่ผ่าน seed) แก้ได้แค่ model / sn / location
+ * Equipment — a fixed list (ID / name / category loaded via seed); only model / sn / location are editable
  */
 export type Equipment = Prisma.EquipmentModel
 /**
  * Model MaintenanceRequest
- * 
+ * One Request / inspection job (per the mockup — formerly records), including recurrence: Requests that share a recurrence are grouped by series_id
  */
 export type MaintenanceRequest = Prisma.MaintenanceRequestModel
 /**
  * Model ScheduleChangeRequest
- * คำขอเลื่อน / ข้ามรอบ — ช่างส่ง, Admin อนุมัติ (มีคำขอที่รออนุมัติได้ทีละ 1 รายการต่อ Request)
+ * Postpone / skip-round request — submitted by a technician, approved by an Admin (only one pending request per Request at a time)
  */
 export type ScheduleChangeRequest = Prisma.ScheduleChangeRequestModel
 /**
  * Model WorkOrder
- * ใบสั่งงานซ่อม — ปิดงานต้องให้ Admin อนุมัติ
+ * Repair work order — closing requires Admin approval
  */
 export type WorkOrder = Prisma.WorkOrderModel
 /**
  * Model WorkOrderEvent
- * ประวัติของ Work Order (สร้าง / มอบหมาย / เปลี่ยนสถานะ + หมายเหตุ) = repair history
+ * Work Order history (create / assign / status change + notes) = repair history
  */
 export type WorkOrderEvent = Prisma.WorkOrderEventModel
 /**
  * Model Notification
- * แจ้งเตือนในกระดิ่ง (ต่อผู้ใช้) — dedupe_key กันแจ้งซ้ำ
+ * In-app (bell) notification per user — dedupe_key prevents duplicates
  */
 export type Notification = Prisma.NotificationModel
 /**
  * Model NotificationRule
- * กฎแจ้งเตือนที่ Admin ตั้งได้ (หนึ่งแถวต่อชนิด)
+ * Notification rule configurable by an Admin (one row per type)
  */
 export type NotificationRule = Prisma.NotificationRuleModel
 /**
  * Model OutboxEvent
- * Outbox: บันทึกเหตุการณ์ใน transaction เดียวกับข้อมูลธุรกิจ แล้ว Worker ส่งเข้า BullMQ (ADR-0001, architecture 8.4)
+ * Outbox: records events in the same transaction as the business data, then a Worker pushes them to BullMQ (ADR-0001, architecture 8.4)
  */
 export type OutboxEvent = Prisma.OutboxEventModel
 /**
  * Model RolePermission
- * สิทธิ์ของแต่ละบทบาท (ตั้งได้ที่หน้า Settings) — รายการสิทธิ์ทั้งหมดอยู่ใน common/permissions/permissions.ts
+ * Permissions of each role (configurable under Settings > Role permissions) — the full permission list is in packages/shared/src/permissions.ts
  */
 export type RolePermission = Prisma.RolePermissionModel
 /**
  * Model Attachment
- * ข้อมูลไฟล์แนบ (ตัวไฟล์อยู่บน NAS ที่ storage_key) — เป็นของ Request หรือ Work Order อย่างใดอย่างหนึ่ง
+ * Attachment metadata (the file itself lives on the NAS at storage_key) — belongs to exactly one of a Request or a Work Order
  */
 export type Attachment = Prisma.AttachmentModel
+/**
+ * Model StoredReport
+ * Report file uploaded to storage (the file lives on the NAS at storage_key); created_at is the real upload date and time
+ */
+export type StoredReport = Prisma.StoredReportModel

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model RolePermission
- * สิทธิ์ของแต่ละบทบาท (ตั้งได้ที่หน้า Settings) — รายการสิทธิ์ทั้งหมดอยู่ใน common/permissions/permissions.ts
+ * Permissions of each role (configurable under Settings > Role permissions) — the full permission list is in packages/shared/src/permissions.ts
  */
 export type RolePermissionModel = runtime.Types.Result.DefaultSelection<Prisma.$RolePermissionPayload>
 
@@ -273,7 +273,13 @@ export type $RolePermissionPayload<ExtArgs extends runtime.Types.Extensions.Inte
   name: "RolePermission"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Role
+     */
     role: $Enums.Role
+    /**
+     * Permission code, e.g. records.edit
+     */
     permission: string
   }, ExtArgs["result"]["rolePermission"]>
   composites: {}

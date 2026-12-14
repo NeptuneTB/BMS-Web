@@ -1895,3 +1895,87 @@ button.stat:hover {
   background: #f3e3f6;
   font-weight: 600;
 }
+
+/* ---- Reports: stored report files (calendar + upload/download) ---- */
+.rc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid #444;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.seg-btn {
+  background: #fff;
+  border: 0;
+  border-right: 1px solid #444;
+  padding: 7px 15px;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.seg-btn:last-child {
+  border-right: 0;
+}
+.seg-btn.on {
+  background: var(--blue);
+  color: #fff;
+}
+.rc-hist h3 {
+  font-size: 18px;
+  margin: 6px 0 8px;
+}
+.rc-hist .list-table td {
+  vertical-align: middle;
+}
+.rc-name {
+  overflow-wrap: anywhere;
+}
+.rc-name small,
+.rc-hist small {
+  color: var(--muted);
+}
+.rc-more {
+  margin-top: 10px;
+}
+.rc-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+.rc-edit {
+  display: grid;
+  gap: 12px;
+  min-width: 360px;
+}
+.rc-edit label {
+  display: grid;
+  gap: 4px;
+}
+.rc-replace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rc-replace span,
+.rc-hint {
+  color: var(--muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rc-hist .list-table th {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.rc-hist .list-table td {
+  font-size: 16px;
+}
+.rc-hist .list-table td:not(.empty-cell):not(:nth-child(2)) {
+  white-space: nowrap;
+}

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model AuditLog
- * บันทึกการใช้งาน (ใครทำอะไรเมื่อไร)
+ * Audit log (who did what and when)
  */
 export type AuditLogModel = runtime.Types.Result.DefaultSelection<Prisma.$AuditLogPayload>
 
@@ -475,13 +475,28 @@ export type $AuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     /**
-     * ผู้ทำ (username ณ เวลานั้น) — null = ระบบ
+     * Actor (username at that time) — null = system
      */
     actor: string | null
+    /**
+     * What was done, e.g. request.confirm, auth.login-failed
+     */
     action: string
+    /**
+     * Entity type, e.g. request, user, work-order
+     */
     entityType: string
+    /**
+     * ID of the entity that was acted on
+     */
     entityId: string | null
+    /**
+     * Extra details (must never contain passwords / tokens)
+     */
     detail: runtime.JsonValue | null
+    /**
+     * User IP (via Nginx)
+     */
     ip: string | null
     createdAt: Date
   }, ExtArgs["result"]["auditLog"]>

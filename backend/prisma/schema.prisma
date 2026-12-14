@@ -18,7 +18,7 @@ datasource db {
 
 // ---------- Enums ----------
 
-/// บทบาท (ADR-0002) — ตารางสิทธิ์: docs/requirements/role-permission-matrix.md
+/// Role (ADR-0002) — permission matrix: docs/requirements/role-permission-matrix.md
 enum Role {
   SUPER_ADMIN
   ADMIN
@@ -26,7 +26,7 @@ enum Role {
   VIEWER
 }
 
-/// หมวดอุปกรณ์ (เมนูซ้าย)
+/// Equipment category (left menu)
 enum DeviceCategory {
   ups
   battery
@@ -34,7 +34,7 @@ enum DeviceCategory {
   electrical
 }
 
-/// ชนิดแบบฟอร์มตรวจ: std = UPS/Battery/Chiller, trafo = หม้อแปลง, mdb = แรงต่ำ, hv = แรงสูง
+/// Inspection form type: std = UPS/Battery/Chiller, trafo = transformer, mdb = low voltage, hv = high voltage
 enum FormType {
   std
   trafo
@@ -42,18 +42,18 @@ enum FormType {
   hv
 }
 
-/// สถานะ Request — หน้าเว็บแสดงเป็นภาษาไทย (docs/database/state-diagrams.md)
+/// Request status — the web UI shows it in Thai (docs/database/state-diagrams.md)
 enum RecordStatus {
   PENDING
   IN_PROGRESS
   PENDING_CONFIRMATION
   COMPLETED
   CANCELLED
-  /// ข้ามรอบ (Admin อนุมัติคำขอข้ามรอบ)
+  /// Skipped round (an Admin approved the skip request)
   SKIPPED
 }
 
-/// หน่วยของรอบตรวจ (ทุก N วัน / สัปดาห์ / เดือน / ปี — นับจากวันที่กำหนด ไม่ใช่วันที่ทำเสร็จ)
+/// Unit of the inspection recurrence (every N days / weeks / months / years — counted from the due date, not the completion date)
 enum RecurrenceUnit {
   DAY
   WEEK
@@ -61,20 +61,20 @@ enum RecurrenceUnit {
   YEAR
 }
 
-/// คำขอเปลี่ยนรอบ: เลื่อนวัน / ข้ามรอบ
+/// Schedule change request type: postpone / skip round
 enum ScheduleChangeType {
   POSTPONE
   SKIP
 }
 
-/// สถานะคำขอที่ต้องให้ Admin อนุมัติ
+/// Status of a request that needs Admin approval
 enum ApprovalStatus {
   PENDING
   APPROVED
   REJECTED
 }
 
-/// สถานะ Work Order (docs/database/state-diagrams.md)
+/// Work Order status (docs/database/state-diagrams.md)
 enum WorkOrderStatus {
   OPEN
   ASSIGNED
@@ -92,7 +92,7 @@ enum WorkOrderPriority {
   CRITICAL
 }
 
-/// ชนิดแจ้งเตือน (กระดิ่ง) — กฎของแต่ละชนิดตั้งได้ที่ notification_rules
+/// Notification type (bell) — the rule for each type is configurable in notification_rules
 enum NotificationType {
   DUE_SOON
   OVERDUE
@@ -105,11 +105,11 @@ enum NotificationType {
 }
 
 enum OutboxStatus {
-  /// รอส่งเข้า queue
+  /// Waiting to be pushed to the queue
   PENDING
-  /// ส่งเข้า queue แล้ว (BullMQ ทำต่อพร้อม retry)
+  /// Pushed to the queue (BullMQ continues with retries)
   DISPATCHED
-  /// ทำไม่สำเร็จจนหมดจำนวนครั้งที่ลองใหม่
+  /// Failed after exhausting all retries
   FAILED
 }
 
@@ -118,42 +118,49 @@ enum AttachmentKind {
   FILE
 }
 
+/// File format of a stored report
+enum StoredReportFormat {
+  pdf
+  xlsx
+}
+
 // ---------- Users / Audit ----------
 
-/// บัญชีผู้ใช้ — เก็บในระบบเอง (ADR-0003) รหัสผ่านเป็น bcrypt hash เท่านั้น
+/// User account — stored in this system (ADR-0003); the password is kept only as a bcrypt hash
 model User {
   id           String    @id @default(uuid()) @db.Uuid
-  /// เก็บเป็นตัวพิมพ์เล็กเสมอ (ล็อกอินไม่สนตัวพิมพ์)
+  /// Always stored in lowercase (login is case-insensitive)
   username     String    @unique
-  /// bcrypt hash ของรหัสผ่าน (ไม่เก็บรหัสผ่านจริง)
+  /// bcrypt hash of the password (the real password is never stored)
   passwordHash String    @map("password_hash")
-  /// บทบาท (สิทธิ์ของบทบาทอยู่ที่ role_permissions)
+  /// Role (the permissions of each role live in role_permissions)
   role         Role
-  /// ชื่อ
+  /// First name
   firstName    String    @default("") @map("first_name")
-  /// นามสกุล
+  /// Last name
   lastName     String    @default("") @map("last_name")
-  /// รหัสพนักงาน
+  /// Employee ID
   empId        String    @default("") @map("emp_id")
-  /// ตำแหน่งงาน
+  /// Job title
   jobTitle     String    @default("") @map("job_title")
-  /// บริษัท / หน่วยงาน
+  /// Company / department
   company      String    @default("")
-  /// รูปโปรไฟล์ (data URL ที่ย่อแล้ว ~320px) — "" = ไม่มี
+  /// Profile picture (downscaled data URL, ~320px) — "" = none
   avatar       String    @default("")
-  /// false = ระงับบัญชี (ล็อกอินไม่ได้)
+  /// false = account suspended (cannot log in)
   active       Boolean   @default(true)
-  /// จำกัดการล็อกอินผิด (เปิดสู่ Internet — ADR-0004)
+  /// Failed-login throttling (exposed to the Internet — ADR-0004)
   failedLogins Int       @default(0) @map("failed_logins")
-  /// ล็อกบัญชีชั่วคราวถึงเวลานี้ (ล็อกอินผิดเกินกำหนด)
+  /// Account temporarily locked until this time (too many failed logins)
   lockedUntil  DateTime? @map("locked_until") @db.Timestamptz
-  /// เพิ่มขึ้นทุกครั้งที่เปลี่ยนรหัสผ่าน / ระงับบัญชี / ลบ → token เก่าใช้ไม่ได้ทันที
+  /// Incremented on every password change / suspension / deletion, so old tokens stop working immediately
   tokenVersion Int       @default(0) @map("token_version")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   requests           MaintenanceRequest[]
   attachments        Attachment[]
+  storedReports      StoredReport[]
   scheduleChanges    ScheduleChangeRequest[]
   workOrdersCreated  WorkOrder[]             @relation("WorkOrderCreatedBy")
   workOrdersAssigned WorkOrder[]             @relation("WorkOrderAssignedTo")
@@ -162,20 +169,20 @@ model User {
   @@map("users")
 }
 
-/// บันทึกการใช้งาน (ใครทำอะไรเมื่อไร)
+/// Audit log (who did what and when)
 model AuditLog {
   id         BigInt   @id @default(autoincrement())
-  /// ผู้ทำ (username ณ เวลานั้น) — null = ระบบ
+  /// Actor (username at that time) — null = system
   actor      String?
-  /// สิ่งที่ทำ เช่น request.confirm, auth.login-failed
+  /// What was done, e.g. request.confirm, auth.login-failed
   action     String
-  /// ชนิดข้อมูล เช่น request, user, work-order
+  /// Entity type, e.g. request, user, work-order
   entityType String   @map("entity_type")
-  /// รหัสของข้อมูลที่ถูกกระทำ
+  /// ID of the entity that was acted on
   entityId   String?  @map("entity_id")
-  /// รายละเอียดเพิ่มเติม (ห้ามมีรหัสผ่าน / token)
+  /// Extra details (must never contain passwords / tokens)
   detail     Json?
-  /// IP ของผู้ใช้ (ผ่าน Nginx)
+  /// User IP (via Nginx)
   ip         String?
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
 
@@ -186,27 +193,27 @@ model AuditLog {
 
 // ---------- Equipment ----------
 
-/// อุปกรณ์ — รายการล็อกตายตัว (รหัส / ชื่อ / หมวด ใส่ผ่าน seed) แก้ได้แค่ model / sn / location
+/// Equipment — a fixed list (ID / name / category loaded via seed); only model / sn / location are editable
 model Equipment {
-  /// รหัส เช่น ups-1, elec-3
+  /// ID, e.g. ups-1, elec-3
   id        String         @id
-  /// หมวด (ups / battery / chiller / electrical)
+  /// Category (ups / battery / chiller / electrical)
   cat       DeviceCategory
-  /// ชื่ออุปกรณ์
+  /// Equipment name
   name      String
-  /// ป้ายแยกชื่อซ้ำ เช่น FCU-01
+  /// Tag that disambiguates duplicate names, e.g. FCU-01
   tag       String?
-  /// ชนิดแบบฟอร์มตรวจ
+  /// Inspection form type
   form      FormType
-  /// มีแถว Model / S/N หรือไม่
+  /// Whether the Model / S/N rows are shown
   hasDetail Boolean        @map("has_detail")
-  /// รุ่น (แก้ได้)
+  /// Model (editable)
   model     String         @default("")
-  /// Serial number (แก้ได้, ห้ามมีช่องว่าง)
+  /// Serial number (editable, no spaces allowed)
   sn        String         @default("")
-  /// ตำแหน่งติดตั้ง (ข้อความ, แก้ได้)
+  /// Installation location (free text, editable)
   location  String
-  /// ลำดับการแสดงในหมวด
+  /// Display order within the category
   sortOrder Int            @default(0) @map("sort_order")
   updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -221,54 +228,54 @@ model Equipment {
 
 // ---------- Request / งานตรวจ (ตาม mockup — เดิม records) ----------
 
-/// Request / งานตรวจ 1 รายการ (ตาม mockup — เดิม records) รวมรอบตรวจ: Request ที่ตั้งรอบไว้เป็นชุดเดียวกันด้วย series_id
+/// One Request / inspection job (per the mockup — formerly records), including recurrence: Requests that share a recurrence are grouped by series_id
 model MaintenanceRequest {
   id               String       @id @default(uuid()) @db.Uuid
-  /// อุปกรณ์
+  /// Equipment
   deviceId         String       @map("device_id")
   device           Equipment    @relation(fields: [deviceId], references: [id])
-  /// วันที่ของงาน (ไม่มีเวลา)
+  /// Date of the job (no time)
   date             DateTime     @db.Date
-  /// สถานะงาน
+  /// Job status
   status           RecordStatus @default(PENDING)
-  /// ชื่องาน / Service
+  /// Job title / Service
   service          String       @default("")
-  /// รายละเอียดงาน
+  /// Job description
   description      String       @default("")
-  /// ตำแหน่งที่ทำงาน (ค่าเริ่มต้นจากอุปกรณ์)
+  /// Where the work is done (defaults from the equipment)
   location         String       @default("")
   /// { company, name, signature (data URL), date }
   servicePerson    Json         @map("service_person")
-  /// ผู้ลงนามฝั่งลูกค้า { company, name, signature, date }
+  /// Customer-side signer { company, name, signature, date }
   customer         Json
-  /// ค่าที่กรอกในแบบฟอร์มตรวจไฟฟ้า (key = รหัสหัวข้อ)
+  /// Values entered in the electrical inspection form (key = field code)
   inspection       Json         @default("{}")
-  /// ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (null = Admin ต้องยืนยันเอง)
+  /// Auto-confirm this many hours after submission (null = an Admin must confirm manually)
   autoConfirmHours Int?         @map("auto_confirm_hours")
-  /// เวลาที่ช่างส่งงาน (เริ่มนับยืนยันอัตโนมัติ) — ล้างเมื่อออกจาก รอการยืนยัน
+  /// When the technician submitted the job (auto-confirm countdown starts) — cleared when leaving pending-confirmation
   submittedAt      DateTime?    @map("submitted_at") @db.Timestamptz
-  /// username ผู้ยืนยัน หรือ 'auto' = ระบบ
+  /// Username of the confirmer, or 'auto' = system
   confirmedBy      String?      @map("confirmed_by")
-  /// เวลาที่ยืนยัน (อัตโนมัติ = เวลาส่ง + ชั่วโมงที่ตั้ง)
+  /// When it was confirmed (auto = submit time + configured hours)
   confirmedAt      DateTime?    @map("confirmed_at") @db.Timestamptz
-  /// ผู้สร้าง Request (รอบถัดไปใช้ผู้สร้างชุด)
+  /// Creator of the Request (the next round uses the series creator)
   createdById      String       @map("created_by_id") @db.Uuid
   createdBy        User         @relation(fields: [createdById], references: [id])
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz
 
   // ---- รอบตรวจ (Request ที่ตั้งรอบไว้ — รอบถัดไปสร้างเมื่อรอบนี้ เสร็จสิ้น / ข้ามรอบ) ----
-  /// หน่วยรอบตรวจ (null = ไม่มีรอบ)
+  /// Recurrence unit (null = no recurrence)
   recurrenceUnit     RecurrenceUnit? @map("recurrence_unit")
-  /// ทุกกี่หน่วย (1–365)
+  /// Every how many units (1–365)
   recurrenceInterval Int?            @map("recurrence_interval")
-  /// ชุดรอบตรวจเดียวกัน
+  /// Same recurrence series
   seriesId           String?         @map("series_id") @db.Uuid
-  /// รอบที่เท่าไรในชุด (0 = รอบแรก)
+  /// Round number within the series (0 = first round)
   seriesSeq          Int?            @map("series_seq")
-  /// วันที่ของรอบแรกในชุด — รอบที่ n = seriesStart + n × รอบ (ไม่ไหลตามการเลื่อน / เดือนสั้น)
+  /// Date of the first round in the series — round n = seriesStart + n × interval (does not drift with postponements / short months)
   seriesStart        DateTime?       @map("series_start") @db.Date
-  /// วันที่ตามรอบก่อนเลื่อน (date = วันที่จริงหลังเลื่อน)
+  /// Scheduled date before postponement (date = the actual date after postponement)
   plannedDate        DateTime?       @map("planned_date") @db.Date
 
   attachments     Attachment[]
@@ -276,7 +283,7 @@ model MaintenanceRequest {
   workOrders      WorkOrder[]
   notifications   Notification[]
 
-  /// กันสร้างรอบซ้ำ (Worker / outbox ทำซ้ำได้โดยไม่เกิดรายการซ้ำ)
+  /// Prevents duplicate rounds (the Worker / outbox can repeat safely without creating duplicates)
   @@unique([seriesId, seriesSeq])
   @@index([deviceId, date])
   @@index([date])
@@ -287,30 +294,30 @@ model MaintenanceRequest {
 
 // ---------- Supporting ----------
 
-/// คำขอเลื่อน / ข้ามรอบ — ช่างส่ง, Admin อนุมัติ (มีคำขอที่รออนุมัติได้ทีละ 1 รายการต่อ Request)
+/// Postpone / skip-round request — submitted by a technician, approved by an Admin (only one pending request per Request at a time)
 model ScheduleChangeRequest {
   id            String             @id @default(uuid()) @db.Uuid
-  /// Request ที่ขอเปลี่ยน
+  /// The Request being changed
   requestId     String             @map("request_id") @db.Uuid
   request       MaintenanceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  /// POSTPONE = เลื่อน, SKIP = ข้ามรอบ
+  /// POSTPONE = postpone, SKIP = skip the round
   type          ScheduleChangeType
-  /// วันที่ของรอบตอนยื่นคำขอ
+  /// Date of the round when the request was filed
   fromDate      DateTime           @map("from_date") @db.Date
-  /// วันที่ใหม่ (เฉพาะ POSTPONE)
+  /// New date (POSTPONE only)
   toDate        DateTime?          @map("to_date") @db.Date
-  /// เหตุผลของผู้ยื่น
+  /// Requester's reason
   reason        String
-  /// ผลการพิจารณา
+  /// Review outcome
   status        ApprovalStatus     @default(PENDING)
-  /// ผู้ยื่นคำขอ
+  /// Requester
   requestedById String             @map("requested_by_id") @db.Uuid
   requestedBy   User               @relation(fields: [requestedById], references: [id])
-  /// username ผู้อนุมัติ / ปฏิเสธ
+  /// Username of the approver / rejecter
   reviewedBy    String?            @map("reviewed_by")
-  /// เวลาที่พิจารณา
+  /// Review time
   reviewedAt    DateTime?          @map("reviewed_at") @db.Timestamptz
-  /// หมายเหตุจากผู้พิจารณา
+  /// Reviewer's note
   reviewNote    String             @default("") @map("review_note")
   createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz
 
@@ -321,37 +328,37 @@ model ScheduleChangeRequest {
 
 // ---------- Work Order ----------
 
-/// ใบสั่งงานซ่อม — ปิดงานต้องให้ Admin อนุมัติ
+/// Repair work order — closing requires Admin approval
 model WorkOrder {
   id           String              @id @default(uuid()) @db.Uuid
-  /// เลขที่ เช่น WO-2026-0001
+  /// Number, e.g. WO-2026-0001
   code         String              @unique
-  /// อุปกรณ์ที่ซ่อม
+  /// Equipment being repaired
   equipmentId  String              @map("equipment_id")
   equipment    Equipment           @relation(fields: [equipmentId], references: [id])
-  /// Request ที่พบปัญหา (ถ้ามี)
+  /// Request where the problem was found (if any)
   requestId    String?             @map("request_id") @db.Uuid
   request      MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
-  /// หัวข้อ
+  /// Title
   title        String
-  /// รายละเอียดปัญหา
+  /// Problem description
   description  String              @default("")
-  /// ความเร่งด่วน
+  /// Priority
   priority     WorkOrderPriority   @default(MEDIUM)
-  /// สถานะ
+  /// Status
   status       WorkOrderStatus     @default(OPEN)
-  /// ผู้รับมอบหมาย (null = ยังไม่มอบหมาย)
+  /// Assignee (null = not assigned yet)
   assignedToId String?             @map("assigned_to_id") @db.Uuid
   assignedTo   User?               @relation("WorkOrderAssignedTo", fields: [assignedToId], references: [id])
-  /// กำหนดเสร็จ (ไม่มีเวลา)
+  /// Due date (no time)
   dueDate      DateTime?           @map("due_date") @db.Date
-  /// ผลการซ่อม (ช่างกรอกตอนขอปิดงาน)
+  /// Repair result (entered by the technician when requesting closure)
   repairNotes  String              @default("") @map("repair_notes")
-  /// username ผู้ปิดงาน
+  /// Username of whoever closed the work order
   closedBy     String?             @map("closed_by")
-  /// เวลาที่ปิดงาน
+  /// When the work order was closed
   closedAt     DateTime?           @map("closed_at") @db.Timestamptz
-  /// ผู้เปิดงาน
+  /// Creator of the work order
   createdById  String              @map("created_by_id") @db.Uuid
   createdBy    User                @relation("WorkOrderCreatedBy", fields: [createdById], references: [id])
   createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
@@ -367,20 +374,20 @@ model WorkOrder {
   @@map("work_orders")
 }
 
-/// ประวัติของ Work Order (สร้าง / มอบหมาย / เปลี่ยนสถานะ + หมายเหตุ) = repair history
+/// Work Order history (create / assign / status change + notes) = repair history
 model WorkOrderEvent {
   id          BigInt           @id @default(autoincrement())
   workOrderId String           @map("work_order_id") @db.Uuid
   workOrder   WorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
-  /// username ผู้ทำ
+  /// Username of the actor
   actor       String?
   /// created / assigned / updated / start / hold / request-close / approve-close / reject-close / close / cancel / comment
   action      String
-  /// สถานะก่อน
+  /// Status before
   fromStatus  WorkOrderStatus? @map("from_status")
-  /// สถานะหลัง
+  /// Status after
   toStatus    WorkOrderStatus? @map("to_status")
-  /// หมายเหตุ / ผลการซ่อม / ความคืบหน้า
+  /// Note / repair result / progress
   note        String           @default("")
   createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
 
@@ -390,27 +397,27 @@ model WorkOrderEvent {
 
 // ---------- Notification / Outbox / Roles ----------
 
-/// แจ้งเตือนในกระดิ่ง (ต่อผู้ใช้) — dedupe_key กันแจ้งซ้ำ
+/// In-app (bell) notification per user — dedupe_key prevents duplicates
 model Notification {
   id          String              @id @default(uuid()) @db.Uuid
-  /// ผู้รับ
+  /// Recipient
   userId      String              @map("user_id") @db.Uuid
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// ชนิดแจ้งเตือน (กฎอยู่ที่ notification_rules)
+  /// Notification type (the rule lives in notification_rules)
   type        NotificationType
-  /// หัวข้อที่แสดงในกระดิ่ง
+  /// Title shown in the bell
   title       String
-  /// รายละเอียด
+  /// Details
   body        String              @default("")
-  /// ลิงก์ไป Request (ถ้ามี)
+  /// Link to a Request (if any)
   requestId   String?             @map("request_id") @db.Uuid
   request     MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  /// ลิงก์ไป Work Order (ถ้ามี)
+  /// Link to a Work Order (if any)
   workOrderId String?             @map("work_order_id") @db.Uuid
   workOrder   WorkOrder?          @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
-  /// กุญแจกันแจ้งซ้ำต่อผู้ใช้ เช่น evt:<outbox id>, due:<request>:<วันที่>:<ช่วงวัน>
+  /// Per-user de-duplication key, e.g. evt:<outbox id>, due:<request>:<date>:<day window>
   dedupeKey   String              @map("dedupe_key")
-  /// เวลาที่อ่าน (null = ยังไม่อ่าน)
+  /// When it was read (null = unread)
   readAt      DateTime?           @map("read_at") @db.Timestamptz
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz
 
@@ -420,39 +427,39 @@ model Notification {
   @@map("notifications")
 }
 
-/// กฎแจ้งเตือนที่ Admin ตั้งได้ (หนึ่งแถวต่อชนิด)
+/// Notification rule configurable by an Admin (one row per type)
 model NotificationRule {
-  /// ชนิดแจ้งเตือน
+  /// Notification type
   type           NotificationType @id
-  /// เปิด / ปิดการแจ้งเตือนชนิดนี้
+  /// Enable / disable this notification type
   enabled        Boolean          @default(true)
-  /// DUE_SOON: เตือนล่วงหน้ากี่วัน เช่น [7, 3, 1, 0]
+  /// DUE_SOON: how many days ahead to warn, e.g. [7, 3, 1, 0]
   daysBefore     Int[]            @default([]) @map("days_before")
-  /// บทบาทที่ได้รับ (ชนิดที่ส่งถึงผู้เกี่ยวข้องโดยตรง เช่น ผู้รับมอบหมาย ไม่ใช้ค่านี้)
+  /// Roles that receive it (types sent directly to the people involved, e.g. the assignee, do not use this value)
   recipientRoles Role[]           @default([]) @map("recipient_roles")
-  /// username ผู้แก้ล่าสุด
+  /// Username of the last editor
   updatedBy      String?          @map("updated_by")
   updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("notification_rules")
 }
 
-/// Outbox: บันทึกเหตุการณ์ใน transaction เดียวกับข้อมูลธุรกิจ แล้ว Worker ส่งเข้า BullMQ (ADR-0001, architecture 8.4)
+/// Outbox: records events in the same transaction as the business data, then a Worker pushes them to BullMQ (ADR-0001, architecture 8.4)
 model OutboxEvent {
   id           BigInt       @id @default(autoincrement())
-  /// ชนิด event เช่น request.submitted, request.round-closed (modules/outbox/outbox.events.ts)
+  /// Event type, e.g. request.submitted, request.round-closed (modules/outbox/outbox.events.ts)
   type         String
-  /// ข้อมูลของ event
+  /// Event data
   payload      Json
-  /// สถานะการส่งเข้า queue
+  /// Queue dispatch status
   status       OutboxStatus @default(PENDING)
-  /// จำนวนครั้งที่ส่งเข้า queue
+  /// Number of attempts to push to the queue
   attempts     Int          @default(0)
-  /// error ล่าสุด
+  /// Last error
   lastError    String?      @map("last_error")
-  /// ส่งได้ตั้งแต่เวลานี้ (เลื่อนเมื่อส่งไม่สำเร็จ)
+  /// Can be dispatched from this time on (pushed back after a failed attempt)
   availableAt  DateTime     @default(now()) @map("available_at") @db.Timestamptz
-  /// เวลาที่ส่งเข้า queue
+  /// When it was pushed to the queue
   dispatchedAt DateTime?    @map("dispatched_at") @db.Timestamptz
   createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
 
@@ -460,39 +467,39 @@ model OutboxEvent {
   @@map("outbox_events")
 }
 
-/// สิทธิ์ของแต่ละบทบาท (ตั้งได้ที่หน้า ตั้งค่า > สิทธิ์ตามบทบาท) — รายการสิทธิ์ทั้งหมดอยู่ที่ packages/shared/src/permissions.ts
+/// Permissions of each role (configurable under Settings > Role permissions) — the full permission list is in packages/shared/src/permissions.ts
 model RolePermission {
-  /// บทบาท
+  /// Role
   role       Role
-  /// รหัสสิทธิ์ เช่น records.edit
+  /// Permission code, e.g. records.edit
   permission String
 
   @@id([role, permission])
   @@map("role_permissions")
 }
 
-/// ข้อมูลไฟล์แนบ (ตัวไฟล์อยู่บน NAS ที่ storage_key) — เป็นของ Request หรือ Work Order อย่างใดอย่างหนึ่ง
+/// Attachment metadata (the file itself lives on the NAS at storage_key) — belongs to exactly one of a Request or a Work Order
 model Attachment {
   id             String              @id @default(uuid()) @db.Uuid
-  /// Request เจ้าของไฟล์
+  /// Request that owns the file
   requestId      String?             @map("request_id") @db.Uuid
   request        MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  /// Work Order เจ้าของไฟล์
+  /// Work Order that owns the file
   workOrderId    String?             @map("work_order_id") @db.Uuid
   workOrder      WorkOrder?          @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
-  /// IMAGE = รูป (แกลเลอรี), FILE = เอกสาร
+  /// IMAGE = picture (gallery), FILE = document
   kind           AttachmentKind
-  /// ชื่อไฟล์เดิม (แสดงผลเท่านั้น ไม่ใช้เป็น path)
+  /// Original file name (display only, never used as a path)
   originalName   String              @map("original_name")
-  /// ชนิดไฟล์ (กำหนดจากนามสกุล + ตรวจเนื้อไฟล์)
+  /// File type (derived from the extension + content check)
   mimeType       String              @map("mime_type")
-  /// ขนาด (byte)
+  /// Size (bytes)
   sizeBytes      Int                 @map("size_bytes")
-  /// ที่อยู่ไฟล์บน NAS ที่ server สร้าง เช่น requests/<id>/<uuid>.jpg
+  /// Server-generated file location on the NAS, e.g. requests/<id>/<uuid>.jpg
   storageKey     String              @unique @map("storage_key")
-  /// SHA-256 ของไฟล์
+  /// SHA-256 of the file
   checksumSha256 String              @map("checksum_sha256")
-  /// ผู้อัปโหลด
+  /// Uploader
   uploadedById   String              @map("uploaded_by_id") @db.Uuid
   uploadedBy     User                @relation(fields: [uploadedById], references: [id])
   createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz
@@ -500,6 +507,35 @@ model Attachment {
   @@index([requestId, kind])
   @@index([workOrderId, kind])
   @@map("attachments")
+}
+
+/// Report file uploaded to storage (the file lives on the NAS at storage_key); created_at is the real upload date and time
+model StoredReport {
+  id             String             @id @default(uuid()) @db.Uuid
+  /// Main equipment category the report belongs to (ups / battery / chiller / electrical)
+  cat            DeviceCategory
+  /// File format (pdf / xlsx), derived from the uploaded file's extension
+  format         StoredReportFormat
+  /// Display file name (editable; keeps the file's extension, never used as a path)
+  originalName   String             @map("original_name")
+  /// File type (derived from the extension + content check)
+  mimeType       String             @map("mime_type")
+  /// Size (bytes)
+  sizeBytes      Int                @map("size_bytes")
+  /// Server-generated file location on the NAS, e.g. reports/ups/<uuid>.pdf
+  storageKey     String             @unique @map("storage_key")
+  /// SHA-256 of the file
+  checksumSha256 String             @map("checksum_sha256")
+  /// Uploader
+  uploadedById   String             @map("uploaded_by_id") @db.Uuid
+  uploadedBy     User               @relation(fields: [uploadedById], references: [id])
+  /// Real upload date and time (kept when the file is replaced or renamed)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  /// Last edit (rename / file replaced)
+  updatedAt      DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([cat, createdAt])
+  @@map("stored_reports")
 }
 
 // ---------- ยังไม่ยืนยันรายละเอียด (ยังไม่สร้าง) ----------

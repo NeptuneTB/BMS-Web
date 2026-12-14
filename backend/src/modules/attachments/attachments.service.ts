@@ -190,7 +190,7 @@ export class AttachmentsService {
 }
 
 /** ชื่อไฟล์ที่แสดง: multer ส่งชื่อมาเป็น latin1 → แปลงเป็น UTF-8 (ชื่อไทย), ตัด path และอักขระควบคุม */
-function sanitizeName(raw: string) {
+export function sanitizeName(raw: string) {
   let name = raw;
   try {
     const utf8 = Buffer.from(raw, 'latin1').toString('utf8');

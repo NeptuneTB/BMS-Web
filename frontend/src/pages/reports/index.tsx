@@ -9,6 +9,7 @@ import DeviceSelect from '../../components/ui/DeviceSelect'
 import { toast } from '../../hooks/useToast'
 import { downloadBlob } from '../../utils/file'
 import { todayStr } from '../../utils/date'
+import StoredReportCard from '../../components/reports/StoredReportCard'
 
 
 /** ออกรายงาน PDF / Excel: สรุปงานประจำเดือน + ประวัติบำรุงรักษาของอุปกรณ์ */
@@ -62,12 +63,20 @@ export default function Reports() {
             </label>
             <label>
               ปี (พ.ศ.)
-              <input className="in" type="number" min={2543} max={2743} value={year} onChange={(e) => setYear(Number(e.target.value))} style={{ width: 110 }} />
+              <input
+                className="in"
+                type="number"
+                min={2543}
+                max={2743}
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+                style={{ width: 110 }}
+              />
             </label>
-            <Button variant="primary" icon="download" disabled={!!busy} onClick={() => monthly('pdf')}>
+            <Button variant="primary" icon="export" disabled={!!busy} onClick={() => monthly('pdf')}>
               {busy === 'm-pdf' ? 'กำลังสร้าง...' : 'PDF'}
             </Button>
-            <Button icon="download" disabled={!!busy} onClick={() => monthly('xlsx')}>
+            <Button icon="export" disabled={!!busy} onClick={() => monthly('xlsx')}>
               {busy === 'm-xlsx' ? 'กำลังสร้าง...' : 'Excel'}
             </Button>
           </div>
@@ -89,14 +98,16 @@ export default function Reports() {
               ถึง
               <input className="in" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
             </label>
-            <Button variant="primary" icon="download" disabled={!!busy} onClick={() => equipment('pdf')}>
+            <Button variant="primary" icon="export" disabled={!!busy} onClick={() => equipment('pdf')}>
               {busy === 'e-pdf' ? 'กำลังสร้าง...' : 'PDF'}
             </Button>
-            <Button icon="download" disabled={!!busy} onClick={() => equipment('xlsx')}>
+            <Button icon="export" disabled={!!busy} onClick={() => equipment('xlsx')}>
               {busy === 'e-xlsx' ? 'กำลังสร้าง...' : 'Excel'}
             </Button>
           </div>
         </div>
+
+        <StoredReportCard />
       </div>
     </div>
   )

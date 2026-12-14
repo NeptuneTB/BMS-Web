@@ -62,7 +62,8 @@ export const ModelName = {
   NotificationRule: 'NotificationRule',
   OutboxEvent: 'OutboxEvent',
   RolePermission: 'RolePermission',
-  Attachment: 'Attachment'
+  Attachment: 'Attachment',
+  StoredReport: 'StoredReport'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -283,6 +284,23 @@ export const AttachmentScalarFieldEnum = {
 } as const
 
 export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+export const StoredReportScalarFieldEnum = {
+  id: 'id',
+  cat: 'cat',
+  format: 'format',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  storageKey: 'storageKey',
+  checksumSha256: 'checksumSha256',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoredReportScalarFieldEnum = (typeof StoredReportScalarFieldEnum)[keyof typeof StoredReportScalarFieldEnum]
 
 
 export const SortOrder = {

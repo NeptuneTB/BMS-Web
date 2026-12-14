@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model WorkOrder
- * ใบสั่งงานซ่อม — ปิดงานต้องให้ Admin อนุมัติ
+ * Repair work order — closing requires Admin approval
  */
 export type WorkOrderModel = runtime.Types.Result.DefaultSelection<Prisma.$WorkOrderPayload>
 
@@ -1903,29 +1903,56 @@ export type $WorkOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     /**
-     * เลขที่ เช่น WO-2026-0001
+     * Number, e.g. WO-2026-0001
      */
     code: string
+    /**
+     * Equipment being repaired
+     */
     equipmentId: string
     /**
-     * Request ที่พบปัญหา (ถ้ามี)
+     * Request where the problem was found (if any)
      */
     requestId: string | null
+    /**
+     * Title
+     */
     title: string
+    /**
+     * Problem description
+     */
     description: string
+    /**
+     * Priority
+     */
     priority: $Enums.WorkOrderPriority
+    /**
+     * Status
+     */
     status: $Enums.WorkOrderStatus
+    /**
+     * Assignee (null = not assigned yet)
+     */
     assignedToId: string | null
     /**
-     * กำหนดเสร็จ (ไม่มีเวลา)
+     * Due date (no time)
      */
     dueDate: Date | null
     /**
-     * ผลการซ่อม (ช่างกรอกตอนขอปิดงาน)
+     * Repair result (entered by the technician when requesting closure)
      */
     repairNotes: string
+    /**
+     * Username of whoever closed the work order
+     */
     closedBy: string | null
+    /**
+     * When the work order was closed
+     */
     closedAt: Date | null
+    /**
+     * Creator of the work order
+     */
     createdById: string
     createdAt: Date
     updatedAt: Date

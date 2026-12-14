@@ -36,6 +36,8 @@ export function usePermission() {
     canManageWorkOrders: () => has('workOrders.manage'),
     canViewDashboard: () => has('dashboard.view'),
     canExportReports: () => has('reports.export'),
+    /** อัปโหลดไฟล์รายงานเก็บลงระบบ */
+    canStoreReports: () => has('reports.store'),
     canNotificationRules: () => has('settings.notifications'),
     canManageRoles: () => has('settings.roles'),
     /** เข้าหน้า Settings ได้ (มีอย่างน้อยหนึ่งแท็บ) */

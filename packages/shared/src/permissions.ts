@@ -69,6 +69,11 @@ export const PERMISSIONS = {
     group: 'รายงาน',
     defaults: ['VIEWER', 'TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'],
   },
+  'reports.store': {
+    label: 'อัปโหลดไฟล์รายงานเก็บลงระบบ',
+    group: 'รายงาน',
+    defaults: ['TECHNICIAN', 'ADMIN', 'SUPER_ADMIN'],
+  },
   'users.manageStaff': {
     label: 'จัดการบัญชี Technician / Viewer',
     group: 'ระบบ',

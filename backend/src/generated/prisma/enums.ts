@@ -130,3 +130,11 @@ export const AttachmentKind = {
 } as const
 
 export type AttachmentKind = (typeof AttachmentKind)[keyof typeof AttachmentKind]
+
+
+export const StoredReportFormat = {
+  pdf: 'pdf',
+  xlsx: 'xlsx'
+} as const
+
+export type StoredReportFormat = (typeof StoredReportFormat)[keyof typeof StoredReportFormat]

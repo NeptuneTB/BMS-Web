@@ -606,6 +606,23 @@ export type EnumAttachmentKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumAttachmentKindFilter<$PrismaModel>
 }
 
+export type EnumStoredReportFormatFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoredReportFormat | Prisma.EnumStoredReportFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoredReportFormatFilter<$PrismaModel> | $Enums.StoredReportFormat
+}
+
+export type EnumStoredReportFormatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoredReportFormat | Prisma.EnumStoredReportFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoredReportFormatWithAggregatesFilter<$PrismaModel> | $Enums.StoredReportFormat
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoredReportFormatFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoredReportFormatFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1151,6 +1168,23 @@ export type NestedEnumAttachmentKindWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumAttachmentKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumAttachmentKindFilter<$PrismaModel>
+}
+
+export type NestedEnumStoredReportFormatFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoredReportFormat | Prisma.EnumStoredReportFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoredReportFormatFilter<$PrismaModel> | $Enums.StoredReportFormat
+}
+
+export type NestedEnumStoredReportFormatWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StoredReportFormat | Prisma.EnumStoredReportFormatFieldRefInput<$PrismaModel>
+  in?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StoredReportFormat[] | Prisma.ListEnumStoredReportFormatFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStoredReportFormatWithAggregatesFilter<$PrismaModel> | $Enums.StoredReportFormat
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStoredReportFormatFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStoredReportFormatFilter<$PrismaModel>
 }
 
 

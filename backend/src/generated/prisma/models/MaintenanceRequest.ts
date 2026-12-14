@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model MaintenanceRequest
- * 
+ * One Request / inspection job (per the mockup — formerly records), including recurrence: Requests that share a recurrence are grouped by series_id
  */
 export type MaintenanceRequestModel = runtime.Types.Result.DefaultSelection<Prisma.$MaintenanceRequestPayload>
 
@@ -2104,56 +2104,86 @@ export type $MaintenanceRequestPayload<ExtArgs extends runtime.Types.Extensions.
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    /**
+     * Equipment
+     */
     deviceId: string
     /**
-     * วันที่ของงาน (ไม่มีเวลา)
+     * Date of the job (no time)
      */
     date: Date
+    /**
+     * Job status
+     */
     status: $Enums.RecordStatus
+    /**
+     * Job title / Service
+     */
     service: string
+    /**
+     * Job description
+     */
     description: string
+    /**
+     * Where the work is done (defaults from the equipment)
+     */
     location: string
     /**
      * { company, name, signature (data URL), date }
      */
     servicePerson: runtime.JsonValue
+    /**
+     * Customer-side signer { company, name, signature, date }
+     */
     customer: runtime.JsonValue
     /**
-     * ค่าที่กรอกในแบบฟอร์มตรวจไฟฟ้า (key = รหัสหัวข้อ)
+     * Values entered in the electrical inspection form (key = field code)
      */
     inspection: runtime.JsonValue
     /**
-     * ยืนยันอัตโนมัติหลังส่งงานกี่ชั่วโมง (null = Admin ต้องยืนยันเอง)
+     * Auto-confirm this many hours after submission (null = an Admin must confirm manually)
      */
     autoConfirmHours: number | null
+    /**
+     * When the technician submitted the job (auto-confirm countdown starts) — cleared when leaving pending-confirmation
+     */
     submittedAt: Date | null
     /**
-     * username ผู้ยืนยัน หรือ 'auto' = ระบบ
+     * Username of the confirmer, or 'auto' = system
      */
     confirmedBy: string | null
+    /**
+     * When it was confirmed (auto = submit time + configured hours)
+     */
     confirmedAt: Date | null
+    /**
+     * Creator of the Request (the next round uses the series creator)
+     */
     createdById: string
     createdAt: Date
     updatedAt: Date
     /**
-     * ทุกกี่หน่วย (null = ไม่มีรอบ)
+     * Recurrence unit (null = no recurrence)
      */
     recurrenceUnit: $Enums.RecurrenceUnit | null
+    /**
+     * Every how many units (1–365)
+     */
     recurrenceInterval: number | null
     /**
-     * ชุดรอบตรวจเดียวกัน
+     * Same recurrence series
      */
     seriesId: string | null
     /**
-     * รอบที่เท่าไรในชุด (0 = รอบแรก)
+     * Round number within the series (0 = first round)
      */
     seriesSeq: number | null
     /**
-     * วันที่ของรอบแรกในชุด — รอบที่ n = seriesStart + n × รอบ (ไม่ไหลตามการเลื่อน / เดือนสั้น)
+     * Date of the first round in the series — round n = seriesStart + n × interval (does not drift with postponements / short months)
      */
     seriesStart: Date | null
     /**
-     * วันที่ตามรอบก่อนเลื่อน (date = วันที่จริงหลังเลื่อน)
+     * Scheduled date before postponement (date = the actual date after postponement)
      */
     plannedDate: Date | null
   }, ExtArgs["result"]["maintenanceRequest"]>

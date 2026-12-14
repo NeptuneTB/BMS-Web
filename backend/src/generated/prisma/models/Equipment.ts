@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Equipment
- * อุปกรณ์ — รายการล็อกตายตัว (รหัส / ชื่อ / หมวด ใส่ผ่าน seed) แก้ได้แค่ model / sn / location
+ * Equipment — a fixed list (ID / name / category loaded via seed); only model / sn / location are editable
  */
 export type EquipmentModel = runtime.Types.Result.DefaultSelection<Prisma.$EquipmentPayload>
 
@@ -804,25 +804,43 @@ export type $EquipmentPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     /**
-     * รหัส เช่น ups-1, elec-3
+     * ID, e.g. ups-1, elec-3
      */
     id: string
+    /**
+     * Category (ups / battery / chiller / electrical)
+     */
     cat: $Enums.DeviceCategory
+    /**
+     * Equipment name
+     */
     name: string
     /**
-     * ป้ายแยกชื่อซ้ำ เช่น FCU-01
+     * Tag that disambiguates duplicate names, e.g. FCU-01
      */
     tag: string | null
+    /**
+     * Inspection form type
+     */
     form: $Enums.FormType
     /**
-     * มีแถว Model / S/N หรือไม่
+     * Whether the Model / S/N rows are shown
      */
     hasDetail: boolean
+    /**
+     * Model (editable)
+     */
     model: string
+    /**
+     * Serial number (editable, no spaces allowed)
+     */
     sn: string
+    /**
+     * Installation location (free text, editable)
+     */
     location: string
     /**
-     * ลำดับการแสดงในหมวด
+     * Display order within the category
      */
     sortOrder: number
     updatedAt: Date

@@ -408,7 +408,8 @@ export const ModelName = {
   NotificationRule: 'NotificationRule',
   OutboxEvent: 'OutboxEvent',
   RolePermission: 'RolePermission',
-  Attachment: 'Attachment'
+  Attachment: 'Attachment',
+  StoredReport: 'StoredReport'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "auditLog" | "equipment" | "maintenanceRequest" | "scheduleChangeRequest" | "workOrder" | "workOrderEvent" | "notification" | "notificationRule" | "outboxEvent" | "rolePermission" | "attachment"
+    modelProps: "user" | "auditLog" | "equipment" | "maintenanceRequest" | "scheduleChangeRequest" | "workOrder" | "workOrderEvent" | "notification" | "notificationRule" | "outboxEvent" | "rolePermission" | "attachment" | "storedReport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1316,6 +1317,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StoredReport: {
+      payload: Prisma.$StoredReportPayload<ExtArgs>
+      fields: Prisma.StoredReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StoredReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StoredReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>
+        }
+        findFirst: {
+          args: Prisma.StoredReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StoredReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>
+        }
+        findMany: {
+          args: Prisma.StoredReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>[]
+        }
+        create: {
+          args: Prisma.StoredReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>
+        }
+        createMany: {
+          args: Prisma.StoredReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StoredReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>[]
+        }
+        delete: {
+          args: Prisma.StoredReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>
+        }
+        update: {
+          args: Prisma.StoredReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.StoredReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StoredReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StoredReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.StoredReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StoredReportPayload>
+        }
+        aggregate: {
+          args: Prisma.StoredReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStoredReport>
+        }
+        groupBy: {
+          args: Prisma.StoredReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StoredReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StoredReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StoredReportCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1557,6 +1632,23 @@ export const AttachmentScalarFieldEnum = {
 } as const
 
 export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+export const StoredReportScalarFieldEnum = {
+  id: 'id',
+  cat: 'cat',
+  format: 'format',
+  originalName: 'originalName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  storageKey: 'storageKey',
+  checksumSha256: 'checksumSha256',
+  uploadedById: 'uploadedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StoredReportScalarFieldEnum = (typeof StoredReportScalarFieldEnum)[keyof typeof StoredReportScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1859,6 +1951,20 @@ export type ListEnumAttachmentKindFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'StoredReportFormat'
+ */
+export type EnumStoredReportFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoredReportFormat'>
+    
+
+
+/**
+ * Reference to a field of type 'StoredReportFormat[]'
+ */
+export type ListEnumStoredReportFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoredReportFormat[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -2034,6 +2140,7 @@ export type GlobalOmitConfig = {
   outboxEvent?: Prisma.OutboxEventOmit
   rolePermission?: Prisma.RolePermissionOmit
   attachment?: Prisma.AttachmentOmit
+  storedReport?: Prisma.StoredReportOmit
 }
 
 /* Types for Logging */

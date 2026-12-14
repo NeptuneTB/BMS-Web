@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Attachment
- * ข้อมูลไฟล์แนบ (ตัวไฟล์อยู่บน NAS ที่ storage_key) — เป็นของ Request หรือ Work Order อย่างใดอย่างหนึ่ง
+ * Attachment metadata (the file itself lives on the NAS at storage_key) — belongs to exactly one of a Request or a Work Order
  */
 export type AttachmentModel = runtime.Types.Result.DefaultSelection<Prisma.$AttachmentPayload>
 
@@ -1049,14 +1049,41 @@ export type $AttachmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    /**
+     * Request that owns the file
+     */
     requestId: string | null
+    /**
+     * Work Order that owns the file
+     */
     workOrderId: string | null
+    /**
+     * IMAGE = picture (gallery), FILE = document
+     */
     kind: $Enums.AttachmentKind
+    /**
+     * Original file name (display only, never used as a path)
+     */
     originalName: string
+    /**
+     * File type (derived from the extension + content check)
+     */
     mimeType: string
+    /**
+     * Size (bytes)
+     */
     sizeBytes: number
+    /**
+     * Server-generated file location on the NAS, e.g. requests/<id>/<uuid>.jpg
+     */
     storageKey: string
+    /**
+     * SHA-256 of the file
+     */
     checksumSha256: string
+    /**
+     * Uploader
+     */
     uploadedById: string
     createdAt: Date
   }, ExtArgs["result"]["attachment"]>

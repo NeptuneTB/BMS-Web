@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model User
- * บัญชีผู้ใช้ — เก็บในระบบเอง (ADR-0003) รหัสผ่านเป็น bcrypt hash เท่านั้น
+ * User account — stored in this system (ADR-0003); the password is kept only as a bcrypt hash
  */
 export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayload>
 
@@ -310,6 +310,7 @@ export type UserWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   requests?: Prisma.MaintenanceRequestListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  storedReports?: Prisma.StoredReportListRelationFilter
   scheduleChanges?: Prisma.ScheduleChangeRequestListRelationFilter
   workOrdersCreated?: Prisma.WorkOrderListRelationFilter
   workOrdersAssigned?: Prisma.WorkOrderListRelationFilter
@@ -335,6 +336,7 @@ export type UserOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   requests?: Prisma.MaintenanceRequestOrderByRelationAggregateInput
   attachments?: Prisma.AttachmentOrderByRelationAggregateInput
+  storedReports?: Prisma.StoredReportOrderByRelationAggregateInput
   scheduleChanges?: Prisma.ScheduleChangeRequestOrderByRelationAggregateInput
   workOrdersCreated?: Prisma.WorkOrderOrderByRelationAggregateInput
   workOrdersAssigned?: Prisma.WorkOrderOrderByRelationAggregateInput
@@ -363,6 +365,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   requests?: Prisma.MaintenanceRequestListRelationFilter
   attachments?: Prisma.AttachmentListRelationFilter
+  storedReports?: Prisma.StoredReportListRelationFilter
   scheduleChanges?: Prisma.ScheduleChangeRequestListRelationFilter
   workOrdersCreated?: Prisma.WorkOrderListRelationFilter
   workOrdersAssigned?: Prisma.WorkOrderListRelationFilter
@@ -434,6 +437,7 @@ export type UserCreateInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
@@ -459,6 +463,7 @@ export type UserUncheckedCreateInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
@@ -484,6 +489,7 @@ export type UserUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
@@ -509,6 +515,7 @@ export type UserUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -763,6 +770,20 @@ export type UserUpdateOneRequiredWithoutAttachmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.UserUpdateWithoutAttachmentsInput>, Prisma.UserUncheckedUpdateWithoutAttachmentsInput>
 }
 
+export type UserCreateNestedOneWithoutStoredReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStoredReportsInput, Prisma.UserUncheckedCreateWithoutStoredReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoredReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutStoredReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutStoredReportsInput, Prisma.UserUncheckedCreateWithoutStoredReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutStoredReportsInput
+  upsert?: Prisma.UserUpsertWithoutStoredReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutStoredReportsInput, Prisma.UserUpdateWithoutStoredReportsInput>, Prisma.UserUncheckedUpdateWithoutStoredReportsInput>
+}
+
 export type UserCreateWithoutRequestsInput = {
   id?: string
   username: string
@@ -781,6 +802,7 @@ export type UserCreateWithoutRequestsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
@@ -805,6 +827,7 @@ export type UserUncheckedCreateWithoutRequestsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
@@ -845,6 +868,7 @@ export type UserUpdateWithoutRequestsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
@@ -869,6 +893,7 @@ export type UserUncheckedUpdateWithoutRequestsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -894,6 +919,7 @@ export type UserCreateWithoutScheduleChangesInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -918,6 +944,7 @@ export type UserUncheckedCreateWithoutScheduleChangesInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -958,6 +985,7 @@ export type UserUpdateWithoutScheduleChangesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -982,6 +1010,7 @@ export type UserUncheckedUpdateWithoutScheduleChangesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1006,6 +1035,7 @@ export type UserCreateWithoutWorkOrdersAssignedInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1030,6 +1060,7 @@ export type UserUncheckedCreateWithoutWorkOrdersAssignedInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1059,6 +1090,7 @@ export type UserCreateWithoutWorkOrdersCreatedInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
   workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1083,6 +1115,7 @@ export type UserUncheckedCreateWithoutWorkOrdersCreatedInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1123,6 +1156,7 @@ export type UserUpdateWithoutWorkOrdersAssignedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1147,6 +1181,7 @@ export type UserUncheckedUpdateWithoutWorkOrdersAssignedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1182,6 +1217,7 @@ export type UserUpdateWithoutWorkOrdersCreatedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1206,6 +1242,7 @@ export type UserUncheckedUpdateWithoutWorkOrdersCreatedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1230,6 +1267,7 @@ export type UserCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
@@ -1254,6 +1292,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
   attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
@@ -1294,6 +1333,7 @@ export type UserUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
@@ -1318,6 +1358,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
   attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -1341,6 +1382,7 @@ export type UserCreateWithoutAttachmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
+  storedReports?: Prisma.StoredReportCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
@@ -1365,6 +1407,7 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  storedReports?: Prisma.StoredReportUncheckedCreateNestedManyWithoutUploadedByInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
@@ -1405,6 +1448,7 @@ export type UserUpdateWithoutAttachmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
+  storedReports?: Prisma.StoredReportUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
@@ -1429,6 +1473,123 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  storedReports?: Prisma.StoredReportUncheckedUpdateManyWithoutUploadedByNestedInput
+  scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
+  workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
+  workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutStoredReportsInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  role: $Enums.Role
+  firstName?: string
+  lastName?: string
+  empId?: string
+  jobTitle?: string
+  company?: string
+  avatar?: string
+  active?: boolean
+  failedLogins?: number
+  lockedUntil?: Date | string | null
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  requests?: Prisma.MaintenanceRequestCreateNestedManyWithoutCreatedByInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUploadedByInput
+  scheduleChanges?: Prisma.ScheduleChangeRequestCreateNestedManyWithoutRequestedByInput
+  workOrdersCreated?: Prisma.WorkOrderCreateNestedManyWithoutCreatedByInput
+  workOrdersAssigned?: Prisma.WorkOrderCreateNestedManyWithoutAssignedToInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutStoredReportsInput = {
+  id?: string
+  username: string
+  passwordHash: string
+  role: $Enums.Role
+  firstName?: string
+  lastName?: string
+  empId?: string
+  jobTitle?: string
+  company?: string
+  avatar?: string
+  active?: boolean
+  failedLogins?: number
+  lockedUntil?: Date | string | null
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  requests?: Prisma.MaintenanceRequestUncheckedCreateNestedManyWithoutCreatedByInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUploadedByInput
+  scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedCreateNestedManyWithoutRequestedByInput
+  workOrdersCreated?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutCreatedByInput
+  workOrdersAssigned?: Prisma.WorkOrderUncheckedCreateNestedManyWithoutAssignedToInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutStoredReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutStoredReportsInput, Prisma.UserUncheckedCreateWithoutStoredReportsInput>
+}
+
+export type UserUpsertWithoutStoredReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutStoredReportsInput, Prisma.UserUncheckedUpdateWithoutStoredReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutStoredReportsInput, Prisma.UserUncheckedCreateWithoutStoredReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutStoredReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutStoredReportsInput, Prisma.UserUncheckedUpdateWithoutStoredReportsInput>
+}
+
+export type UserUpdateWithoutStoredReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  empId?: Prisma.StringFieldUpdateOperationsInput | string
+  jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLogins?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requests?: Prisma.MaintenanceRequestUpdateManyWithoutCreatedByNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUploadedByNestedInput
+  scheduleChanges?: Prisma.ScheduleChangeRequestUpdateManyWithoutRequestedByNestedInput
+  workOrdersCreated?: Prisma.WorkOrderUpdateManyWithoutCreatedByNestedInput
+  workOrdersAssigned?: Prisma.WorkOrderUpdateManyWithoutAssignedToNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutStoredReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  empId?: Prisma.StringFieldUpdateOperationsInput | string
+  jobTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  company?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  failedLogins?: Prisma.IntFieldUpdateOperationsInput | number
+  lockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  requests?: Prisma.MaintenanceRequestUncheckedUpdateManyWithoutCreatedByNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUploadedByNestedInput
   scheduleChanges?: Prisma.ScheduleChangeRequestUncheckedUpdateManyWithoutRequestedByNestedInput
   workOrdersCreated?: Prisma.WorkOrderUncheckedUpdateManyWithoutCreatedByNestedInput
   workOrdersAssigned?: Prisma.WorkOrderUncheckedUpdateManyWithoutAssignedToNestedInput
@@ -1443,6 +1604,7 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
 export type UserCountOutputType = {
   requests: number
   attachments: number
+  storedReports: number
   scheduleChanges: number
   workOrdersCreated: number
   workOrdersAssigned: number
@@ -1452,6 +1614,7 @@ export type UserCountOutputType = {
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requests?: boolean | UserCountOutputTypeCountRequestsArgs
   attachments?: boolean | UserCountOutputTypeCountAttachmentsArgs
+  storedReports?: boolean | UserCountOutputTypeCountStoredReportsArgs
   scheduleChanges?: boolean | UserCountOutputTypeCountScheduleChangesArgs
   workOrdersCreated?: boolean | UserCountOutputTypeCountWorkOrdersCreatedArgs
   workOrdersAssigned?: boolean | UserCountOutputTypeCountWorkOrdersAssignedArgs
@@ -1480,6 +1643,13 @@ export type UserCountOutputTypeCountRequestsArgs<ExtArgs extends runtime.Types.E
  */
 export type UserCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AttachmentWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountStoredReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StoredReportWhereInput
 }
 
 /**
@@ -1530,6 +1700,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   updatedAt?: boolean
   requests?: boolean | Prisma.User$requestsArgs<ExtArgs>
   attachments?: boolean | Prisma.User$attachmentsArgs<ExtArgs>
+  storedReports?: boolean | Prisma.User$storedReportsArgs<ExtArgs>
   scheduleChanges?: boolean | Prisma.User$scheduleChangesArgs<ExtArgs>
   workOrdersCreated?: boolean | Prisma.User$workOrdersCreatedArgs<ExtArgs>
   workOrdersAssigned?: boolean | Prisma.User$workOrdersAssignedArgs<ExtArgs>
@@ -1598,6 +1769,7 @@ export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = run
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requests?: boolean | Prisma.User$requestsArgs<ExtArgs>
   attachments?: boolean | Prisma.User$attachmentsArgs<ExtArgs>
+  storedReports?: boolean | Prisma.User$storedReportsArgs<ExtArgs>
   scheduleChanges?: boolean | Prisma.User$scheduleChangesArgs<ExtArgs>
   workOrdersCreated?: boolean | Prisma.User$workOrdersCreatedArgs<ExtArgs>
   workOrdersAssigned?: boolean | Prisma.User$workOrdersAssignedArgs<ExtArgs>
@@ -1612,6 +1784,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   objects: {
     requests: Prisma.$MaintenanceRequestPayload<ExtArgs>[]
     attachments: Prisma.$AttachmentPayload<ExtArgs>[]
+    storedReports: Prisma.$StoredReportPayload<ExtArgs>[]
     scheduleChanges: Prisma.$ScheduleChangeRequestPayload<ExtArgs>[]
     workOrdersCreated: Prisma.$WorkOrderPayload<ExtArgs>[]
     workOrdersAssigned: Prisma.$WorkOrderPayload<ExtArgs>[]
@@ -1620,28 +1793,55 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     /**
-     * เก็บเป็นตัวพิมพ์เล็กเสมอ (ล็อกอินไม่สนตัวพิมพ์)
+     * Always stored in lowercase (login is case-insensitive)
      */
     username: string
+    /**
+     * bcrypt hash of the password (the real password is never stored)
+     */
     passwordHash: string
+    /**
+     * Role (the permissions of each role live in role_permissions)
+     */
     role: $Enums.Role
+    /**
+     * First name
+     */
     firstName: string
+    /**
+     * Last name
+     */
     lastName: string
+    /**
+     * Employee ID
+     */
     empId: string
+    /**
+     * Job title
+     */
     jobTitle: string
+    /**
+     * Company / department
+     */
     company: string
     /**
-     * รูปโปรไฟล์ (data URL ที่ย่อแล้ว ~320px) — "" = ไม่มี
+     * Profile picture (downscaled data URL, ~320px) — "" = none
      */
     avatar: string
+    /**
+     * false = account suspended (cannot log in)
+     */
     active: boolean
     /**
-     * จำกัดการล็อกอินผิด (เปิดสู่ Internet — ADR-0004)
+     * Failed-login throttling (exposed to the Internet — ADR-0004)
      */
     failedLogins: number
+    /**
+     * Account temporarily locked until this time (too many failed logins)
+     */
     lockedUntil: Date | null
     /**
-     * เพิ่มขึ้นทุกครั้งที่เปลี่ยนรหัสผ่าน / ระงับบัญชี / ลบ → token เก่าใช้ไม่ได้ทันที
+     * Incremented on every password change / suspension / deletion, so old tokens stop working immediately
      */
     tokenVersion: number
     createdAt: Date
@@ -2042,6 +2242,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   requests<T extends Prisma.User$requestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$requestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MaintenanceRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   attachments<T extends Prisma.User$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  storedReports<T extends Prisma.User$storedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$storedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StoredReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   scheduleChanges<T extends Prisma.User$scheduleChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$scheduleChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ScheduleChangeRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workOrdersCreated<T extends Prisma.User$workOrdersCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workOrdersCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workOrdersAssigned<T extends Prisma.User$workOrdersAssignedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$workOrdersAssignedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2529,6 +2730,30 @@ export type User$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[]
+}
+
+/**
+ * User.storedReports
+ */
+export type User$storedReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StoredReport
+   */
+  select?: Prisma.StoredReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StoredReport
+   */
+  omit?: Prisma.StoredReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StoredReportInclude<ExtArgs> | null
+  where?: Prisma.StoredReportWhereInput
+  orderBy?: Prisma.StoredReportOrderByWithRelationInput | Prisma.StoredReportOrderByWithRelationInput[]
+  cursor?: Prisma.StoredReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StoredReportScalarFieldEnum | Prisma.StoredReportScalarFieldEnum[]
 }
 
 /**

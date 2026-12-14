@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model OutboxEvent
- * Outbox: บันทึกเหตุการณ์ใน transaction เดียวกับข้อมูลธุรกิจ แล้ว Worker ส่งเข้า BullMQ (ADR-0001, architecture 8.4)
+ * Outbox: records events in the same transaction as the business data, then a Worker pushes them to BullMQ (ADR-0001, architecture 8.4)
  */
 export type OutboxEventModel = runtime.Types.Result.DefaultSelection<Prisma.$OutboxEventPayload>
 
@@ -498,12 +498,33 @@ export type $OutboxEventPayload<ExtArgs extends runtime.Types.Extensions.Interna
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
+    /**
+     * Event type, e.g. request.submitted, request.round-closed (modules/outbox/outbox.events.ts)
+     */
     type: string
+    /**
+     * Event data
+     */
     payload: runtime.JsonValue
+    /**
+     * Queue dispatch status
+     */
     status: $Enums.OutboxStatus
+    /**
+     * Number of attempts to push to the queue
+     */
     attempts: number
+    /**
+     * Last error
+     */
     lastError: string | null
+    /**
+     * Can be dispatched from this time on (pushed back after a failed attempt)
+     */
     availableAt: Date
+    /**
+     * When it was pushed to the queue
+     */
     dispatchedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["outboxEvent"]>

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Notification
- * แจ้งเตือนในกระดิ่ง (ต่อผู้ใช้) — dedupe_key กันแจ้งซ้ำ
+ * In-app (bell) notification per user — dedupe_key prevents duplicates
  */
 export type NotificationModel = runtime.Types.Result.DefaultSelection<Prisma.$NotificationPayload>
 
@@ -966,13 +966,37 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    /**
+     * Recipient
+     */
     userId: string
+    /**
+     * Notification type (the rule lives in notification_rules)
+     */
     type: $Enums.NotificationType
+    /**
+     * Title shown in the bell
+     */
     title: string
+    /**
+     * Details
+     */
     body: string
+    /**
+     * Link to a Request (if any)
+     */
     requestId: string | null
+    /**
+     * Link to a Work Order (if any)
+     */
     workOrderId: string | null
+    /**
+     * Per-user de-duplication key, e.g. evt:<outbox id>, due:<request>:<date>:<day window>
+     */
     dedupeKey: string
+    /**
+     * When it was read (null = unread)
+     */
     readAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["notification"]>

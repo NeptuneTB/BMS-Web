@@ -12,4 +12,5 @@ export const queryKeys = {
   notifications: ['notifications'] as const,
   dashboard: ['dashboard'] as const,
   settings: ['settings'] as const,
+  storedReports: ['stored-reports'] as const,
 }

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model NotificationRule
- * กฎแจ้งเตือนที่ Admin ตั้งได้ (หนึ่งแถวต่อชนิด)
+ * Notification rule configurable by an Admin (one row per type)
  */
 export type NotificationRuleModel = runtime.Types.Result.DefaultSelection<Prisma.$NotificationRulePayload>
 
@@ -437,16 +437,25 @@ export type $NotificationRulePayload<ExtArgs extends runtime.Types.Extensions.In
   name: "NotificationRule"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
+    /**
+     * Notification type
+     */
     type: $Enums.NotificationType
+    /**
+     * Enable / disable this notification type
+     */
     enabled: boolean
     /**
-     * DUE_SOON: เตือนล่วงหน้ากี่วัน เช่น [7, 3, 1, 0]
+     * DUE_SOON: how many days ahead to warn, e.g. [7, 3, 1, 0]
      */
     daysBefore: number[]
     /**
-     * บทบาทที่ได้รับ (ชนิดที่ส่งถึงผู้เกี่ยวข้องโดยตรง เช่น ผู้รับมอบหมาย ไม่ใช้ค่านี้)
+     * Roles that receive it (types sent directly to the people involved, e.g. the assignee, do not use this value)
      */
     recipientRoles: $Enums.Role[]
+    /**
+     * Username of the last editor
+     */
     updatedBy: string | null
     updatedAt: Date
   }, ExtArgs["result"]["notificationRule"]>

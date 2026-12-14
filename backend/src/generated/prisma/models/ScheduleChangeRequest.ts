@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model ScheduleChangeRequest
- * คำขอเลื่อน / ข้ามรอบ — ช่างส่ง, Admin อนุมัติ (มีคำขอที่รออนุมัติได้ทีละ 1 รายการต่อ Request)
+ * Postpone / skip-round request — submitted by a technician, approved by an Admin (only one pending request per Request at a time)
  */
 export type ScheduleChangeRequestModel = runtime.Types.Result.DefaultSelection<Prisma.$ScheduleChangeRequestPayload>
 
@@ -893,24 +893,45 @@ export type $ScheduleChangeRequestPayload<ExtArgs extends runtime.Types.Extensio
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    /**
+     * The Request being changed
+     */
     requestId: string
+    /**
+     * POSTPONE = postpone, SKIP = skip the round
+     */
     type: $Enums.ScheduleChangeType
     /**
-     * วันที่ของรอบตอนยื่นคำขอ
+     * Date of the round when the request was filed
      */
     fromDate: Date
     /**
-     * วันที่ใหม่ (เฉพาะ POSTPONE)
+     * New date (POSTPONE only)
      */
     toDate: Date | null
+    /**
+     * Requester's reason
+     */
     reason: string
+    /**
+     * Review outcome
+     */
     status: $Enums.ApprovalStatus
+    /**
+     * Requester
+     */
     requestedById: string
     /**
-     * username ผู้อนุมัติ / ปฏิเสธ
+     * Username of the approver / rejecter
      */
     reviewedBy: string | null
+    /**
+     * Review time
+     */
     reviewedAt: Date | null
+    /**
+     * Reviewer's note
+     */
     reviewNote: string
     createdAt: Date
   }, ExtArgs["result"]["scheduleChangeRequest"]>

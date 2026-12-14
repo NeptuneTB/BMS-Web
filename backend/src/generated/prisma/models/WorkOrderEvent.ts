@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model WorkOrderEvent
- * ประวัติของ Work Order (สร้าง / มอบหมาย / เปลี่ยนสถานะ + หมายเหตุ) = repair history
+ * Work Order history (create / assign / status change + notes) = repair history
  */
 export type WorkOrderEventModel = runtime.Types.Result.DefaultSelection<Prisma.$WorkOrderEventPayload>
 
@@ -641,10 +641,25 @@ export type $WorkOrderEventPayload<ExtArgs extends runtime.Types.Extensions.Inte
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: bigint
     workOrderId: string
+    /**
+     * Username of the actor
+     */
     actor: string | null
+    /**
+     * created / assigned / updated / start / hold / request-close / approve-close / reject-close / close / cancel / comment
+     */
     action: string
+    /**
+     * Status before
+     */
     fromStatus: $Enums.WorkOrderStatus | null
+    /**
+     * Status after
+     */
     toStatus: $Enums.WorkOrderStatus | null
+    /**
+     * Note / repair result / progress
+     */
     note: string
     createdAt: Date
   }, ExtArgs["result"]["workOrderEvent"]>
