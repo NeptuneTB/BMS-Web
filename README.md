@@ -25,11 +25,11 @@ BMS เป็นเว็บแอปสำหรับบริหารงา�
 
 | หน้าแรก (Home) | Dashboard |
 | :---: | :---: |
-| ![หน้าแรก](assets/Screenshot%20From%202026-12-17%2008-50-26.png) | ![Dashboard](assets/Screenshot%20From%202026-12-17%2008-50-42.png) |
+| ![หน้าแรก](Simple%20pages/Screenshot%20From%202026-12-17%2008-50-26.png) | ![Dashboard](Simple%20pages/Screenshot%20From%202026-12-17%2008-50-42.png) |
 | **รายละเอียด Request** | **ส่วน Customer / Report (แนบรูป-ไฟล์)** |
-| ![รายละเอียด Request](assets/Screenshot%20From%202026-12-17%2008-51-23.png) | ![Customer และ Report](assets/Screenshot%20From%202026-12-17%2008-51-40.png) |
+| ![รายละเอียด Request](Simple%20pages/Screenshot%20From%202026-12-17%2008-51-23.png) | ![Customer และ Report](Simple%20pages/Screenshot%20From%202026-12-17%2008-51-40.png) |
 | **บัญชีของฉัน (My Account)** | |
-| ![My Account](assets/Screenshot%20From%202026-12-17%2008-59-57.png) | |
+| ![My Account](Simple%20pages/Screenshot%20From%202026-12-17%2008-59-57.png) | |
 
 ### 1. สถาปัตยกรรมระบบ
 
